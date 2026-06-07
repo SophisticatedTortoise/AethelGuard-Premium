@@ -1,0 +1,104 @@
+# Aethelguard Premium Rules
+
+Bu dosya sadece **Aethelguard Premium** projesi icindir. Free surumun metadata, release,
+config, build veya GitHub akisi bu dosyadaki kurallardan etkilenmeyecek.
+
+## Product And Release Naming
+
+- `sentinel` release adi Premium tarafinda emekliye ayrildi.
+- Proje/urun adi **Aethelguard** olarak kalacak.
+- **Aegis** proje adi degil, Premium tarafindaki ana update/release ailesi adidir.
+- Her checklenmis ve yayinlanmaya hazir kategori release'i genel olarak **Aegis**
+  ailesiyle adlandirilir. Ornek dosya/tag mantigi: `aethelguard-0.1.0.0-aegis`.
+- Her latest release bir kategori guncellemesi olacak ve o kategoriye ozel update ismi
+  tasiyacak. Ornek: `Security Update`, `Access Control Update`, `Identity Core Update`.
+- Kodu eklenmis ama kullanici kontrolunden gecmemis ara guncellemeler Free surumdeki
+  `-dev` tagiyle yayinlanmayacak; Premium'da her biri karizmatik bir codename tasiyacak.
+- Ara guncelleme isimleri bir sonraki ara guncellemeden odunc alinmayacak. Kucuk fixler
+  mevcut ara guncellemenin alt kirilimi olarak ilerleyecek.
+
+## Versioning Rules
+
+- Premium surum semasi `vX.X.X.X` seklindedir.
+- Birinci `X` milestone'u temsil eder.
+- Premium icin ilk milestone, Web Panel oncesindeki 10 buyuk **Aegis** kategori
+  update'inin tamamlanmasidir. Bu temel sistemler bitene kadar `v0.X.X.X`
+  ailesinde ilerlenir.
+- `v1.0.0.0`, Web Panel'e baslama esigidir; Web Panel'in kendisi degildir.
+- `v1.0.0.0` sonrasi Web Panel kullanici ile ayrica detayli konusulup roadmap'e
+  yeni bir donem olarak eklenecektir.
+- Ikinci `X` kategori update'ini temsil eder. Ornek: `v0.1.0.0`, `v0.2.0.0`.
+- Ucuncu `X` kategori icindeki ara update'i temsil eder.
+- Dorduncu `X` mevcut ara update sonrasi gelen ekstra fikirleri, kucuk duzeltmeleri
+  veya bug fixleri temsil eder.
+- Her buyuk kategori guncellemesi 10 buyuk gelisimden olusacak.
+- Bir kategori update'i icindeki 10 buyuk gelisim `v0.K.1.0`, `v0.K.2.0`,
+  `v0.K.3.0` ... `v0.K.9.0` ve siradaki kategoriye gecis olarak `v0.(K+1).0.0`
+  mantigiyla planlanacak.
+- Ara guncelleme sonrasi gelen kucuk duzeltmeler `v0.K.A.1`, `v0.K.A.2` benzeri
+  alt kirilimlarla yayinlanacak ve asla siradaki ara guncellemenin ismini kullanmayacak.
+- Build alinacagi zaman surum mutlaka degisecek.
+- Ayni surum adiyla ikinci build alinmayacak ve mevcut build dosyasinin uzerine
+  yazilmayacak.
+- Her surum icin build bir kere alinacak; build yeri, dosya adi ve changelog duzeni
+  build oncesinde netlestirilecek.
+
+## Release Gate
+
+Bir ara veya latest release yayinlanmadan once su kontroller tamamlanacak:
+
+- Bug-check.
+- Config kontrolu.
+- Messages kontrolu.
+- Console languages kontrolu.
+- Build changelog dosyasinin olusturulmasi veya guncellenmesi.
+
+## Feature Workflow
+
+- Her ana kategori guncellemesine kodlamadan once sema cikarilacak.
+- Bu semada 10 buyuk gelisimin hangi sirayla, hangi surumde ve ne kapsamla eklenecegi
+  yazilacak.
+- Yeni bir ozellik eklendigi anda kod denetimi yapilacak.
+- Kodda eklenebilecek config key tespit edilirse kullanicidan ayrica onay beklenmeden
+  ilgili config dosyasina eklenecek.
+- Her ara release'in kodlamasi tamamlandiktan sonra ve push/release oncesinde, o ara
+  release boyunca eklenen tum config key'leri aciklamalariyla birlikte kullaniciya
+  raporlanacak.
+
+## Console Style
+
+- Console uyarilari yesil renkte olacak.
+- Console'daki diger tum yazilar mor renkte olacak.
+- Prefix icin ayrica guzel ve ayirt edici bir renk secilecek.
+
+## GitHub Flow
+
+- Free repository veya free surum akisi, kullanici ozellikle free thread'inden yazmadikca
+  degistirilmeyecek.
+- Premium akisi sadece gizli Premium repository'ye gider:
+  `Aethelster/Aethelguard-Premium`.
+- Premium build, commit, push, tag veya release islemlerinde Free repository'ye
+  kesinlikle dokunulmayacak.
+- GitHub islemlerinde her zaman uygulama icindeki GitHub eklentisi/connector
+  kullanilacak.
+- Her yeni ozellikten sonra surum artisi yapilacak.
+- Surum artisi ve gerekli kontrollerden sonra gizli Premium GitHub repository'sine
+  push atilacak.
+- Her build alininca ayni release akisi icinde ilgili surum GitHub Releases olarak
+  eklenecek.
+- Build alinip push/release atilmadan birakilmayacak.
+
+## Standing Notes
+
+- Kullanici demedikce push atilmayacak.
+- Kullanici "build ve push" veya benzeri net bir release talebi verdiginde, bu talep
+  release gate kontrolleri, version/changelog hazirligi, build, commit, push ve
+  GitHub Release olusturma akisini birlikte kapsar.
+- Kullanici "build" derse de bu, Premium kurallarinda tek basina jar uretmek degil;
+  release gate kontrolleri sonrasi Premium GitHub push ve GitHub Release akisini
+  kapsayan tam build/release talebidir.
+- Her build yalnizca bir kere alinacak. Sonraki build gerekirse mevcut versiyonun
+  ustune yazilmayacak; `vX.X.X.X` kurallarina gore yeni alt kirilim veya yeni ara
+  surum adi kullanilacak.
+- Build alininca backup'a koyulup koyulmayacagi kullaniciya sorulacak.
+- Her build icin changelog `.txt` otomatik olusturulacak veya guncellenecek.

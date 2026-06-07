@@ -1,0 +1,53 @@
+Aethelguard Premium v0.1.1.0-pinforge
+Release family: Aegis
+Update track: v0.1 Identity Core
+Ara update: Advanced PIN Core
+
+Summary
+- Split GUI settings into gui.yml.
+- Split sound presets into sounds.yml.
+- Extended config sync to config.yml, gui.yml, and sounds.yml.
+- Preserved existing config values while restoring missing default keys and comments.
+- Added migration cleanup so old GUI and sound paths are not reinserted into config.yml.
+- Hardened PIN-mode login handling for missing or invalid PIN hashes.
+- Added admin PIN repair tools: setpin, resetpin, and authmode.
+- Added configurable invalid PIN hash recovery behavior.
+- Added PIN min/max length policy with a safe 2-6 range.
+- Updated PIN GUI display slots so 5-6 digit PINs expand visually without moving the control buttons.
+- Updated console colors to match Premium rules: warnings green, normal logs purple, prefix accent colored.
+
+Added Config Keys
+- diagnostics.warn-invalid-pin-hash: Logs a warning when an account is in PIN mode but its stored PIN hash is missing or invalid.
+- backups.reload.include-config: Includes config.yml, gui.yml, and sounds.yml in reload backups.
+- auth-settings.pin.invalid-hash-action: Controls what happens when a PIN-mode account has a missing or invalid PIN hash.
+- auth-settings.pin.allow-password-fallback-when-pin-invalid: Allows password fallback when invalid-hash-action permits it and the account has a usable password.
+- auth-settings.pin.min-length: Minimum allowed PIN length, clamped between 2 and 6.
+- auth-settings.pin.max-length: Maximum allowed PIN length, clamped between 2 and 6.
+
+Added GUI Keys
+- pin-gui.enabled: Enables the clickable PIN keypad GUI.
+- pin-gui.theme: Selects the visual theme for the PIN keypad.
+- pin-gui.use-special-buttons: Uses shared special action buttons for confirm, delete, clear, and exit.
+- pin-gui.hide-input: Hides entered PIN digits behind secret heads.
+- pin-gui.randomize-numbers: Randomizes keypad numbers each time the GUI opens.
+
+Added Sound Keys
+- sounds.enabled: Master switch for auth sounds.
+- sounds.register-success: Sound preset after registration.
+- sounds.login-success: Sound preset after login.
+- sounds.two-factor-success: Sound preset after successful 2FA.
+- sounds.wrong-password: Sound preset after wrong password.
+- sounds.pin-gui-click: Sound preset for PIN GUI digit clicks.
+- sounds.pin-gui-confirm: Sound preset for PIN GUI confirm.
+- sounds.pin-gui-open: Sound preset when PIN GUI opens.
+- sounds.pin-gui-close: Sound preset when PIN GUI closes.
+- sounds.pin-gui-wrong: Sound preset after wrong PIN in GUI.
+- sounds.pin-gui-disabled-confirm: Sound preset when confirm is clicked too early.
+- sounds.pin-gui-success: Sound preset after successful PIN GUI auth.
+- sounds.captcha-success: Sound preset after captcha success.
+
+Checks Required Before Release
+- Bug-check: Maven compile/package.
+- Config check: config.yml, gui.yml, sounds.yml default layout and migration paths.
+- Messages check: English and Turkish message keys.
+- Console language/style check: normal logs purple, warnings green, prefix accent colored.

@@ -1,0 +1,46 @@
+# Aethelguard Premium
+
+**Aethelguard Premium** is the private Premium line of Aethelguard, focused on a stronger auth core, cleaner administration, safer configuration handling, and future web-panel readiness.
+
+## Current Premium Build
+
+- Version: `v0.1.1.0-pinforge`
+- Category family: `Aegis`
+- Update track: `v0.1` Identity Core
+- Ara update: `v0.1.1.0` Advanced PIN Core
+
+## Highlights
+
+- Password, PIN, captcha, 2FA, recovery, session, and diagnostics systems.
+- Split configuration files:
+  - `config.yml` for core auth/security behavior.
+  - `gui.yml` for GUI visuals and interaction settings.
+  - `sounds.yml` for sound presets.
+- Config sync system restores missing keys and comments while preserving existing values.
+- PIN policy clamps allowed PIN length between 2 and 6.
+- PIN GUI expands only when `auth-settings.pin.max-length` is greater than 4.
+- Admin repair tools for PIN and auth mode recovery.
+- Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
+
+## Premium Release Rules
+
+Premium releases follow `vX.X.X.X` versioning.
+
+- First `X`: milestone.
+- Second `X`: category update.
+- Third `X`: ara update.
+- Fourth `X`: small fixes or extra ideas after the current ara update.
+
+Checked category releases use the **Aegis** family. Ara updates do not use the old `-dev` tag and instead carry a codename such as `pinforge`.
+
+Builds are taken only after bug-check, config check, messages check, console language/style check, version update, and changelog preparation.
+
+## Installation
+
+1. Download the release JAR from the private GitHub Releases page.
+2. Put the JAR into the server `plugins` folder.
+3. Start the server once.
+4. Configure `plugins/Aethelguard/config.yml`, `gui.yml`, `sounds.yml`, message files, and security question files.
+5. Use `/aethelguard reload` after safe runtime config edits.
+
+Some database and core auth changes may still require a full server restart.

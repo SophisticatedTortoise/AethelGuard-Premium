@@ -1,0 +1,109 @@
+# Aethelguard sound presets.
+# Sound names use Minecraft namespaced keys, for example entity.player.levelup.
+# repeat-times repeats the sound; repeat-interval-ticks controls delay between repeats.
+sounds:
+  # Master switch for every auth sound below.
+  enabled: true
+
+  register-success:
+    enabled: true
+    sound: "entity.ender_dragon.growl"
+    volume: 1.0
+    pitch: 1.0
+    repeat-times: 2
+    repeat-interval-ticks: 6
+
+  login-success:
+    enabled: true
+    sound: "entity.player.levelup"
+    volume: 1.0
+    pitch: 1.0
+    repeat-times: 2
+    repeat-interval-ticks: 6
+
+  # Played after a successful two-factor login.
+  two-factor-success:
+    enabled: true
+    sound: "entity.player.levelup"
+    volume: 1.0
+    pitch: 1.35
+    repeat-times: 2
+    repeat-interval-ticks: 5
+
+  wrong-password:
+    enabled: true
+    sound: "entity.item.break"
+    volume: 1.0
+    pitch: 1.0
+    repeat-times: 1
+    repeat-interval-ticks: 4
+
+  pin-gui-click:
+    enabled: true
+    sound: "ui.button.click"
+    volume: 0.6
+    pitch: 1.2
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  pin-gui-confirm:
+    enabled: true
+    sound: "entity.experience_orb.pickup"
+    volume: 0.8
+    pitch: 1.4
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  # Played when the PIN keypad opens.
+  pin-gui-open:
+    enabled: true
+    sound: "block.note_block.pling"
+    volume: 0.5
+    pitch: 1.4
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  # Played when the PIN keypad closes through the exit button or preview close.
+  pin-gui-close:
+    enabled: true
+    sound: "block.chest.close"
+    volume: 0.5
+    pitch: 1.0
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  # Played after an incorrect PIN attempt inside the GUI.
+  pin-gui-wrong:
+    enabled: true
+    sound: "entity.villager.no"
+    volume: 1.0
+    pitch: 0.9
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  # Played when the confirm button is clicked before enough digits are entered.
+  pin-gui-disabled-confirm:
+    enabled: true
+    sound: "entity.villager.no"
+    volume: 0.8
+    pitch: 0.7
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  # Played only when a PIN GUI login/register succeeds.
+  pin-gui-success:
+    enabled: true
+    sound: "entity.player.levelup"
+    volume: 1.0
+    pitch: 1.1
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  # Played after a successful captcha solve.
+  captcha-success:
+    enabled: true
+    sound: "entity.experience_orb.pickup"
+    volume: 1.0
+    pitch: 1.4
+    repeat-times: 1
+    repeat-interval-ticks: 1
