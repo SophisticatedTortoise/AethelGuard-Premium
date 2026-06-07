@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.1.3-pinforge`
+- Version: `v0.1.1.4-pinforge`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity Core
 - Ara update: `v0.1.1` Advanced PIN Core
-- Bug fix release: `v0.1.1.3` admin customization and language sync polish
-- Release JAR: `aethelguard-v0.1.1.3-pinforge.jar`
+- Bug fix release: `v0.1.1.4` config organization polish
+- Release JAR: `aethelguard-v0.1.1.4-pinforge.jar`
 
 ## Highlights
 
@@ -19,6 +19,7 @@
   - `gui.yml` for GUI visuals and interaction settings.
   - `sounds.yml` for sound presets.
 - Config sync system restores missing keys and comments while preserving existing values.
+- `config.yml` includes a category map and clearer auth subcategories for registration, password, PIN, captcha, 2FA, prompts, timeout, restrictions, and wrong-password settings.
 - Messages and security question files sync missing template keys for every existing language file.
 - PIN policy is fixed to 4 digits for the current PIN GUI template.
 - Admin customization keys cover prompt timing, captcha generation, recovery behavior, 2FA timing/QR details, timeout clamps, and safe PIN GUI behavior/material settings.

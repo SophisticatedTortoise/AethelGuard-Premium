@@ -1,0 +1,23 @@
+Aethelguard Premium v0.1.1.4-pinforge
+Internal version: v0.1.1.4
+Public release: v0.1.1.4-pinforge
+Release type: Bug fix / config organization release for v0.1.1.3-pinforge
+Update track: v0.1 Identity Core
+
+Summary
+- Added the Premium customization philosophy to PREMIUM_RULES.md.
+- Reorganized config.yml readability without changing existing config paths.
+- Added a top-level config category map so admins can quickly find each system.
+- Added clearer auth subcategory labels for registration, password, PIN, captcha, 2FA, sessions, void-zone, effects, prompts, bossbar, timeout, restrictions, allowed commands, and wrong-password settings.
+- Kept risky template controls, GUI layout/texture controls, and console branding protected according to the Premium customization philosophy.
+
+New config keys
+- None. This release only reorganizes comments/category guidance and keeps runtime config paths stable.
+
+Validation
+- Maven compile.
+- Maven package.
+- Config key scan.
+- Messages/security question key count check.
+- Plugin version check inside filtered plugin.yml.
+- GitHub Release asset hash verification.

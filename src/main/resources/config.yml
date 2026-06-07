@@ -24,6 +24,38 @@ console-language: "en"
 # Use ascii if your hosting panel, Windows console, or server logs show broken Turkish text.
 console-text-mode: "ascii"
 
+# CONFIG CATEGORY MAP
+#
+# GENERAL
+# - prefix, default-language, console-language, console-text-mode
+#
+# STORAGE AND DATABASE
+# - database: MySQL connection and pool settings
+# - storage: local YAML user folder and date format
+#
+# ADMIN VISIBILITY AND SAFETY
+# - status: admin status/index files
+# - diagnostics: health reports and support dumps
+# - backups: reload-time config/message/security-question backups
+# - console-logging: server console noise and auth event logging
+#
+# SECURITY SYSTEMS
+# - adaptive-security: trusted IP, suspicious IP and VPN/proxy checks
+# - recovery: security questions, backup codes and default recovery method
+# - security-cooldowns: cooldowns for sensitive player security commands
+#
+# AUTH FLOW
+# - auth-settings.registration: registration/IP-limit behavior
+# - auth-settings.password-policy: password rules
+# - auth-settings.pin: PIN mode and PIN policy
+# - auth-settings.captcha: captcha generation and map captcha behavior
+# - auth-settings.two-factor: authenticator/TOTP behavior
+# - auth-settings.sessions: short memory-based autologin sessions
+# - auth-settings.void-zone/effects: pre-auth isolation visuals
+# - auth-settings.prompts/bossbar/timeout: reminders and auth timers
+# - auth-settings.restrictions/commands: pre-auth restrictions and allowed commands
+# - auth-settings.wrong-password: wrong password punishment
+
 # ───────────────────── [ DATABASE SETTINGS ] ────────────────────
 # MySQL account storage. If enabled is false, local YAML user files are used.
 database:
@@ -230,6 +262,8 @@ security-cooldowns:
 
 # ───────────────────── [ AUTH CORE SETTINGS ] ───────────────────
 auth-settings:
+  # CORE AUTH FLOW
+  # These switches control what happens when an unauthenticated player joins.
   # Sends unauthenticated players to the void-zone until they login/register.
   # Their real location is remembered, but the void-zone is never saved as a restore location.
   teleport-to-void: true
@@ -252,6 +286,8 @@ auth-settings:
     enabled: true
     duration-minutes: 5
 
+  # REGISTRATION SETTINGS
+  # Account creation limits and registration-specific safeguards.
   registration:
     ip-limit:
       # Limits how many accounts can be registered from the same IP address.
@@ -261,6 +297,8 @@ auth-settings:
       # Players with this permission can register even when their IP reached the limit.
       bypass-permission: "aethelguard.bypass.iplimit"
 
+  # PASSWORD SETTINGS
+  # Shared password rules for register, password change and account recovery.
   password-policy:
     # Shared password rules for /register, player /changepassword, /recover,
     # and admin /aethelguard changepassword.
@@ -317,6 +355,8 @@ auth-settings:
       - "göt"
       - "got"
 
+  # PIN SETTINGS
+  # PIN mode, PIN policy, wrong-PIN punishment and PIN fallback behavior.
   pin:
     # Enables the PIN authentication system.
     # PIN can be used as a lighter alternative to password login.
@@ -359,6 +399,8 @@ auth-settings:
       max-attempts: 3
       # true: kick after wrong-pin max-attempts.
       kick-enabled: true
+  # CAPTCHA SETTINGS
+  # Captcha generation, captcha punishment and MAP captcha inventory behavior.
   captcha:
     # Requires players to solve a captcha before /login or /register can be used.
     enabled: true
@@ -412,6 +454,8 @@ auth-settings:
       held-slot: 0
       # Player view pitch while MAP captcha is active. 90 points the camera down to the map.
       lock-view-pitch: 90.0
+  # TWO FACTOR SETTINGS
+  # Authenticator/TOTP setup, QR details and 2FA-specific auth timers.
   two-factor:
     # Enables authenticator app support. Google Authenticator, Microsoft Authenticator,
     # Authy and similar apps all use the same TOTP standard.
@@ -443,6 +487,8 @@ auth-settings:
     security-question-after-two-factor-timeout-ticks: 600
 
   # ───────────────────── [ SESSION SETTINGS ] ────────────────────
+  # SESSION SETTINGS
+  # Short in-memory autologin sessions after a successful auth.
   sessions:
     # Allows recently authenticated players to rejoin without typing /login again.
     # Sessions are kept in memory and reset when the server restarts.
@@ -454,6 +500,8 @@ auth-settings:
     match-ip: true
 
   # ─────────────────── [ VOID ZONE SETTINGS ] ───────────────────
+  # VOID ZONE SETTINGS
+  # Temporary holding location for unauthenticated players.
   void-zone:
     # Temporary auth location. High Y keeps unauthenticated players away from the world.
     x: 0.0
@@ -465,6 +513,8 @@ auth-settings:
     world: ""
 
   # ─────────────────── [ EFFECT SETTINGS ] ──────────────────────
+  # EFFECT SETTINGS
+  # Visual/auth effects applied while the player is not authenticated.
   effects:
     # Blindness duration in ticks. A large value keeps it active until auth succeeds.
     blindness-duration-ticks: 999999
@@ -476,6 +526,8 @@ auth-settings:
     locked-time: 18000
 
   # ─────────────────── [ PROMPT SETTINGS ] ──────────────────────
+  # PROMPT SETTINGS
+  # Repeating reminders and per-auth-state prompt intervals.
   prompts:
     # Master switch for auth reminder messages.
     # false: no repeating prompt task is started.
@@ -526,6 +578,8 @@ auth-settings:
     # Two-factor reminder delay. 200 ticks = 10 seconds.
     two-factor-interval-ticks: 200
 
+  # BOSSBAR SETTINGS
+  # Visual status bar shown during authentication.
   bossbar:
     # Shows a bossbar with the command the player must use while waiting for auth.
     enabled: true
@@ -537,6 +591,8 @@ auth-settings:
     progress: 1.0
 
   # ─────────────────── [ TIMEOUT SETTINGS ] ─────────────────────
+  # TIMEOUT SETTINGS
+  # Global auth timeout and retry behavior.
   timeout:
     # Enables auth timeout checks for unauthenticated players.
     enabled: true
@@ -552,6 +608,8 @@ auth-settings:
     kick: true
 
   # ─────────────────── [ RESTRICTION SETTINGS ] ─────────────────
+  # RESTRICTION SETTINGS
+  # Actions blocked while a player is unauthenticated.
   restrictions:
     # Locks position while unauthenticated, but still lets the player rotate camera.
     prevent-movement: true
@@ -564,6 +622,8 @@ auth-settings:
     hide-chat-from-unauthenticated: true
 
   # ─────────────────── [ ALLOWED COMMAND SETTINGS ] ─────────────
+  # ALLOWED COMMAND SETTINGS
+  # Commands that may be used before authentication is complete.
   commands:
     # Commands allowed before authentication.
     # Login/register and their aliases are handled silently so passwords do not appear in console.
@@ -595,6 +655,8 @@ auth-settings:
       - "/kurtar"
 
   # ─────────────────── [ WRONG PASSWORD SETTINGS ] ──────────────
+  # WRONG PASSWORD SETTINGS
+  # Password failure counter and punishment behavior.
   wrong-password:
     # Failed /login password attempts before password punishment.
     # This counter is separate from captcha.max-attempts.

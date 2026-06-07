@@ -81,6 +81,28 @@ Bir ara veya latest release yayinlanmadan once su kontroller tamamlanacak:
   release boyunca eklenen tum config key'leri aciklamalariyla birlikte kullaniciya
   raporlanacak.
 
+## Customization Philosophy
+
+- Temel motto: Her admin farkli dusunur; Aethelguard Premium, oyun ici onemli
+  davranislari farkli sunucu tarzlarina uyacak kadar ozellestirilebilir yapacak.
+- Oyun ici oyuncu deneyimini etkileyen mesajlar, GUI davranislari, captcha zorlugu,
+  auth sureleri, recovery davranislari ve benzeri admin tercihleri config ile
+  yonetilebilir olmali.
+- Cok detayli, riskli veya belirli bir template'e gore hazirlanmis kisimlar
+  varsayilan olarak admine acilmayacak. Bu kisimlari ozellestirilebilir yapmak,
+  yanlis config ile plugin akisini veya gorunumunu bozabilecekse korunacak.
+- GUI layout, slot sablonu, texture sablonu ve benzeri hassas alanlar ancak ayri bir
+  advanced customization mantigi ve guclu validation ile dusunulecek.
+- Console tarafi Aethelguard Premium'un marka ve gelistirici kimligini tasir.
+  Console prefix, marka hissi, teknik imza ve reklam niteligindeki kimlik alanlari
+  admine tamamen ozellestirilebilir yapilmayacak.
+- Oyun icinde bunun tersi bir hassasiyet vardir: Plugin Aethelguard olsa bile,
+  sunucu admininin oyuncularina kendi sunucu deneyimini sunabilmesi icin oyuncu
+  tarafinda plugin adinin gereksiz gorunmesi tercih edilmeyecek.
+- Config'e yeni key eklenirken bu denge korunacak: adminin oyun ici kontrolu artacak,
+  fakat Aethelguard Premium'un console/teknik marka kimligi ve kirilmasi kolay
+  template yapilari korunacak.
+
 ## Console Style
 
 - Console uyarilari yesil renkte olacak.
