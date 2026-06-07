@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 public class PinGui implements Listener {
     private static final int SIZE = 45;
     private static final int PIN_LENGTH = 4;
-    private static final int[] DISPLAY_SLOTS = {12, 13, 14, 15};
+    private static final int[] DISPLAY_SLOTS = {13, 14, 15, 16};
     private static final int ATTEMPT_LABEL_SLOT = 36;
     private static final int ATTEMPT_COLON_SLOT = 37;
     private static final int ATTEMPT_VALUE_START_SLOT = 38;
@@ -51,10 +51,10 @@ public class PinGui implements Listener {
             8, 19,
             9, 20
     );
-    private static final int CONFIRM_SLOT = 21;
-    private static final int BACKSPACE_SLOT = 22;
-    private static final int CLEAR_SLOT = 23;
-    private static final int EXIT_SLOT = 24;
+    private static final int CONFIRM_SLOT = 22;
+    private static final int BACKSPACE_SLOT = 23;
+    private static final int CLEAR_SLOT = 24;
+    private static final int EXIT_SLOT = 25;
     private static final Pattern TEXTURE_URL_PATTERN = Pattern.compile("https?://textures\\.minecraft\\.net/texture/[A-Za-z0-9]+");
 
     private final Aethelguard plugin;

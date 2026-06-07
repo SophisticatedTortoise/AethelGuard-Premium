@@ -1,0 +1,17 @@
+Aethelguard Premium v0.1.1.2-pinforge
+Internal version: v0.1.1.2
+Public release: v0.1.1.2-pinforge
+Release type: Bug fix for v0.1.1.1-pinforge
+Update track: v0.1 Identity Core
+
+Summary
+- Adjusted PIN GUI spacing after the hardcoded 4-digit rollback.
+- Moved the 4 PIN display slots one column to the right.
+- Moved confirm, backspace, clear, and exit buttons one column to the right.
+- Restored a visual gap between the keypad and the PIN/action panel.
+
+Validation
+- Maven compile.
+- Maven package.
+- Plugin version check inside filtered plugin.yml.
+- GitHub Release asset hash verification.
