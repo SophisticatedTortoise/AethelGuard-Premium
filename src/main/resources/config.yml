@@ -176,6 +176,18 @@ recovery:
     # If true, new players must answer one random security question immediately after registering.
     # This gives every account a recovery method from day one before the player enters the server.
     require-after-register: true
+    # RANDOM: picks a random question from the active security_questions_<language>.yml file.
+    # FIRST: always uses the first question from the file.
+    selection-mode: "RANDOM"
+    # Used only if the active security question file has no usable questions.
+    fallback-id: "fallback"
+    fallback-text: "What is your favorite color?"
+    # true: trims spaces at the beginning/end of security question answers before hashing/checking.
+    answer-trim: true
+    # false: answers are checked case-insensitively.
+    answer-case-sensitive: false
+    # Locale used when answer-case-sensitive is false. ROOT is safest for mixed-language servers.
+    answer-locale: "ROOT"
   backup-codes:
     # Enables /backupcodes generate and backup-code based /recover.
     enabled: true
@@ -183,6 +195,13 @@ recovery:
     count: 6
     # Backup code length. Minimum is 6.
     length: 10
+    # Characters used while generating backup codes. Ambiguous letters such as I/O are omitted by default.
+    alphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    # false: players may type backup codes in lowercase and still pass recovery.
+    consume-case-sensitive: false
+  # Default recovery method for accounts that have not selected one yet.
+  # Supported values: question, backup-code.
+  default-method: "question"
 
 # ───────────────────── [ SECURITY COOLDOWN SETTINGS ] ───────────
 security-cooldowns:
@@ -355,6 +374,22 @@ auth-settings:
     types: ["MAP"]
     # Used by TEXT, NUMERIC, ALPHANUMERIC and MAP.
     length: 5
+    # Minimum generated captcha length, even if length is set lower by mistake.
+    minimum-length: 3
+    # Character pools for generated captcha codes. Keep them readable for players.
+    numeric-alphabet: "0123456789"
+    text-alphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ"
+    alphanumeric-alphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    map-alphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    # Fallback captcha type if the configured type list is empty.
+    empty-types-fallback: "MAP"
+    math:
+      # Number range for MATH captcha questions.
+      min-number: 1
+      max-number: 9
+      # Controls which operations MATH captcha can use.
+      allow-addition: true
+      allow-subtraction: true
     # false is recommended so players can type letters without worrying about case.
     case-sensitive: false
     # Captcha lifetime in seconds. When it expires, a new one is generated.
@@ -372,21 +407,40 @@ auth-settings:
       # Gives a filled map item when MAP captcha is selected.
       give-item: true
       item-name: "<yellow>Captcha"
+      # Inventory slot for the captcha map item and forced held slot during MAP captcha.
+      slot: 0
+      held-slot: 0
+      # Player view pitch while MAP captcha is active. 90 points the camera down to the map.
+      lock-view-pitch: 90.0
   two-factor:
     # Enables authenticator app support. Google Authenticator, Microsoft Authenticator,
     # Authy and similar apps all use the same TOTP standard.
     enabled: true
     # Name shown inside authenticator apps when players add their secret.
     issuer: "Aethelguard"
+    # Generated TOTP secret length.
+    secret-length: 32
+    # TOTP code length. 6 is the standard for most authenticator apps.
+    code-digits: 6
+    # TOTP time step in seconds. 30 is the standard for most authenticator apps.
+    time-step-seconds: 30
+    # QR image size sent to players by /2fa setup.
+    qr-size: "220x220"
+    # Label format inside authenticator apps. Available placeholders: {issuer}, {player}.
+    qr-label-format: "{issuer}:{player}"
     # Allows small clock drift. 1 means previous/current/next 30-second code is accepted.
     code-window: 1
     # Once the player reaches the 2FA code step, the auth timeout resets to this value.
     # 1200 ticks = 60 seconds by default.
     # Important: 2FA accounts use a fixed, non-configurable 30-second captcha stage before this.
     # If a player still needs to complete the required registration security question after 2FA,
-    # that question step also gets a fixed, non-configurable 30-second timeout.
+    # that question step uses security-question-after-two-factor-timeout-ticks below.
     # So the default 2FA flow can be: 30s captcha + 60s 2FA code + 30s security question.
     timeout-ticks: 1200
+    # Timeout used when a 2FA-enabled account skips password and enters the 2FA step after captcha.
+    pre-login-timeout-ticks: 600
+    # Timeout used if the player must answer a required security question after 2FA.
+    security-question-after-two-factor-timeout-ticks: 600
 
   # ───────────────────── [ SESSION SETTINGS ] ────────────────────
   sessions:
@@ -448,6 +502,14 @@ auth-settings:
     pin-repeat-enabled: true
     # PIN login reminder delay. 200 ticks = 10 seconds.
     pin-interval-ticks: 200
+    # PIN GUI reminder repeat switch. This mainly refreshes the bossbar while the keypad is open.
+    pin-gui-repeat-enabled: true
+    # PIN GUI reminder delay. 200 ticks = 10 seconds.
+    pin-gui-interval-ticks: 200
+    # PIN disabled reminder repeat switch.
+    pin-disabled-repeat-enabled: true
+    # PIN disabled reminder delay. 200 ticks = 10 seconds.
+    pin-disabled-interval-ticks: 200
     # PIN register reminder repeat switch.
     # false: the /setpin message is sent once when a new player must create a PIN.
     setpin-repeat-enabled: true
@@ -481,6 +543,10 @@ auth-settings:
     # Default total auth timeout for normal captcha/login/register/PIN/security-question flows.
     # 1800 ticks = 90 seconds.
     ticks: 1800
+    # Minimum timeout used after clamping any auth timeout value.
+    minimum-ticks: 20
+    # If a timeout check fires slightly early, this is the retry delay.
+    retry-check-delay-ticks: 1
     # true: restore the player to a safe location, then kick.
     # false: only logs timeout; the player stays online.
     kick: true

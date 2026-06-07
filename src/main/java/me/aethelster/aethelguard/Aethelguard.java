@@ -753,6 +753,24 @@ public final class Aethelguard extends JavaPlugin {
         return getGuiConfig().getBoolean("pin-gui." + path, fallback);
     }
 
+    public int getPinGuiInt(String path, int fallback, int min, int max) {
+        int value = getGuiConfig().getInt("pin-gui." + path, fallback);
+        return Math.max(min, Math.min(max, value));
+    }
+
+    public Material getPinGuiMaterial(String path, Material fallback) {
+        String materialName = getGuiConfig().getString("pin-gui." + path, fallback.name());
+        if (materialName == null || materialName.isBlank()) {
+            return fallback;
+        }
+        try {
+            Material material = Material.valueOf(materialName.toUpperCase(Locale.ROOT));
+            return material.isItem() ? material : fallback;
+        } catch (IllegalArgumentException ignored) {
+            return fallback;
+        }
+    }
+
     private boolean migratePinGuiConfigToGuiFile() {
         boolean changed = false;
         boolean guiChanged = false;
@@ -797,7 +815,18 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("pin-gui.theme", "quartz"),
                 Map.entry("pin-gui.use-special-buttons", false),
                 Map.entry("pin-gui.hide-input", true),
-                Map.entry("pin-gui.randomize-numbers", false)
+                Map.entry("pin-gui.randomize-numbers", false),
+                Map.entry("pin-gui.behavior.update-interval-ticks", 20),
+                Map.entry("pin-gui.behavior.error-display-ticks", 100),
+                Map.entry("pin-gui.behavior.close-spam-max-attempts", 5),
+                Map.entry("pin-gui.behavior.kick-on-exit", true),
+                Map.entry("pin-gui.behavior.reopen-on-close", true),
+                Map.entry("pin-gui.items.filler-material", "BLACK_STAINED_GLASS_PANE"),
+                Map.entry("pin-gui.items.error-material", "RED_STAINED_GLASS_PANE"),
+                Map.entry("pin-gui.items.empty-digit-material", "GRAY_STAINED_GLASS_PANE"),
+                Map.entry("pin-gui.items.confirm-disabled-material", "GRAY_DYE"),
+                Map.entry("pin-gui.items.confirm-error-material", "RED_STAINED_GLASS_PANE"),
+                Map.entry("pin-gui.items.head-fallback-material", "STONE_BUTTON")
         );
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {
@@ -1400,6 +1429,7 @@ public final class Aethelguard extends JavaPlugin {
         }
 
         boolean layoutChanged = syncConfigFileLayout();
+        boolean languageLayoutChanged = syncLanguageFileLayouts();
 
         if (changed) {
             if (!addedConfigKeys.isEmpty()) {
@@ -1413,7 +1443,7 @@ public final class Aethelguard extends JavaPlugin {
                         "Config checked and required cleanup was applied."
                 );
             }
-        } else if (!layoutChanged) {
+        } else if (!layoutChanged && !languageLayoutChanged) {
             logConfigInfo(
                     "Config kontrol edildi, eksik ayar bulunmadı.",
                     "Config checked, no missing settings found."
@@ -1423,6 +1453,137 @@ public final class Aethelguard extends JavaPlugin {
 
     private boolean syncConfigFileLayout() {
         return syncConfigFileLayout("config.yml", getConfig(), this::reloadConfig);
+    }
+
+    private boolean syncLanguageFileLayouts() {
+        boolean changed = false;
+        changed |= syncYamlFamilyLayouts(
+                new File(getDataFolder(), "messages"),
+                "messages_",
+                ".yml",
+                "messages_tr.yml",
+                "messages_en.yml",
+                this::reloadLangConfig
+        );
+        changed |= syncYamlFamilyLayouts(
+                new File(getDataFolder(), "security_questions"),
+                "security_questions_",
+                ".yml",
+                "security_questions_tr.yml",
+                "security_questions_en.yml",
+                () -> {
+                }
+        );
+        return changed;
+    }
+
+    private boolean syncYamlFamilyLayouts(File directory, String prefix, String suffix, String trTemplateName,
+                                          String enTemplateName, Runnable afterSync) {
+        if (!directory.exists()) return false;
+        File[] files = directory.listFiles((dir, name) -> name.startsWith(prefix) && name.endsWith(suffix));
+        if (files == null || files.length == 0) return false;
+
+        boolean changed = false;
+        Arrays.sort(files, Comparator.comparing(File::getName));
+        for (File file : files) {
+            String templateName = file.getName().equalsIgnoreCase(trTemplateName) ? trTemplateName : enTemplateName;
+            if (syncYamlFileLayout(file, templateName)) {
+                changed = true;
+            }
+        }
+
+        if (changed) {
+            afterSync.run();
+        }
+        return changed;
+    }
+
+    private boolean syncYamlFileLayout(File file, String templateName) {
+        if (!file.exists()) return false;
+
+        try (InputStream templateStream = getResource(templateName);
+             InputStream configStream = getResource(templateName)) {
+            if (templateStream == null || configStream == null) return false;
+
+            FileConfiguration configuration = YamlConfiguration.loadConfiguration(file);
+            FileConfiguration templateConfiguration = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(configStream, StandardCharsets.UTF_8)
+            );
+            List<String> templateLines = new BufferedReader(new InputStreamReader(templateStream, StandardCharsets.UTF_8))
+                    .lines()
+                    .toList();
+            addMissingTemplateValues(configuration, templateConfiguration, templateLines);
+            List<String> currentLines = java.nio.file.Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
+            List<String> syncedLines = renderConfigFromTemplate(templateLines, configuration);
+            appendUnknownTopLevelChildren(syncedLines, configuration, templateLines, currentLines);
+            String currentText = String.join(System.lineSeparator(), currentLines).trim();
+            String syncedText = String.join(System.lineSeparator(), syncedLines).trim();
+
+            if (currentText.equals(syncedText)) {
+                return false;
+            }
+
+            java.nio.file.Files.write(file.toPath(), syncedLines, StandardCharsets.UTF_8);
+            logConfigInfo(
+                    file.getName() + " dili/soru dosyasi senkronize edildi.",
+                    file.getName() + " language/question file synchronized."
+            );
+            return true;
+        } catch (IOException e) {
+            logWarning(file.getName() + " dili/soru dosyasi senkronize edilemedi.",
+                    "Could not synchronize " + file.getName() + ".");
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    private void appendUnknownTopLevelChildren(List<String> rendered, FileConfiguration configuration,
+                                               List<String> templateLines, List<String> currentLines) {
+        Set<String> templatePaths = new LinkedHashSet<>(extractConfigPathOrder(templateLines));
+        List<String> unknownPaths = extractConfigPathOrder(currentLines).stream()
+                .filter(path -> !templatePaths.contains(path))
+                .filter(path -> path.indexOf('.') > 0 && path.indexOf('.') == path.lastIndexOf('.'))
+                .toList();
+        if (unknownPaths.isEmpty()) return;
+
+        for (String path : unknownPaths) {
+            Object value = configuration.get(path);
+            if (value == null || value instanceof org.bukkit.configuration.ConfigurationSection) {
+                continue;
+            }
+
+            String root = path.substring(0, path.indexOf('.'));
+            String key = path.substring(path.indexOf('.') + 1);
+            int insertIndex = findTopLevelSectionEnd(rendered, root);
+            if (insertIndex < 0) {
+                continue;
+            }
+            rendered.add(insertIndex, "  " + key + ": " + formatYamlValue(value));
+        }
+    }
+
+    private int findTopLevelSectionEnd(List<String> lines, String root) {
+        int sectionStart = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).equals(root + ":")) {
+                sectionStart = i;
+                break;
+            }
+        }
+        if (sectionStart < 0) return -1;
+
+        int end = lines.size();
+        for (int i = sectionStart + 1; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (!line.isBlank() && countIndent(line) == 0 && !line.trim().startsWith("#")) {
+                end = i;
+                break;
+            }
+        }
+        while (end > sectionStart + 1 && lines.get(end - 1).isBlank()) {
+            end--;
+        }
+        return end;
     }
 
     private boolean syncConfigFileLayout(String fileName, FileConfiguration configuration, Runnable reloadAction) {
@@ -1507,6 +1668,19 @@ public final class Aethelguard extends JavaPlugin {
             rendered.add("");
         }
         return rendered;
+    }
+
+    private void addMissingTemplateValues(FileConfiguration configuration, FileConfiguration templateConfiguration,
+                                          List<String> templateLines) {
+        for (String path : extractConfigPathOrder(templateLines)) {
+            Object defaultValue = templateConfiguration.get(path);
+            if (defaultValue == null || defaultValue instanceof org.bukkit.configuration.ConfigurationSection) {
+                continue;
+            }
+            if (!configuration.isSet(path)) {
+                configuration.set(path, defaultValue);
+            }
+        }
     }
 
     private int skipTemplateChildBlock(List<String> lines, int index, int parentIndent) {
@@ -2750,13 +2924,17 @@ public final class Aethelguard extends JavaPlugin {
             return getTwoFactorTimeoutTicks();
         }
         if (shouldSkipPasswordLoginForTwoFactor(player)) {
-            return 600L;
+            return Math.max(getMinimumAuthTimeoutTicks(), getConfig().getLong("auth-settings.two-factor.pre-login-timeout-ticks", 600L));
         }
-        return Math.max(20L, getConfig().getLong("auth-settings.timeout.ticks", 1800L));
+        return Math.max(getMinimumAuthTimeoutTicks(), getConfig().getLong("auth-settings.timeout.ticks", 1800L));
     }
 
     private long getTwoFactorTimeoutTicks() {
-        return Math.max(20L, getConfig().getLong("auth-settings.two-factor.timeout-ticks", 1200L));
+        return Math.max(getMinimumAuthTimeoutTicks(), getConfig().getLong("auth-settings.two-factor.timeout-ticks", 1200L));
+    }
+
+    private long getMinimumAuthTimeoutTicks() {
+        return Math.max(1L, getConfig().getLong("auth-settings.timeout.minimum-ticks", 20L));
     }
 
     private void restartAuthTimeout(Player player, long timeoutTicks) {
@@ -2776,7 +2954,9 @@ public final class Aethelguard extends JavaPlugin {
 
         pendingTwoFactorPlayers.remove(player.getUniqueId());
         wrongPasswordAttempts.remove(player.getUniqueId());
-        if (beginMissingRegistrationSecurityQuestion(player, 600L, true)) {
+        long securityQuestionTimeout = Math.max(getMinimumAuthTimeoutTicks(),
+                getConfig().getLong("auth-settings.two-factor.security-question-after-two-factor-timeout-ticks", 600L));
+        if (beginMissingRegistrationSecurityQuestion(player, securityQuestionTimeout, true)) {
             return;
         }
         playConfiguredSound(player, "auth-settings.sounds.two-factor-success");
@@ -2793,7 +2973,8 @@ public final class Aethelguard extends JavaPlugin {
     }
 
     public String createPendingTwoFactorSetup(Player player) {
-        String secret = randomBase32(32);
+        int secretLength = Math.max(16, Math.min(128, getConfig().getInt("auth-settings.two-factor.secret-length", 32)));
+        String secret = randomBase32(secretLength);
         pendingTwoFactorSetups.put(player.getUniqueId(), secret);
         return secret;
     }
@@ -2803,11 +2984,23 @@ public final class Aethelguard extends JavaPlugin {
         if (issuer == null || issuer.isBlank()) {
             issuer = "Aethelguard";
         }
-        String label = issuer + ":" + player.getName();
+        String labelFormat = getConfig().getString("auth-settings.two-factor.qr-label-format", "{issuer}:{player}");
+        if (labelFormat == null || labelFormat.isBlank()) {
+            labelFormat = "{issuer}:{player}";
+        }
+        String label = labelFormat
+                .replace("{issuer}", issuer)
+                .replace("{player}", player.getName());
         String otpauth = "otpauth://totp/" + urlEncode(label)
                 + "?secret=" + urlEncode(secret)
-                + "&issuer=" + urlEncode(issuer);
-        return "https://api.qrserver.com/v1/create-qr-code/?data=" + urlEncode(otpauth) + "&size=220x220";
+                + "&issuer=" + urlEncode(issuer)
+                + "&digits=" + getTotpDigits()
+                + "&period=" + Math.max(10L, Math.min(120L, getConfig().getLong("auth-settings.two-factor.time-step-seconds", 30L)));
+        String size = getConfig().getString("auth-settings.two-factor.qr-size", "220x220");
+        if (size == null || !size.matches("\\d{2,4}x\\d{2,4}")) {
+            size = "220x220";
+        }
+        return "https://api.qrserver.com/v1/create-qr-code/?data=" + urlEncode(otpauth) + "&size=" + urlEncode(size);
     }
 
     private String urlEncode(String text) {
@@ -2859,13 +3052,21 @@ public final class Aethelguard extends JavaPlugin {
     public SecurityQuestion createPendingSecurityQuestion(Player player) {
         Map<String, String> questions = loadSecurityQuestions();
         if (questions.isEmpty()) {
-            SecurityQuestion fallback = new SecurityQuestion("fallback", "What is your favorite color?");
+            String fallbackId = getConfig().getString("recovery.security-questions.fallback-id", "fallback");
+            String fallbackText = getConfig().getString("recovery.security-questions.fallback-text", "What is your favorite color?");
+            SecurityQuestion fallback = new SecurityQuestion(
+                    fallbackId == null || fallbackId.isBlank() ? "fallback" : fallbackId,
+                    fallbackText == null || fallbackText.isBlank() ? "What is your favorite color?" : fallbackText
+            );
             pendingSecurityQuestions.put(player.getUniqueId(), fallback);
             return fallback;
         }
 
         List<Map.Entry<String, String>> entries = new ArrayList<>(questions.entrySet());
-        Map.Entry<String, String> selected = entries.get(random.nextInt(entries.size()));
+        String selectionMode = getConfig().getString("recovery.security-questions.selection-mode", "RANDOM");
+        Map.Entry<String, String> selected = selectionMode != null && selectionMode.equalsIgnoreCase("FIRST")
+                ? entries.get(0)
+                : entries.get(random.nextInt(entries.size()));
         SecurityQuestion question = new SecurityQuestion(selected.getKey(), selected.getValue());
         pendingSecurityQuestions.put(player.getUniqueId(), question);
         return question;
@@ -3132,7 +3333,18 @@ public final class Aethelguard extends JavaPlugin {
     }
 
     private String normalizeRecoveryAnswer(String answer) {
-        return answer == null ? "" : answer.trim().toLowerCase(Locale.ROOT);
+        String normalized = answer == null ? "" : answer;
+        if (getConfig().getBoolean("recovery.security-questions.answer-trim", true)) {
+            normalized = normalized.trim();
+        }
+        if (getConfig().getBoolean("recovery.security-questions.answer-case-sensitive", false)) {
+            return normalized;
+        }
+        String localeName = getConfig().getString("recovery.security-questions.answer-locale", "ROOT");
+        Locale locale = localeName != null && localeName.equalsIgnoreCase("TR")
+                ? Locale.forLanguageTag("tr-TR")
+                : Locale.ROOT;
+        return normalized.toLowerCase(locale);
     }
 
     public List<String> generateBackupCodes(Player player) {
@@ -3140,18 +3352,27 @@ public final class Aethelguard extends JavaPlugin {
         List<String> hashes = new ArrayList<>();
         int count = Math.max(1, getConfig().getInt("recovery.backup-codes.count", 6));
         int length = Math.max(6, getConfig().getInt("recovery.backup-codes.length", 10));
+        String alphabet = getConfig().getString("recovery.backup-codes.alphabet", "ABCDEFGHJKLMNPQRSTUVWXYZ23456789");
+        if (alphabet == null || alphabet.length() < 2) {
+            alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        }
+        boolean caseSensitive = getConfig().getBoolean("recovery.backup-codes.consume-case-sensitive", false);
         for (int i = 0; i < count; i++) {
-            String code = randomString("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", length);
+            String code = randomString(alphabet, length);
             codes.add(code);
-            hashes.add(BCrypt.hashpw(code, BCrypt.gensalt()));
+            String storedCode = caseSensitive ? code : code.toUpperCase(Locale.ROOT);
+            hashes.add(BCrypt.hashpw(storedCode, BCrypt.gensalt()));
         }
         return setBackupCodeHashes(player.getUniqueId(), hashes) ? codes : List.of();
     }
 
     public boolean consumeBackupCode(UUID uuid, String code) {
         List<String> hashes = getBackupCodeHashes(uuid);
+        String submitted = getConfig().getBoolean("recovery.backup-codes.consume-case-sensitive", false)
+                ? code
+                : code == null ? "" : code.toUpperCase(Locale.ROOT);
         for (int i = 0; i < hashes.size(); i++) {
-            if (BCrypt.checkpw(code, hashes.get(i))) {
+            if (BCrypt.checkpw(submitted, hashes.get(i))) {
                 hashes.remove(i);
                 return setBackupCodeHashes(uuid, hashes);
             }
@@ -3171,7 +3392,11 @@ public final class Aethelguard extends JavaPlugin {
 
     public String getRecoveryMethod(UUID uuid) {
         String method = getAccountString(uuid, "recovery.method", "recovery_method");
-        return method == null || method.isBlank() ? "question" : method;
+        String defaultMethod = getConfig().getString("recovery.default-method", "question");
+        if (defaultMethod == null || defaultMethod.isBlank()) {
+            defaultMethod = "question";
+        }
+        return method == null || method.isBlank() ? defaultMethod : method;
     }
 
     public boolean setRecoveryMethod(UUID uuid, String method) {
@@ -3522,8 +3747,10 @@ public final class Aethelguard extends JavaPlugin {
     }
 
     private boolean verifyTotp(String secret, String code) {
-        if (code == null || !code.matches("\\d{6}")) return false;
-        long currentStep = System.currentTimeMillis() / 1000L / 30L;
+        int digits = getTotpDigits();
+        if (code == null || !code.matches("\\d{" + digits + "}")) return false;
+        long stepSeconds = Math.max(10L, Math.min(120L, getConfig().getLong("auth-settings.two-factor.time-step-seconds", 30L)));
+        long currentStep = System.currentTimeMillis() / 1000L / stepSeconds;
         int window = Math.max(0, getConfig().getInt("auth-settings.two-factor.code-window", 1));
         for (long step = currentStep - window; step <= currentStep + window; step++) {
             String generated = generateTotp(secret, step);
@@ -3550,7 +3777,9 @@ public final class Aethelguard extends JavaPlugin {
                     | ((hash[offset + 1] & 0xFF) << 16)
                     | ((hash[offset + 2] & 0xFF) << 8)
                     | (hash[offset + 3] & 0xFF);
-            return String.format(Locale.US, "%06d", binary % 1_000_000);
+            int digits = getTotpDigits();
+            int modulo = (int) Math.pow(10, digits);
+            return String.format(Locale.US, "%0" + digits + "d", binary % modulo);
         } catch (Exception ignored) {
             return null;
         }
@@ -3558,6 +3787,10 @@ public final class Aethelguard extends JavaPlugin {
 
     private String randomBase32(int length) {
         return randomString("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", length);
+    }
+
+    private int getTotpDigits() {
+        return Math.max(6, Math.min(8, getConfig().getInt("auth-settings.two-factor.code-digits", 6)));
     }
 
     private byte[] decodeBase32(String value) {
@@ -3593,40 +3826,58 @@ public final class Aethelguard extends JavaPlugin {
     private CaptchaChallenge createCaptchaChallenge(Player player) {
         List<String> types = getCaptchaTypesForPlayer(player);
         if (types.isEmpty()) {
-            types = List.of("MAP");
+            types = List.of(getConfig().getString("auth-settings.captcha.empty-types-fallback", "MAP"));
         }
 
         String type = types.get(random.nextInt(types.size())).toUpperCase(Locale.ROOT);
-        int length = Math.max(3, getConfig().getInt("auth-settings.captcha.length", 5));
+        int minimumLength = Math.max(1, getConfig().getInt("auth-settings.captcha.minimum-length", 3));
+        int length = Math.max(minimumLength, getConfig().getInt("auth-settings.captcha.length", 5));
         long timeoutMs = Math.max(10L, getConfig().getLong("auth-settings.captcha.timeout-seconds", 60L)) * 1000L;
         long expiresAt = System.currentTimeMillis() + timeoutMs;
 
         return switch (type) {
             case "NUMERIC" -> {
-                String code = randomString("0123456789", length);
+                String code = randomString(configuredAlphabet("auth-settings.captcha.numeric-alphabet", "0123456789"), length);
                 yield new CaptchaChallenge("NUMERIC", code, code, 0, expiresAt);
             }
             case "ALPHANUMERIC" -> {
-                String code = randomString("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", length);
+                String code = randomString(configuredAlphabet("auth-settings.captcha.alphanumeric-alphabet", "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), length);
                 yield new CaptchaChallenge("ALPHANUMERIC", code, code, 0, expiresAt);
             }
             case "MATH" -> {
-                int left = random.nextInt(9) + 1;
-                int right = random.nextInt(9) + 1;
-                boolean plus = random.nextBoolean();
+                int minNumber = getConfig().getInt("auth-settings.captcha.math.min-number", 1);
+                int maxNumber = getConfig().getInt("auth-settings.captcha.math.max-number", 9);
+                if (maxNumber < minNumber) {
+                    int swap = minNumber;
+                    minNumber = maxNumber;
+                    maxNumber = swap;
+                }
+                minNumber = Math.max(-999, minNumber);
+                maxNumber = Math.min(999, maxNumber);
+                int range = Math.max(1, maxNumber - minNumber + 1);
+                int left = random.nextInt(range) + minNumber;
+                int right = random.nextInt(range) + minNumber;
+                boolean allowAddition = getConfig().getBoolean("auth-settings.captcha.math.allow-addition", true);
+                boolean allowSubtraction = getConfig().getBoolean("auth-settings.captcha.math.allow-subtraction", true);
+                boolean plus = !allowSubtraction || (allowAddition && random.nextBoolean());
                 String question = left + (plus ? " + " : " - ") + right;
                 String answer = String.valueOf(plus ? left + right : left - right);
                 yield new CaptchaChallenge("MATH", question, answer, 0, expiresAt);
             }
             case "MAP" -> {
-                String code = randomString("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", length);
+                String code = randomString(configuredAlphabet("auth-settings.captcha.map-alphabet", "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"), length);
                 yield new CaptchaChallenge("MAP", code, code, 0, expiresAt);
             }
             default -> {
-                String code = randomString("ABCDEFGHJKLMNPQRSTUVWXYZ", length);
+                String code = randomString(configuredAlphabet("auth-settings.captcha.text-alphabet", "ABCDEFGHJKLMNPQRSTUVWXYZ"), length);
                 yield new CaptchaChallenge("TEXT", code, code, 0, expiresAt);
             }
         };
+    }
+
+    private String configuredAlphabet(String path, String fallback) {
+        String alphabet = getConfig().getString(path, fallback);
+        return alphabet == null || alphabet.length() < 2 ? fallback : alphabet;
     }
 
     private List<String> getCaptchaTypesForPlayer(Player player) {
@@ -3688,8 +3939,10 @@ public final class Aethelguard extends JavaPlugin {
             meta.getPersistentDataContainer().set(captchaMapKey(), PersistentDataType.BYTE, (byte) 1);
             mapItem.setItemMeta(meta);
         }
-        player.getInventory().setItem(0, mapItem);
-        player.getInventory().setHeldItemSlot(0);
+        int slot = Math.max(0, Math.min(35, getConfig().getInt("auth-settings.captcha.map.slot", 0)));
+        int heldSlot = Math.max(0, Math.min(8, getConfig().getInt("auth-settings.captcha.map.held-slot", 0)));
+        player.getInventory().setItem(slot, mapItem);
+        player.getInventory().setHeldItemSlot(heldSlot);
         player.updateInventory();
     }
 
@@ -3713,9 +3966,11 @@ public final class Aethelguard extends JavaPlugin {
 
     public void lockCaptchaView(Player player) {
         if (!isCaptchaRequired(player)) return;
-        player.getInventory().setHeldItemSlot(0);
+        int heldSlot = Math.max(0, Math.min(8, getConfig().getInt("auth-settings.captcha.map.held-slot", 0)));
+        player.getInventory().setHeldItemSlot(heldSlot);
         Location location = player.getLocation().clone();
-        location.setPitch(90.0F);
+        double pitch = Math.max(-90.0, Math.min(90.0, getConfig().getDouble("auth-settings.captcha.map.lock-view-pitch", 90.0)));
+        location.setPitch((float) pitch);
         player.teleport(location);
     }
 

@@ -105,7 +105,8 @@ public class PinGui implements Listener {
         Session session = sessions.get(uuid);
         if (session == null) return false;
 
-        session.fail();
+        long errorDisplayTicks = plugin.getPinGuiInt("behavior.error-display-ticks", 100, 20, 600);
+        session.fail(errorDisplayTicks * 50L);
         if (player.getOpenInventory().getTopInventory().getHolder() instanceof PinGuiHolder holder
                 && holder.uuid().equals(uuid)) {
             render(player.getOpenInventory().getTopInventory(), session, player);
@@ -121,7 +122,7 @@ public class PinGui implements Listener {
                     && holder.uuid().equals(uuid)) {
                 render(player.getOpenInventory().getTopInventory(), current, player);
             }
-        }, 100L);
+        }, errorDisplayTicks);
         return true;
     }
 
@@ -155,8 +156,8 @@ public class PinGui implements Listener {
     private void render(Inventory inventory, Session session, Player player) {
         Theme theme = Theme.resolve(plugin, session.themeOverride());
         ItemStack filler = session.hasError()
-                ? namedItem(Material.RED_STAINED_GLASS_PANE, "messages.pin-gui-error-digit")
-                : namedItem(Material.BLACK_STAINED_GLASS_PANE, "messages.pin-gui-filler");
+                ? namedItem(guiMaterial("items.error-material", Material.RED_STAINED_GLASS_PANE), "messages.pin-gui-error-digit")
+                : namedItem(guiMaterial("items.filler-material", Material.BLACK_STAINED_GLASS_PANE), "messages.pin-gui-filler");
         for (int i = 0; i < inventory.getSize(); i++) {
             inventory.setItem(i, filler);
         }
@@ -171,9 +172,9 @@ public class PinGui implements Listener {
         for (int i = 0; i < DISPLAY_SLOTS.length; i++) {
             boolean filled = i < session.input().length();
             if (session.hasError()) {
-                inventory.setItem(DISPLAY_SLOTS[i], namedItem(Material.RED_STAINED_GLASS_PANE, "messages.pin-gui-error-digit"));
+                inventory.setItem(DISPLAY_SLOTS[i], namedItem(guiMaterial("items.error-material", Material.RED_STAINED_GLASS_PANE), "messages.pin-gui-error-digit"));
             } else if (!filled) {
-                inventory.setItem(DISPLAY_SLOTS[i], namedItem(Material.GRAY_STAINED_GLASS_PANE, "messages.pin-gui-empty-digit"));
+                inventory.setItem(DISPLAY_SLOTS[i], namedItem(guiMaterial("items.empty-digit-material", Material.GRAY_STAINED_GLASS_PANE), "messages.pin-gui-empty-digit"));
             } else if (plugin.getPinGuiBoolean("hide-input", true)) {
                 inventory.setItem(DISPLAY_SLOTS[i], headItem(theme.secret(), "messages.pin-gui-filled-digit", Map.of()));
             } else {
@@ -186,9 +187,9 @@ public class PinGui implements Listener {
         if (confirmActive) {
             inventory.setItem(CONFIRM_SLOT, headItem(theme.confirm(), "messages.pin-gui-confirm", Map.of()));
         } else if (session.hasError()) {
-            inventory.setItem(CONFIRM_SLOT, namedItem(Material.RED_STAINED_GLASS_PANE, "messages.pin-gui-confirm-error"));
+            inventory.setItem(CONFIRM_SLOT, namedItem(guiMaterial("items.confirm-error-material", Material.RED_STAINED_GLASS_PANE), "messages.pin-gui-confirm-error"));
         } else {
-            inventory.setItem(CONFIRM_SLOT, namedItem(Material.GRAY_DYE, "messages.pin-gui-confirm-disabled"));
+            inventory.setItem(CONFIRM_SLOT, namedItem(guiMaterial("items.confirm-disabled-material", Material.GRAY_DYE), "messages.pin-gui-confirm-disabled"));
         }
         inventory.setItem(BACKSPACE_SLOT, headItem(theme.backspace(), "messages.pin-gui-backspace", Map.of()));
         inventory.setItem(CLEAR_SLOT, headItem(theme.clear(), "messages.pin-gui-clear", Map.of()));
@@ -260,7 +261,7 @@ public class PinGui implements Listener {
                     && holder.uuid().equals(uuid)) {
                 render(player.getOpenInventory().getTopInventory(), sessions.get(uuid), player);
             }
-        }, 20L, 20L));
+        }, 20L, plugin.getPinGuiInt("behavior.update-interval-ticks", 20, 5, 200)));
     }
 
     private void closeSession(UUID uuid) {
@@ -292,7 +293,7 @@ public class PinGui implements Listener {
             item.setItemMeta(skullMeta);
             return item;
         }
-        return namedItem(Material.STONE_BUTTON, messagePath);
+        return namedItem(guiMaterial("items.head-fallback-material", Material.STONE_BUTTON), messagePath);
     }
 
     private void applyTexture(SkullMeta meta, String value) {
@@ -365,7 +366,15 @@ public class PinGui implements Listener {
                 plugin.playConfiguredSound(player, "auth-settings.sounds.pin-gui-close");
                 return;
             }
-            kickFromGui(player);
+            if (plugin.getPinGuiBoolean("behavior.kick-on-exit", true)) {
+                kickFromGui(player);
+                return;
+            }
+            intentionalClose.add(player.getUniqueId());
+            closeSession(player.getUniqueId());
+            closeAttempts.remove(player.getUniqueId());
+            player.closeInventory();
+            plugin.playConfiguredSound(player, "auth-settings.sounds.pin-gui-close");
             return;
         }
         if (slot == CONFIRM_SLOT) {
@@ -399,7 +408,8 @@ public class PinGui implements Listener {
             if (player.isOnline() && !plugin.isAuthenticated(player) && plugin.getUnauthenticatedPlayers().contains(uuid)) {
                 int attempts = closeAttempts.getOrDefault(uuid, 0) + 1;
                 closeAttempts.put(uuid, attempts);
-                if (attempts >= 5) {
+                int maxCloses = plugin.getPinGuiInt("behavior.close-spam-max-attempts", 5, 1, 20);
+                if (attempts >= maxCloses) {
                     intentionalClose.add(uuid);
                     closeSession(uuid);
                     closeAttempts.remove(uuid);
@@ -409,7 +419,9 @@ public class PinGui implements Listener {
                     player.kickPlayer(plugin.getRawStringMessage("messages.pin-gui-close-spam-kick", true));
                     return;
                 }
-                openForCurrentState(player);
+                if (plugin.getPinGuiBoolean("behavior.reopen-on-close", true)) {
+                    openForCurrentState(player);
+                }
             }
         });
     }
@@ -518,8 +530,8 @@ public class PinGui implements Listener {
             return errorUntil > System.currentTimeMillis();
         }
 
-        private void fail() {
-            this.errorUntil = System.currentTimeMillis() + 5000L;
+        private void fail(long durationMillis) {
+            this.errorUntil = System.currentTimeMillis() + durationMillis;
             this.submitting = false;
         }
 
@@ -553,6 +565,10 @@ public class PinGui implements Listener {
         public Inventory getInventory() {
             return null;
         }
+    }
+
+    private Material guiMaterial(String path, Material fallback) {
+        return plugin.getPinGuiMaterial(path, fallback);
     }
 
     private record Theme(Map<Integer, String> digits, Map<Integer, String> statusDigits, String secret, String confirm,

@@ -223,7 +223,7 @@ public class PinCommand implements CommandExecutor {
             }
             if (!BCrypt.checkpw(args[0], pinHash)) {
                 plugin.getServer().getScheduler().runTask(plugin, () ->
-                        sendIfOnline(player, "messages.pin-invalid")
+                        sendIfOnline(player, "messages.changepin-wrong-current")
                 );
                 return;
             }

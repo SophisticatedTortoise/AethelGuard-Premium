@@ -250,6 +250,7 @@ messages:
   changepin-usage: "<red>Invalid format. Correct usage: <yellow>/changepin <oldPin> <newPin> <newPinAgain>"
   setpin-auth-required: "<red>You must be logged in before adding a PIN to this account."
   changepin-auth-required: "<red>You must be logged in before changing your PIN."
+  changepin-wrong-current: "<red>Your current PIN is incorrect."
   pin-disabled: "<red>PIN login is disabled on this server."
   pin-disabled-password-unavailable: "<red>This account is in PIN mode, but PIN login is disabled and no usable password is available. Please contact staff."
   pin-not-set: "<red>This account does not have a PIN yet. Use <yellow>/setpin<red> after logging in."

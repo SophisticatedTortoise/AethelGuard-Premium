@@ -243,7 +243,8 @@ public class AuthListener implements Listener {
 
     public void startAuthTimeout(Player player, long timeoutTicks) {
         if (!plugin.getConfig().getBoolean("auth-settings.timeout.enabled", true)) return;
-        timeoutTicks = Math.max(20L, timeoutTicks);
+        long minimumTicks = Math.max(1L, plugin.getConfig().getLong("auth-settings.timeout.minimum-ticks", 20L));
+        timeoutTicks = Math.max(minimumTicks, timeoutTicks);
         long deadline = plugin.markAuthTimeout(player, timeoutTicks);
         scheduleAuthTimeoutCheck(player, deadline, timeoutTicks, timeoutTicks);
     }
@@ -253,7 +254,8 @@ public class AuthListener implements Listener {
             if (!player.isOnline() || plugin.isAuthenticated(player)) return;
             if (!plugin.isAuthTimeoutDeadline(player, deadline)) return;
             if (!plugin.isAuthTimeoutExpired(player)) {
-                scheduleAuthTimeoutCheck(player, deadline, timeoutTicks, 1L);
+                long retryDelay = Math.max(1L, plugin.getConfig().getLong("auth-settings.timeout.retry-check-delay-ticks", 1L));
+                scheduleAuthTimeoutCheck(player, deadline, timeoutTicks, retryDelay);
                 return;
             }
             if (!plugin.getConfig().getBoolean("auth-settings.timeout.kick", true)) {
@@ -334,14 +336,17 @@ public class AuthListener implements Listener {
         Location from = event.getFrom();
         Location to = event.getTo();
         if (to != null && plugin.isCaptchaRequired(player)) {
-            to.setPitch(90.0F);
-            player.getInventory().setHeldItemSlot(0);
+            double pitch = Math.max(-90.0, Math.min(90.0, plugin.getConfig().getDouble("auth-settings.captcha.map.lock-view-pitch", 90.0)));
+            int heldSlot = Math.max(0, Math.min(8, plugin.getConfig().getInt("auth-settings.captcha.map.held-slot", 0)));
+            to.setPitch((float) pitch);
+            player.getInventory().setHeldItemSlot(heldSlot);
         }
 
         if (to != null && (from.getX() != to.getX() || from.getY() != to.getY() || from.getZ() != to.getZ())) {
             Location lockLoc = from.clone();
             lockLoc.setYaw(to.getYaw());
-            lockLoc.setPitch(plugin.isCaptchaRequired(player) ? 90.0F : to.getPitch());
+            double pitch = Math.max(-90.0, Math.min(90.0, plugin.getConfig().getDouble("auth-settings.captcha.map.lock-view-pitch", 90.0)));
+            lockLoc.setPitch(plugin.isCaptchaRequired(player) ? (float) pitch : to.getPitch());
             event.setTo(lockLoc);
         }
     }
@@ -350,12 +355,13 @@ public class AuthListener implements Listener {
     public void onItemHeld(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
         if (plugin.isAuthenticated(player) || !plugin.isCaptchaRequired(player)) return;
-        if (event.getNewSlot() == 0) return;
+        int heldSlot = Math.max(0, Math.min(8, plugin.getConfig().getInt("auth-settings.captcha.map.held-slot", 0)));
+        if (event.getNewSlot() == heldSlot) return;
 
         event.setCancelled(true);
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (player.isOnline() && plugin.isCaptchaRequired(player)) {
-                player.getInventory().setHeldItemSlot(0);
+                player.getInventory().setHeldItemSlot(heldSlot);
             }
         });
     }

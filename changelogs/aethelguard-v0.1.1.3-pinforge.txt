@@ -1,0 +1,75 @@
+Aethelguard Premium v0.1.1.3-pinforge
+Internal version: v0.1.1.3
+Public release: v0.1.1.3-pinforge
+Release type: Bug fix / extra customization release for v0.1.1.2-pinforge
+Update track: v0.1 Identity Core
+
+Summary
+- Added the Admin Customization Framework roadmap slot before the Web Panel era.
+- Combined the future language and console audits into one v0.10.5 roadmap step to keep the 10 ara-update rule intact.
+- Added safe player-facing customization keys without opening risky GUI layout, texture, console branding, or diagnostics branding controls.
+- Added message/security question layout sync support for every existing messages_<code>.yml and security_questions_<code>.yml file.
+- Added a dedicated changepin wrong-current-PIN message key.
+- Expanded default security questions to 20 EN and 20 native TR questions.
+
+New config.yml keys
+- recovery.security-questions.selection-mode: RANDOM/FIRST selection for registration security questions.
+- recovery.security-questions.fallback-id: fallback question id when no question exists.
+- recovery.security-questions.fallback-text: fallback question text when no question exists.
+- recovery.security-questions.answer-trim: trims recovery answers before hashing/checking.
+- recovery.security-questions.answer-case-sensitive: controls recovery answer case sensitivity.
+- recovery.security-questions.answer-locale: locale for case-insensitive answer normalization.
+- recovery.backup-codes.alphabet: characters used for generated backup codes.
+- recovery.backup-codes.consume-case-sensitive: controls backup code case sensitivity.
+- recovery.default-method: fallback recovery method for accounts without a stored method.
+- auth-settings.captcha.minimum-length: minimum generated captcha length.
+- auth-settings.captcha.numeric-alphabet: character pool for numeric captcha.
+- auth-settings.captcha.text-alphabet: character pool for text captcha.
+- auth-settings.captcha.alphanumeric-alphabet: character pool for alphanumeric captcha.
+- auth-settings.captcha.map-alphabet: character pool for map captcha.
+- auth-settings.captcha.empty-types-fallback: captcha type used when the type list is empty.
+- auth-settings.captcha.math.min-number: minimum number for math captcha.
+- auth-settings.captcha.math.max-number: maximum number for math captcha.
+- auth-settings.captcha.math.allow-addition: enables addition math captcha.
+- auth-settings.captcha.math.allow-subtraction: enables subtraction math captcha.
+- auth-settings.captcha.map.slot: inventory slot for the captcha map item.
+- auth-settings.captcha.map.held-slot: forced held slot while map captcha is active.
+- auth-settings.captcha.map.lock-view-pitch: camera pitch while map captcha is active.
+- auth-settings.two-factor.secret-length: generated TOTP secret length.
+- auth-settings.two-factor.code-digits: TOTP code length, clamped to 6-8.
+- auth-settings.two-factor.time-step-seconds: TOTP time step, clamped to 10-120 seconds.
+- auth-settings.two-factor.qr-size: QR image size.
+- auth-settings.two-factor.qr-label-format: authenticator app label format.
+- auth-settings.two-factor.pre-login-timeout-ticks: timeout for direct 2FA login stage.
+- auth-settings.two-factor.security-question-after-two-factor-timeout-ticks: timeout for required security question after 2FA.
+- auth-settings.prompts.pin-gui-repeat-enabled: controls PIN GUI prompt/bossbar repeat behavior.
+- auth-settings.prompts.pin-gui-interval-ticks: PIN GUI prompt/bossbar repeat interval.
+- auth-settings.prompts.pin-disabled-repeat-enabled: controls PIN-disabled reminder repeat behavior.
+- auth-settings.prompts.pin-disabled-interval-ticks: PIN-disabled reminder repeat interval.
+- auth-settings.timeout.minimum-ticks: minimum auth timeout clamp.
+- auth-settings.timeout.retry-check-delay-ticks: retry delay when timeout checks fire early.
+
+New gui.yml keys
+- pin-gui.behavior.update-interval-ticks: PIN GUI status refresh interval.
+- pin-gui.behavior.error-display-ticks: wrong-PIN error display duration.
+- pin-gui.behavior.close-spam-max-attempts: forced close attempts before kick.
+- pin-gui.behavior.kick-on-exit: controls whether the exit button kicks.
+- pin-gui.behavior.reopen-on-close: controls whether forced closes reopen the GUI.
+- pin-gui.items.filler-material: filler material for the keypad background.
+- pin-gui.items.error-material: material used during error state.
+- pin-gui.items.empty-digit-material: empty PIN digit material.
+- pin-gui.items.confirm-disabled-material: disabled confirm material.
+- pin-gui.items.confirm-error-material: confirm material during error state.
+- pin-gui.items.head-fallback-material: fallback material if a head texture cannot be applied.
+
+New message/security question keys
+- messages.changepin-wrong-current: shown when /changepin old PIN is wrong.
+- questions now include 20 default English and 20 native Turkish security questions.
+
+Validation
+- Maven compile.
+- Maven package.
+- Config key scan.
+- Messages/security question key count check.
+- Plugin version check inside filtered plugin.yml.
+- GitHub Release asset hash verification.

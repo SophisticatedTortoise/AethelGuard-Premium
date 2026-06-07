@@ -1,14 +1,29 @@
 # ============================================================
-#              AETHELGUARD GUVENLIK SORULARI
+#              AETHELGUARD GÜVENLİK SORULARI
 # ============================================================
-# Bu dosyaya istedigin kadar soru ekleyebilirsin.
-# default-language: "TR" ise bu dosya kullanilir.
-# Her key benzersiz olmalidir.
+# Bu dosyaya istediğin kadar soru ekleyebilirsin.
+# default-language: "TR" ise bu dosya kullanılır.
+# Her key benzersiz olmalıdır.
 # ============================================================
 
 questions:
-  favorite-color: "En sevdigin renk nedir?"
-  favorite-number: "En sevdigin sayi nedir?"
-  favorite-character: "En sevdigin film veya oyun karakteri kimdir?"
-  first-pet: "Ilk evcil hayvaninin adi neydi?"
-  favorite-food: "En sevdigin yemek nedir?"
+  favorite-color: "En sevdiğin renk nedir?"
+  favorite-number: "En sevdiğin sayı nedir?"
+  favorite-character: "En sevdiğin film veya oyun karakteri kimdir?"
+  first-pet: "İlk evcil hayvanının adı neydi?"
+  favorite-food: "En sevdiğin yemek nedir?"
+  childhood-friend: "Çocukluk dönemindeki en yakın arkadaşının adı neydi?"
+  first-school: "İlk okulunun adı neydi?"
+  birth-city: "Hangi şehirde doğdun?"
+  favorite-teacher: "En sevdiğin öğretmeninin adı neydi?"
+  first-game: "Oynadığını hatırladığın ilk oyun neydi?"
+  favorite-sport: "En sevdiğin spor nedir?"
+  favorite-book: "En sevdiğin kitap nedir?"
+  favorite-song: "En sevdiğin şarkı nedir?"
+  dream-job: "Çocukken hayalindeki meslek neydi?"
+  first-server: "İlk oynadığın Minecraft sunucusunun adı neydi?"
+  favorite-mob: "En sevdiğin Minecraft yaratığı hangisi?"
+  favorite-biome: "En sevdiğin Minecraft biyomu hangisi?"
+  memorable-place: "Asla unutamayacağın bir yerin adı nedir?"
+  family-nickname: "Ailenin sana taktığı lakap neydi?"
+  favorite-dessert: "En sevdiğin tatlı nedir?"

@@ -156,9 +156,9 @@ Web panel donemine gecmeden once Premium cekirdegin guvenilir, tutarli ve temiz 
 - `v0.10.2.0` Database schema hardening: migration, index ve geriye uyumluluk kontrolu.
 - `v0.10.3.0` Permission matrix review: tum Premium yetkilerini denetleme.
 - `v0.10.4.0` GUI consistency pass: oyuncu/admin/moderasyon GUI dil ve akisini esitleme.
-- `v0.10.5.0` Message and language audit: TR/EN mesaj butunlugu.
-- `v0.10.6.0` Console style audit: uyari yesil, diger yazilar mor, prefix rengi kontrolu.
-- `v0.10.7.0` Config candidate audit: tum config adaylarini listeleme ve kullanici onayina hazirlama.
+- `v0.10.5.0` Language and console audit: TR/EN mesaj butunlugu, messages sync, security questions sync, console language ve console renk kurallarini birlikte denetleme.
+- `v0.10.6.0` Final GUI polish: oyuncu/admin/moderasyon GUI davranislarini, materyal fallbacklerini ve kullanici akisini son kez temizleme.
+- `v0.10.7.0` Admin Customization Framework: oyun ici onemli davranislari adminlere acan, riskli template/marka alanlarini koruyan config katmani.
 - `v0.10.8.0` Notification center: supheli giris, ticket, ceza acilimi, database/config uyarilari.
 - `v0.10.9.0` Performance and final bug-check: buyuk sunucu testi, kritik hata ve regresyon taramasi.
 - `v1.0.0.0-aegis` First milestone release: 10 buyuk Aegis kategori update'i tamamlanir, Web Panel donemi bundan sonra planlanir.

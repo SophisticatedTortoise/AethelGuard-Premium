@@ -28,3 +28,23 @@ pin-gui:
   # If true, the keypad numbers are shuffled every time the GUI opens.
   # Default false keeps the layout predictable for players.
   randomize-numbers: false
+  behavior:
+    # How often the PIN GUI status row refreshes. 20 ticks = 1 second.
+    update-interval-ticks: 20
+    # How long the red wrong-PIN/error state stays visible.
+    error-display-ticks: 100
+    # How many forced close attempts are allowed before the player is kicked.
+    close-spam-max-attempts: 5
+    # true: pressing the exit button kicks the unauthenticated player.
+    kick-on-exit: true
+    # true: closing the PIN GUI before auth reopens it until the close-spam limit is reached.
+    reopen-on-close: true
+  items:
+    # Materials used only for simple filler/status items.
+    # Head textures for digits and action buttons remain template-controlled.
+    filler-material: "BLACK_STAINED_GLASS_PANE"
+    error-material: "RED_STAINED_GLASS_PANE"
+    empty-digit-material: "GRAY_STAINED_GLASS_PANE"
+    confirm-disabled-material: "GRAY_DYE"
+    confirm-error-material: "RED_STAINED_GLASS_PANE"
+    head-fallback-material: "STONE_BUTTON"

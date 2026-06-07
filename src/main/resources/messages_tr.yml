@@ -255,6 +255,7 @@ messages:
   changepin-usage: "<red>Geçersiz kullanım. Doğru format: <yellow>/changepin <eskiPin> <yeniPin> <yeniPinTekrar>"
   setpin-auth-required: "<red>Bu hesaba PIN eklemek için önce giriş yapmalısınız."
   changepin-auth-required: "<red>PIN değiştirmek için önce giriş yapmalısınız."
+  changepin-wrong-current: "<red>Mevcut PIN kodunuz yanlış."
   pin-disabled: "<red>Bu sunucuda PIN girişi kapalı."
   pin-disabled-password-unavailable: "<red>Bu hesap PIN modunda, fakat PIN girişi kapalı ve kullanılabilir şifre bulunmuyor. Lütfen yetkiliye bildirin."
   pin-not-set: "<red>Bu hesapta henüz PIN yok. Giriş yaptıktan sonra <yellow>/setpin <red>kullanın."
