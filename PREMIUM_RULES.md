@@ -7,13 +7,22 @@ config, build veya GitHub akisi bu dosyadaki kurallardan etkilenmeyecek.
 
 - `sentinel` release adi Premium tarafinda emekliye ayrildi.
 - Proje/urun adi **Aethelguard** olarak kalacak.
-- **Aegis** proje adi degil, Premium tarafindaki ana update/release ailesi adidir.
-- Her checklenmis ve yayinlanmaya hazir kategori release'i genel olarak **Aegis**
-  ailesiyle adlandirilir. Ornek dosya/tag mantigi: `aethelguard-0.1.0.0-aegis`.
+- **Aegis** proje adi degil, Premium tarafindaki ana/kategori update release adidir.
+- **Aegis** sadece kategori update release'lerinde kullanilir; ara update ve kucuk
+  fix release'leri Aegis adini almaz.
+- Her checklenmis ve yayinlanmaya hazir kategori release'i **Aegis** adi ile
+  adlandirilir. Kategori release'lerinde son iki segment zaten `.0.0` oldugu icin
+  public tag/dosya adinda yazilmaz. Ornek dosya/tag mantigi:
+  `aethelguard-v0.1-aegis.jar` ve `v0.1-aegis`.
 - Her latest release bir kategori guncellemesi olacak ve o kategoriye ozel update ismi
   tasiyacak. Ornek: `Security Update`, `Access Control Update`, `Identity Core Update`.
-- Kodu eklenmis ama kullanici kontrolunden gecmemis ara guncellemeler Free surumdeki
-  `-dev` tagiyle yayinlanmayacak; Premium'da her biri karizmatik bir codename tasiyacak.
+- Ara guncellemeler Free surumdeki `-dev` tagiyle yayinlanmayacak; Premium'da
+  her biri karizmatik bir codename tasiyacak.
+- Ara update dosya/tag formati `aethelguard-vX.X.X-<kodadi>.jar` ve
+  `vX.X.X-<kodadi>` seklindedir. Dorduncu segment `0` ise public isimden dusurulur.
+  Ornek: ic surum `v0.1.1.0` ise public isim `v0.1.1-pinforge` olur.
+- Kucuk fix release'lerinde dorduncu segment `0` olmadigi icin public isimde kalir.
+  Ornek: `aethelguard-v0.1.1.1-pinforge.jar`.
 - Ara guncelleme isimleri bir sonraki ara guncellemeden odunc alinmayacak. Kucuk fixler
   mevcut ara guncellemenin alt kirilimi olarak ilerleyecek.
 
@@ -31,6 +40,13 @@ config, build veya GitHub akisi bu dosyadaki kurallardan etkilenmeyecek.
 - Ucuncu `X` kategori icindeki ara update'i temsil eder.
 - Dorduncu `X` mevcut ara update sonrasi gelen ekstra fikirleri, kucuk duzeltmeleri
   veya bug fixleri temsil eder.
+- Public release tag, changelog ve jar adinda sondaki segment `0` ise yazilmaz.
+- Kategori release public formati: `v0.K-aegis` ve
+  `aethelguard-v0.K-aegis.jar`.
+- Ara update public formati: `v0.K.A-<kodadi>` ve
+  `aethelguard-v0.K.A-<kodadi>.jar`.
+- Kucuk fix public formati: `v0.K.A.F-<kodadi>` ve
+  `aethelguard-v0.K.A.F-<kodadi>.jar`.
 - Her buyuk kategori guncellemesi 10 buyuk gelisimden olusacak.
 - Bir kategori update'i icindeki 10 buyuk gelisim `v0.K.1.0`, `v0.K.2.0`,
   `v0.K.3.0` ... `v0.K.9.0` ve siradaki kategoriye gecis olarak `v0.(K+1).0.0`

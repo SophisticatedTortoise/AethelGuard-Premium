@@ -4,10 +4,11 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.1.0-pinforge`
-- Category family: `Aegis`
+- Version: `v0.1.1-pinforge`
+- Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity Core
-- Ara update: `v0.1.1.0` Advanced PIN Core
+- Ara update: `v0.1.1` Advanced PIN Core
+- Release JAR: `aethelguard-v0.1.1-pinforge.jar`
 
 ## Highlights
 
@@ -31,7 +32,7 @@ Premium releases follow `vX.X.X.X` versioning.
 - Third `X`: ara update.
 - Fourth `X`: small fixes or extra ideas after the current ara update.
 
-Checked category releases use the **Aegis** family. Ara updates do not use the old `-dev` tag and instead carry a codename such as `pinforge`.
+Checked category releases use the **Aegis** family and omit the trailing `.0.0` in release names, for example `aethelguard-v0.1-aegis.jar`. Ara updates do not use the old `-dev` tag and instead carry a codename such as `aethelguard-v0.1.1-pinforge.jar`. If the final version segment is `0`, it is omitted from the public tag, file name, and changelog name.
 
 Builds are taken only after bug-check, config check, messages check, console language/style check, version update, and changelog preparation.
 

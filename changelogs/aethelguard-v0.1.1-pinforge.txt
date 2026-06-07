@@ -1,7 +1,15 @@
-Aethelguard Premium v0.1.1.0-pinforge
-Release family: Aegis
+Aethelguard Premium v0.1.1-pinforge
+Internal version: v0.1.1.0
+Public release: v0.1.1-pinforge
+Release family: Ara update codename
 Update track: v0.1 Identity Core
 Ara update: Advanced PIN Core
+
+Naming Fix
+- Corrected Premium public release naming rules.
+- Category update releases use Aegis, for example aethelguard-v0.1-aegis.jar.
+- Ara update releases do not use Aegis; they use a codename, for example aethelguard-v0.1.1-pinforge.jar.
+- Public names omit the final version segment when it is 0.
 
 Summary
 - Split GUI settings into gui.yml.
