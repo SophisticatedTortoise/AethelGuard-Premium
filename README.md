@@ -4,11 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.1-pinforge`
+- Version: `v0.1.1.1-pinforge`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity Core
 - Ara update: `v0.1.1` Advanced PIN Core
-- Release JAR: `aethelguard-v0.1.1-pinforge.jar`
+- Bug fix release: `v0.1.1.1` PIN GUI rollback
+- Release JAR: `aethelguard-v0.1.1.1-pinforge.jar`
 
 ## Highlights
 

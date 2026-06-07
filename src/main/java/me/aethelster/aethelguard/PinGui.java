@@ -33,9 +33,8 @@ import java.util.regex.Pattern;
 
 public class PinGui implements Listener {
     private static final int SIZE = 45;
-    private static final int[] BASE_DISPLAY_SLOTS = {12, 13, 14, 15};
-    private static final int[] FIVE_DIGIT_DISPLAY_SLOTS = {11, 12, 13, 14, 15};
-    private static final int[] SIX_DIGIT_DISPLAY_SLOTS = {11, 12, 13, 14, 15, 16};
+    private static final int PIN_LENGTH = 4;
+    private static final int[] DISPLAY_SLOTS = {12, 13, 14, 15};
     private static final int ATTEMPT_LABEL_SLOT = 36;
     private static final int ATTEMPT_COLON_SLOT = 37;
     private static final int ATTEMPT_VALUE_START_SLOT = 38;
@@ -166,28 +165,24 @@ public class PinGui implements Listener {
             inventory.setItem(entry.getValue(), headItem(theme.digits().get(entry.getKey()), "messages.pin-gui-digit", Map.of("digit", String.valueOf(entry.getKey()))));
         }
 
-        int maxLength = maxPinLength();
-        if (session.input().length() > maxLength) {
-            session.trim(maxLength);
+        if (session.input().length() > PIN_LENGTH) {
+            session.trim(PIN_LENGTH);
         }
-        int[] displaySlots = displaySlots();
-        for (int i = 0; i < displaySlots.length; i++) {
-            int inputLength = Math.min(session.input().length(), displaySlots.length);
-            int inputIndex = i - ((displaySlots.length - inputLength) / 2);
-            boolean filled = inputIndex >= 0 && inputIndex < inputLength;
+        for (int i = 0; i < DISPLAY_SLOTS.length; i++) {
+            boolean filled = i < session.input().length();
             if (session.hasError()) {
-                inventory.setItem(displaySlots[i], namedItem(Material.RED_STAINED_GLASS_PANE, "messages.pin-gui-error-digit"));
+                inventory.setItem(DISPLAY_SLOTS[i], namedItem(Material.RED_STAINED_GLASS_PANE, "messages.pin-gui-error-digit"));
             } else if (!filled) {
-                inventory.setItem(displaySlots[i], namedItem(Material.GRAY_STAINED_GLASS_PANE, "messages.pin-gui-empty-digit"));
+                inventory.setItem(DISPLAY_SLOTS[i], namedItem(Material.GRAY_STAINED_GLASS_PANE, "messages.pin-gui-empty-digit"));
             } else if (plugin.getPinGuiBoolean("hide-input", true)) {
-                inventory.setItem(displaySlots[i], headItem(theme.secret(), "messages.pin-gui-filled-digit", Map.of()));
+                inventory.setItem(DISPLAY_SLOTS[i], headItem(theme.secret(), "messages.pin-gui-filled-digit", Map.of()));
             } else {
-                int digit = Character.digit(session.input().charAt(inputIndex), 10);
-                inventory.setItem(displaySlots[i], headItem(theme.digits().get(digit), "messages.pin-gui-visible-digit", Map.of("digit", String.valueOf(digit))));
+                int digit = Character.digit(session.input().charAt(i), 10);
+                inventory.setItem(DISPLAY_SLOTS[i], headItem(theme.digits().get(digit), "messages.pin-gui-visible-digit", Map.of("digit", String.valueOf(digit))));
             }
         }
 
-        boolean confirmActive = session.input().length() >= minPinLength() && !session.isSubmitting() && !session.hasError();
+        boolean confirmActive = session.input().length() == PIN_LENGTH && !session.isSubmitting() && !session.hasError();
         if (confirmActive) {
             inventory.setItem(CONFIRM_SLOT, headItem(theme.confirm(), "messages.pin-gui-confirm", Map.of()));
         } else if (session.hasError()) {
@@ -200,25 +195,6 @@ public class PinGui implements Listener {
         inventory.setItem(EXIT_SLOT, headItem(theme.exit(), "messages.pin-gui-exit", Map.of()));
         renderStatusRow(inventory, theme, session, player);
 
-    }
-
-    private int minPinLength() {
-        return plugin.getMinPinLength();
-    }
-
-    private int maxPinLength() {
-        return plugin.getMaxPinLength();
-    }
-
-    private int[] displaySlots() {
-        int maxLength = maxPinLength();
-        if (maxLength >= 6) {
-            return SIX_DIGIT_DISPLAY_SLOTS;
-        }
-        if (maxLength == 5) {
-            return FIVE_DIGIT_DISPLAY_SLOTS;
-        }
-        return BASE_DISPLAY_SLOTS;
     }
 
     private Map<Integer, Integer> createDigitSlots() {
@@ -439,9 +415,8 @@ public class PinGui implements Listener {
     }
 
     private void appendDigit(Player player, Inventory inventory, Session session, int digit) {
-        int maxLength = maxPinLength();
         if (session.isSubmitting() || session.hasError()) return;
-        if (session.input().length() >= maxLength) return;
+        if (session.input().length() >= PIN_LENGTH) return;
         session.append(digit);
         render(inventory, session, player);
         plugin.playConfiguredSound(player, "auth-settings.sounds.pin-gui-click");
@@ -449,7 +424,7 @@ public class PinGui implements Listener {
 
     private void confirm(Player player, Inventory inventory, Session session) {
         if (session.isSubmitting() || session.hasError()) return;
-        if (session.input().length() < minPinLength()) {
+        if (session.input().length() != PIN_LENGTH) {
             plugin.playConfiguredSound(player, "auth-settings.sounds.pin-gui-disabled-confirm");
             render(inventory, session, player);
             return;

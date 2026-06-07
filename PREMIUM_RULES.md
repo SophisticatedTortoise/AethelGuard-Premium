@@ -102,6 +102,7 @@ Bir ara veya latest release yayinlanmadan once su kontroller tamamlanacak:
   push atilacak.
 - Her build alininca ayni release akisi icinde ilgili surum GitHub Releases olarak
   eklenecek.
+- Her build alininca jar otomatik olarak backup klasorune kopyalanacak.
 - Build alinip push/release atilmadan birakilmayacak.
 
 ## Standing Notes
@@ -111,10 +112,12 @@ Bir ara veya latest release yayinlanmadan once su kontroller tamamlanacak:
   release gate kontrolleri, version/changelog hazirligi, build, commit, push ve
   GitHub Release olusturma akisini birlikte kapsar.
 - Kullanici "build" derse de bu, Premium kurallarinda tek basina jar uretmek degil;
-  release gate kontrolleri sonrasi Premium GitHub push ve GitHub Release akisini
-  kapsayan tam build/release talebidir.
+  release gate kontrolleri, otomatik backup, Premium GitHub push ve GitHub Release
+  akisini kapsayan tam build/release talebidir.
+- Kullanici build talebi verdiginde backup, commit, push ve GitHub Release icin
+  ayrica onay sorulmayacak; kullanici bu konuda Premium repo icin tam yetki vermistir.
 - Her build yalnizca bir kere alinacak. Sonraki build gerekirse mevcut versiyonun
   ustune yazilmayacak; `vX.X.X.X` kurallarina gore yeni alt kirilim veya yeni ara
   surum adi kullanilacak.
-- Build alininca backup'a koyulup koyulmayacagi kullaniciya sorulacak.
+- Build backup'i otomatik alinacak; kullanicidan backup onayi beklenmeyecek.
 - Her build icin changelog `.txt` otomatik olusturulacak veya guncellenecek.

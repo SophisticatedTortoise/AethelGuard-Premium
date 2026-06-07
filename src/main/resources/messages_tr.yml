@@ -65,7 +65,6 @@ messages:
   admin-diagnostics-label-last-location: "Son konum"
   admin-diagnostics-config-warning-unknown-pin-theme: "Bilinmeyen PIN GUI teması: {theme}"
   admin-diagnostics-config-warning-pin-gui-numeric-only: "PIN GUI, auth-settings.pin.numeric-only açıkken daha sağlıklı çalışır."
-  admin-diagnostics-config-warning-pin-length-range: "PIN uzunluğu 2 ile 6 arasında olmalıdır. Config min={min}, max={max}; sistem değeri güvenli aralığa sabitler."
   admin-diagnostics-config-warning-invalid-table-name: "Database table-name geçersiz karakter içeriyor."
   admin-diagnostics-config-warning-invalid-local-users-folder: "storage.local-users-folder güvensiz veya geçersiz."
   admin-diagnostics-config-warning-invalid-dump-retention: "diagnostics.max-dumps-to-keep en az 1 olmalıdır."

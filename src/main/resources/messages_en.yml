@@ -121,7 +121,6 @@ messages:
   admin-diagnostics-label-last-location: "Last location"
   admin-diagnostics-config-warning-unknown-pin-theme: "Unknown PIN GUI theme: {theme}"
   admin-diagnostics-config-warning-pin-gui-numeric-only: "PIN GUI works best with auth-settings.pin.numeric-only enabled."
-  admin-diagnostics-config-warning-pin-length-range: "PIN length must be between 2 and 6. Config min={min}, max={max}; the system clamps it to the safe range."
   admin-diagnostics-config-warning-invalid-table-name: "Database table-name contains invalid characters."
   admin-diagnostics-config-warning-invalid-local-users-folder: "storage.local-users-folder is unsafe or invalid."
   admin-diagnostics-config-warning-invalid-dump-retention: "diagnostics.max-dumps-to-keep should be at least 1."

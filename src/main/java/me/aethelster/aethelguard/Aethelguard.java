@@ -63,6 +63,7 @@ import java.util.regex.Pattern;
 
 public final class Aethelguard extends JavaPlugin {
     private static final int AUTH_LOCKOUT_KICK_CYCLES = 2;
+    private static final int PIN_LENGTH = 4;
     private static final String URL_AMP_SENTINEL = "\u0007URL_AMP\u0007";
     private static final Pattern URL_PATTERN = Pattern.compile("https?://[^\\s<>'\"]+");
 
@@ -1192,8 +1193,6 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("auth-settings.pin.allow-player-auth-mode-change", true),
                 Map.entry("auth-settings.pin.invalid-hash-action", "ALLOW_PASSWORD_FALLBACK"),
                 Map.entry("auth-settings.pin.allow-password-fallback-when-pin-invalid", true),
-                Map.entry("auth-settings.pin.min-length", 4),
-                Map.entry("auth-settings.pin.max-length", 6),
                 Map.entry("auth-settings.pin.numeric-only", true),
                 Map.entry("auth-settings.pin.allow-repeated-digits", false),
                 Map.entry("auth-settings.pin.allow-sequential-digits", false),
@@ -1346,7 +1345,12 @@ public final class Aethelguard extends JavaPlugin {
             getConfig().set("auth-settings.pin.gui.max-digits", null);
             changed = true;
         }
-        if (normalizePinLengthSettings()) {
+        if (getConfig().isSet("auth-settings.pin.min-length")) {
+            getConfig().set("auth-settings.pin.min-length", null);
+            changed = true;
+        }
+        if (getConfig().isSet("auth-settings.pin.max-length")) {
+            getConfig().set("auth-settings.pin.max-length", null);
             changed = true;
         }
 
@@ -3244,27 +3248,6 @@ public final class Aethelguard extends JavaPlugin {
         return getConfig().getBoolean("diagnostics.warn-invalid-pin-hash", true);
     }
 
-    public int getMinPinLength() {
-        return Math.max(2, Math.min(6, getConfig().getInt("auth-settings.pin.min-length", 4)));
-    }
-
-    public int getMaxPinLength() {
-        return Math.max(getMinPinLength(), Math.min(6, getConfig().getInt("auth-settings.pin.max-length", 6)));
-    }
-
-    private boolean normalizePinLengthSettings() {
-        int configuredMin = getConfig().getInt("auth-settings.pin.min-length", 4);
-        int configuredMax = getConfig().getInt("auth-settings.pin.max-length", 6);
-        int normalizedMin = Math.max(2, Math.min(6, configuredMin));
-        int normalizedMax = Math.max(normalizedMin, Math.min(6, configuredMax));
-        boolean changed = configuredMin != normalizedMin || configuredMax != normalizedMax;
-        if (changed) {
-            getConfig().set("auth-settings.pin.min-length", normalizedMin);
-            getConfig().set("auth-settings.pin.max-length", normalizedMax);
-        }
-        return changed;
-    }
-
     public boolean isUsableBcryptHash(String hash) {
         if (hash == null || hash.isBlank()) {
             return false;
@@ -3287,14 +3270,11 @@ public final class Aethelguard extends JavaPlugin {
         }
 
         String safePin = pin == null ? "" : pin;
-        int minLength = getMinPinLength();
-        int maxLength = getMaxPinLength();
-
-        if (safePin.length() < minLength) {
-            return PinPolicyResult.error("messages.pin-too-short", Map.of("min", String.valueOf(minLength)));
+        if (safePin.length() < PIN_LENGTH) {
+            return PinPolicyResult.error("messages.pin-too-short", Map.of("min", String.valueOf(PIN_LENGTH)));
         }
-        if (safePin.length() > maxLength) {
-            return PinPolicyResult.error("messages.pin-too-long", Map.of("max", String.valueOf(maxLength)));
+        if (safePin.length() > PIN_LENGTH) {
+            return PinPolicyResult.error("messages.pin-too-long", Map.of("max", String.valueOf(PIN_LENGTH)));
         }
         if (getConfig().getBoolean("auth-settings.pin.numeric-only", true) && !safePin.matches("\\d+")) {
             return PinPolicyResult.error("messages.pin-numeric-only", Map.of());

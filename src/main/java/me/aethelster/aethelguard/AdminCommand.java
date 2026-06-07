@@ -573,14 +573,6 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 && !plugin.getConfig().getBoolean("auth-settings.pin.numeric-only", true)) {
             warnings.add(configWarning("pin-gui-numeric-only", Map.of()));
         }
-        int configuredMinPinLength = plugin.getConfig().getInt("auth-settings.pin.min-length", 4);
-        int configuredMaxPinLength = plugin.getConfig().getInt("auth-settings.pin.max-length", 6);
-        if (configuredMinPinLength < 2 || configuredMinPinLength > 6 || configuredMaxPinLength < 2 || configuredMaxPinLength > 6) {
-            warnings.add(configWarning("pin-length-range", Map.of(
-                    "min", String.valueOf(configuredMinPinLength),
-                    "max", String.valueOf(configuredMaxPinLength)
-            )));
-        }
         String invalidPinHashAction = plugin.getConfig().getString("auth-settings.pin.invalid-hash-action", "ALLOW_PASSWORD_FALLBACK");
         if (invalidPinHashAction == null
                 || (!invalidPinHashAction.equalsIgnoreCase("ALLOW_PASSWORD_FALLBACK") && !invalidPinHashAction.equalsIgnoreCase("BLOCK_LOGIN"))) {

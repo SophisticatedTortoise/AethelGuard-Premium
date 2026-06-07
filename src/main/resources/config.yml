@@ -317,10 +317,6 @@ auth-settings:
     invalid-hash-action: "ALLOW_PASSWORD_FALLBACK"
     # Extra safety switch for invalid-hash-action fallback behavior.
     allow-password-fallback-when-pin-invalid: true
-    # Minimum PIN length. Values below 2 are clamped to 2.
-    min-length: 4
-    # Maximum PIN length. Values above 6 are clamped to 6.
-    max-length: 6
     # true: PINs may contain only numbers. Recommended for GUI keypad support.
     numeric-only: true
     # false blocks PINs like 0000, 1111, 7777.
