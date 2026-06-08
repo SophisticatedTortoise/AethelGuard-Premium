@@ -1,0 +1,41 @@
+Aethelguard Premium v0.1.1.5-pinforge
+Internal version: v0.1.1.5
+Public release: v0.1.1.5-pinforge
+Release type: Bug fix / real config category layout for v0.1.1.4-pinforge
+Update track: v0.1 Identity Core
+
+Summary
+- Changed config.yml from comment-only category guidance to real top-level auth categories.
+- Added a compatibility bridge that syncs the new public category paths into the existing internal auth-settings paths at runtime.
+- Preserved existing runtime behavior while giving admins cleaner sections for auth-flow, registration, password-policy, PIN, captcha, 2FA, sessions, void-zone, effects, prompts, bossbar, timeout, restrictions, allowed commands, and wrong-password settings.
+- Kept old installed configs migration-friendly: existing auth-settings values can be copied into the new category paths during config validation.
+- Updated admin diagnostic warning text so visible config paths point to the new public category names.
+- Fixed the config organization wording in README so it describes actual YAML categories instead of a category map.
+
+New config keys
+- No new behavior keys were added.
+- Existing auth-settings keys were reorganized into these real public categories:
+  - auth-flow
+  - registration
+  - password-policy
+  - pin
+  - captcha
+  - two-factor
+  - sessions
+  - void-zone
+  - effects
+  - prompts
+  - bossbar
+  - timeout
+  - restrictions
+  - allowed-commands
+  - wrong-password
+
+Validation
+- Maven compile.
+- Maven package.
+- Config category/path scan.
+- Messages/security question key count check.
+- Console language/style source scan.
+- Plugin version check inside filtered plugin.yml.
+- GitHub Release asset hash verification.

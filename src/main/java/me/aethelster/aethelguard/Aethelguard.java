@@ -1176,6 +1176,9 @@ public final class Aethelguard extends JavaPlugin {
         if (migrateSoundsConfigToSoundsFile()) {
             changed = true;
         }
+        if (syncCategorizedAuthConfig()) {
+            changed = true;
+        }
 
         Map<String, Object> defaults = Map.ofEntries(
                 Map.entry("console-language", "en"),
@@ -1412,6 +1415,10 @@ public final class Aethelguard extends JavaPlugin {
             getConfig().set("auth-settings.commands.allowed", allowedCommands);
         }
 
+        if (syncCategorizedAuthConfig()) {
+            changed = true;
+        }
+
         String pinGuiTheme = getPinGuiTheme();
         if (pinGuiTheme != null
                 && pinGuiTheme.equalsIgnoreCase("netherite")
@@ -1453,6 +1460,158 @@ public final class Aethelguard extends JavaPlugin {
 
     private boolean syncConfigFileLayout() {
         return syncConfigFileLayout("config.yml", getConfig(), this::reloadConfig);
+    }
+
+    private boolean syncCategorizedAuthConfig() {
+        boolean changed = false;
+        Map<String, String> paths = new LinkedHashMap<>();
+
+        paths.put("auth-flow.teleport-to-void", "auth-settings.teleport-to-void");
+        paths.put("auth-flow.apply-blindness", "auth-settings.apply-blindness");
+        paths.put("auth-flow.clear-chat-on-auth", "auth-settings.clear-chat-on-auth");
+        paths.put("auth-flow.log-unauthenticated-command-attempts", "auth-settings.log-unauthenticated-command-attempts");
+        paths.put("auth-flow.reload.reauth-online-players", "auth-settings.reload.reauth-online-players");
+        paths.put("auth-flow.temporary-lockout.enabled", "auth-settings.temporary-lockout.enabled");
+        paths.put("auth-flow.temporary-lockout.duration-minutes", "auth-settings.temporary-lockout.duration-minutes");
+
+        paths.put("registration.ip-limit.enabled", "auth-settings.registration.ip-limit.enabled");
+        paths.put("registration.ip-limit.max-accounts", "auth-settings.registration.ip-limit.max-accounts");
+        paths.put("registration.ip-limit.bypass-permission", "auth-settings.registration.ip-limit.bypass-permission");
+
+        paths.put("password-policy.enabled", "auth-settings.password-policy.enabled");
+        paths.put("password-policy.min-length", "auth-settings.password-policy.min-length");
+        paths.put("password-policy.max-length", "auth-settings.password-policy.max-length");
+        paths.put("password-policy.require-letter", "auth-settings.password-policy.require-letter");
+        paths.put("password-policy.require-number", "auth-settings.password-policy.require-number");
+        paths.put("password-policy.block-username", "auth-settings.password-policy.block-username");
+        paths.put("password-policy.allow-turkish-characters", "auth-settings.password-policy.allow-turkish-characters");
+        paths.put("password-policy.allow-punctuation", "auth-settings.password-policy.allow-punctuation");
+        paths.put("password-policy.allow-non-alphabet-symbols", "auth-settings.password-policy.allow-non-alphabet-symbols");
+        paths.put("password-policy.blocked-words", "auth-settings.password-policy.blocked-words");
+
+        paths.put("pin.enabled", "auth-settings.pin.enabled");
+        paths.put("pin.default-auth-mode", "auth-settings.pin.default-auth-mode");
+        paths.put("pin.allow-player-auth-mode-change", "auth-settings.pin.allow-player-auth-mode-change");
+        paths.put("pin.invalid-hash-action", "auth-settings.pin.invalid-hash-action");
+        paths.put("pin.allow-password-fallback-when-pin-invalid", "auth-settings.pin.allow-password-fallback-when-pin-invalid");
+        paths.put("pin.numeric-only", "auth-settings.pin.numeric-only");
+        paths.put("pin.allow-repeated-digits", "auth-settings.pin.allow-repeated-digits");
+        paths.put("pin.allow-sequential-digits", "auth-settings.pin.allow-sequential-digits");
+        paths.put("pin.block-common-pins", "auth-settings.pin.block-common-pins");
+        paths.put("pin.common-pins", "auth-settings.pin.common-pins");
+        paths.put("pin.wrong-pin.max-attempts", "auth-settings.pin.wrong-pin.max-attempts");
+        paths.put("pin.wrong-pin.kick-enabled", "auth-settings.pin.wrong-pin.kick-enabled");
+
+        paths.put("captcha.enabled", "auth-settings.captcha.enabled");
+        paths.put("captcha.types", "auth-settings.captcha.types");
+        paths.put("captcha.length", "auth-settings.captcha.length");
+        paths.put("captcha.minimum-length", "auth-settings.captcha.minimum-length");
+        paths.put("captcha.numeric-alphabet", "auth-settings.captcha.numeric-alphabet");
+        paths.put("captcha.text-alphabet", "auth-settings.captcha.text-alphabet");
+        paths.put("captcha.alphanumeric-alphabet", "auth-settings.captcha.alphanumeric-alphabet");
+        paths.put("captcha.map-alphabet", "auth-settings.captcha.map-alphabet");
+        paths.put("captcha.empty-types-fallback", "auth-settings.captcha.empty-types-fallback");
+        paths.put("captcha.math.min-number", "auth-settings.captcha.math.min-number");
+        paths.put("captcha.math.max-number", "auth-settings.captcha.math.max-number");
+        paths.put("captcha.math.allow-addition", "auth-settings.captcha.math.allow-addition");
+        paths.put("captcha.math.allow-subtraction", "auth-settings.captcha.math.allow-subtraction");
+        paths.put("captcha.case-sensitive", "auth-settings.captcha.case-sensitive");
+        paths.put("captcha.timeout-seconds", "auth-settings.captcha.timeout-seconds");
+        paths.put("captcha.cooldown-seconds", "auth-settings.captcha.cooldown-seconds");
+        paths.put("captcha.max-attempts", "auth-settings.captcha.max-attempts");
+        paths.put("captcha.kick-enabled", "auth-settings.captcha.kick-enabled");
+        paths.put("captcha.map.give-item", "auth-settings.captcha.map.give-item");
+        paths.put("captcha.map.item-name", "auth-settings.captcha.map.item-name");
+        paths.put("captcha.map.slot", "auth-settings.captcha.map.slot");
+        paths.put("captcha.map.held-slot", "auth-settings.captcha.map.held-slot");
+        paths.put("captcha.map.lock-view-pitch", "auth-settings.captcha.map.lock-view-pitch");
+
+        paths.put("two-factor.enabled", "auth-settings.two-factor.enabled");
+        paths.put("two-factor.issuer", "auth-settings.two-factor.issuer");
+        paths.put("two-factor.secret-length", "auth-settings.two-factor.secret-length");
+        paths.put("two-factor.code-digits", "auth-settings.two-factor.code-digits");
+        paths.put("two-factor.time-step-seconds", "auth-settings.two-factor.time-step-seconds");
+        paths.put("two-factor.qr-size", "auth-settings.two-factor.qr-size");
+        paths.put("two-factor.qr-label-format", "auth-settings.two-factor.qr-label-format");
+        paths.put("two-factor.code-window", "auth-settings.two-factor.code-window");
+        paths.put("two-factor.timeout-ticks", "auth-settings.two-factor.timeout-ticks");
+        paths.put("two-factor.pre-login-timeout-ticks", "auth-settings.two-factor.pre-login-timeout-ticks");
+        paths.put("two-factor.security-question-after-two-factor-timeout-ticks", "auth-settings.two-factor.security-question-after-two-factor-timeout-ticks");
+
+        paths.put("sessions.enabled", "auth-settings.sessions.enabled");
+        paths.put("sessions.duration-minutes", "auth-settings.sessions.duration-minutes");
+        paths.put("sessions.match-ip", "auth-settings.sessions.match-ip");
+
+        paths.put("void-zone.x", "auth-settings.void-zone.x");
+        paths.put("void-zone.y", "auth-settings.void-zone.y");
+        paths.put("void-zone.z", "auth-settings.void-zone.z");
+        paths.put("void-zone.use-player-world", "auth-settings.void-zone.use-player-world");
+        paths.put("void-zone.world", "auth-settings.void-zone.world");
+
+        paths.put("effects.blindness-duration-ticks", "auth-settings.effects.blindness-duration-ticks");
+        paths.put("effects.blindness-amplifier", "auth-settings.effects.blindness-amplifier");
+        paths.put("effects.lock-player-time", "auth-settings.effects.lock-player-time");
+        paths.put("effects.locked-time", "auth-settings.effects.locked-time");
+
+        paths.put("prompts.enabled", "auth-settings.prompts.enabled");
+        paths.put("prompts.initial-delay-ticks", "auth-settings.prompts.initial-delay-ticks");
+        paths.put("prompts.captcha-repeat-enabled", "auth-settings.prompts.captcha-repeat-enabled");
+        paths.put("prompts.captcha-interval-ticks", "auth-settings.prompts.captcha-interval-ticks");
+        paths.put("prompts.login-repeat-enabled", "auth-settings.prompts.login-repeat-enabled");
+        paths.put("prompts.login-interval-ticks", "auth-settings.prompts.login-interval-ticks");
+        paths.put("prompts.register-repeat-enabled", "auth-settings.prompts.register-repeat-enabled");
+        paths.put("prompts.register-interval-ticks", "auth-settings.prompts.register-interval-ticks");
+        paths.put("prompts.pin-repeat-enabled", "auth-settings.prompts.pin-repeat-enabled");
+        paths.put("prompts.pin-interval-ticks", "auth-settings.prompts.pin-interval-ticks");
+        paths.put("prompts.pin-gui-repeat-enabled", "auth-settings.prompts.pin-gui-repeat-enabled");
+        paths.put("prompts.pin-gui-interval-ticks", "auth-settings.prompts.pin-gui-interval-ticks");
+        paths.put("prompts.pin-disabled-repeat-enabled", "auth-settings.prompts.pin-disabled-repeat-enabled");
+        paths.put("prompts.pin-disabled-interval-ticks", "auth-settings.prompts.pin-disabled-interval-ticks");
+        paths.put("prompts.setpin-repeat-enabled", "auth-settings.prompts.setpin-repeat-enabled");
+        paths.put("prompts.setpin-interval-ticks", "auth-settings.prompts.setpin-interval-ticks");
+        paths.put("prompts.security-question-repeat-enabled", "auth-settings.prompts.security-question-repeat-enabled");
+        paths.put("prompts.security-question-interval-ticks", "auth-settings.prompts.security-question-interval-ticks");
+        paths.put("prompts.two-factor-repeat-enabled", "auth-settings.prompts.two-factor-repeat-enabled");
+        paths.put("prompts.two-factor-interval-ticks", "auth-settings.prompts.two-factor-interval-ticks");
+
+        paths.put("bossbar.enabled", "auth-settings.bossbar.enabled");
+        paths.put("bossbar.color", "auth-settings.bossbar.color");
+        paths.put("bossbar.style", "auth-settings.bossbar.style");
+        paths.put("bossbar.progress", "auth-settings.bossbar.progress");
+
+        paths.put("timeout.enabled", "auth-settings.timeout.enabled");
+        paths.put("timeout.ticks", "auth-settings.timeout.ticks");
+        paths.put("timeout.minimum-ticks", "auth-settings.timeout.minimum-ticks");
+        paths.put("timeout.retry-check-delay-ticks", "auth-settings.timeout.retry-check-delay-ticks");
+        paths.put("timeout.kick", "auth-settings.timeout.kick");
+
+        paths.put("restrictions.prevent-movement", "auth-settings.restrictions.prevent-movement");
+        paths.put("restrictions.prevent-damage", "auth-settings.restrictions.prevent-damage");
+        paths.put("restrictions.prevent-block-break", "auth-settings.restrictions.prevent-block-break");
+        paths.put("restrictions.prevent-block-place", "auth-settings.restrictions.prevent-block-place");
+        paths.put("restrictions.prevent-chat", "auth-settings.restrictions.prevent-chat");
+        paths.put("restrictions.hide-chat-from-unauthenticated", "auth-settings.restrictions.hide-chat-from-unauthenticated");
+
+        paths.put("allowed-commands.list", "auth-settings.commands.allowed");
+        paths.put("wrong-password.max-attempts", "auth-settings.wrong-password.max-attempts");
+        paths.put("wrong-password.kick-enabled", "auth-settings.wrong-password.kick-enabled");
+
+        for (Map.Entry<String, String> entry : paths.entrySet()) {
+            String publicPath = entry.getKey();
+            String internalPath = entry.getValue();
+            if (getConfig().isSet(publicPath)) {
+                Object value = getConfig().get(publicPath);
+                if (!Objects.equals(value, getConfig().get(internalPath))) {
+                    getConfig().set(internalPath, value);
+                    changed = true;
+                }
+            } else if (getConfig().isSet(internalPath)) {
+                getConfig().set(publicPath, getConfig().get(internalPath));
+                changed = true;
+            }
+        }
+
+        return changed;
     }
 
     private boolean syncLanguageFileLayouts() {

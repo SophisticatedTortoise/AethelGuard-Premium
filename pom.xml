@@ -6,7 +6,7 @@
 
     <groupId>me.aethelster</groupId>
     <artifactId>aethelguard</artifactId>
-    <version>v0.1.1.4-pinforge</version>
+    <version>v0.1.1.5-pinforge</version>
     <packaging>jar</packaging>
 
     <name>aethelguard</name>
