@@ -153,3 +153,12 @@ sounds:
     pitch: 1.0
     repeat-times: 1
     repeat-interval-ticks: 1
+
+  # Played after a successful player password change.
+  password-management-success:
+    enabled: true
+    sound: "entity.player.levelup"
+    volume: 0.8
+    pitch: 1.2
+    repeat-times: 1
+    repeat-interval-ticks: 1

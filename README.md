@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.4-runic`
+- Version: `v0.1.5-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity Core
-- Ara update: `v0.1.4` Player Settings GUI Shell
+- Ara update: `v0.1.5` Password Management GUI
 - Codename: `Runic`
-- Release JAR: `aethelguard-v0.1.4-runic.jar`
+- Release JAR: `aethelguard-v0.1.5-runic.jar`
 
 ## Highlights
 

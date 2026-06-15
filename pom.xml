@@ -6,7 +6,7 @@
 
     <groupId>me.aethelster</groupId>
     <artifactId>aethelguard</artifactId>
-    <version>v0.1.4-runic</version>
+    <version>v0.1.5-runic</version>
     <packaging>jar</packaging>
 
     <name>aethelguard</name>

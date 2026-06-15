@@ -15,6 +15,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Date;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class PlayerPasswordCommand implements CommandExecutor {
@@ -60,25 +62,63 @@ public class PlayerPasswordCommand implements CommandExecutor {
             return true;
         }
 
+        changePassword(player, args[0], args[1], () -> {
+        });
+
+        return true;
+    }
+
+    public void startGuiPasswordChange(Player player, Runnable returnToGui) {
+        if (!plugin.isAuthenticated(player)) {
+            plugin.sendMessage(player, "messages.change-password-auth-required", true);
+            return;
+        }
+
+        long remaining = plugin.getSecurityCooldownRemainingMillis(player, "changepassword");
+        if (remaining > 0L) {
+            plugin.sendMessage(player, "messages.security-cooldown-active", true,
+                    Map.of("time", plugin.formatDuration(remaining)));
+            return;
+        }
+
+        PasswordChangeFlow flow = new PasswordChangeFlow(player, returnToGui == null ? () -> {
+        } : returnToGui);
+        flow.start();
+    }
+
+    public void changePassword(Player player, String currentPassword, String newPassword, Runnable afterSuccess) {
+        changePassword(player, currentPassword, newPassword, afterSuccess, () -> {
+        });
+    }
+
+    public void changePassword(Player player, String currentPassword, String newPassword, Runnable afterSuccess, Runnable afterFailure) {
         UUID uuid = player.getUniqueId();
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
             String storedHash = getStoredPassword(uuid);
             if (storedHash == null) {
-                plugin.getServer().getScheduler().runTask(plugin, () -> sendIfOnline(player, "messages.not-registered"));
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    sendIfOnline(player, "messages.not-registered");
+                    if (player.isOnline()) afterFailure.run();
+                });
                 return;
             }
 
-            if (!BCrypt.checkpw(args[0], storedHash)) {
-                plugin.getServer().getScheduler().runTask(plugin, () -> sendIfOnline(player, "messages.change-password-wrong-current"));
+            if (!BCrypt.checkpw(currentPassword, storedHash)) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    sendIfOnline(player, "messages.change-password-wrong-current");
+                    if (player.isOnline()) afterFailure.run();
+                });
                 return;
             }
 
-            String newHash = BCrypt.hashpw(args[1], BCrypt.gensalt());
+            String newHash = BCrypt.hashpw(newPassword, BCrypt.gensalt());
             if (updatePassword(uuid, newHash)) {
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
                     if (!player.isOnline()) return;
                     plugin.markSecurityCooldown(player, "changepassword");
                     plugin.sendMessage(player, "messages.change-password-success", true);
+                    plugin.playConfiguredSound(player, "sounds.password-management-success");
+                    afterSuccess.run();
 
                     if (plugin.getConfig().getBoolean("console-logging.log-auth-state-changes", true)) {
                         plugin.logInfo(
@@ -91,12 +131,11 @@ public class PlayerPasswordCommand implements CommandExecutor {
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
                     if (player.isOnline()) {
                         plugin.sendMessage(player, "messages.change-password-error", true);
+                        afterFailure.run();
                     }
                 });
             }
         });
-
-        return true;
     }
 
     private String getStoredPassword(UUID playerUuid) {
@@ -169,6 +208,87 @@ public class PlayerPasswordCommand implements CommandExecutor {
     private void sendIfOnline(Player player, String messagePath) {
         if (player.isOnline()) {
             plugin.sendMessage(player, messagePath, true);
+        }
+    }
+
+    private final class PasswordChangeFlow {
+        private final Player player;
+        private final Runnable returnToGui;
+        private String currentPassword;
+        private String newPassword;
+
+        private PasswordChangeFlow(Player player, Runnable returnToGui) {
+            this.player = player;
+            this.returnToGui = returnToGui;
+        }
+
+        private void start() {
+            plugin.getChatInputManager().start(player, options("messages.password-gui-input-current", this::readCurrentPassword));
+        }
+
+        private void readCurrentPassword(String input) {
+            if (input.isBlank()) {
+                plugin.sendMessage(player, "messages.password-gui-input-current", true);
+                return;
+            }
+            currentPassword = input;
+            plugin.getChatInputManager().complete(player);
+            plugin.getChatInputManager().start(player, options("messages.password-gui-input-new", this::readNewPassword));
+        }
+
+        private void readNewPassword(String input) {
+            if (input.isBlank()) {
+                plugin.sendMessage(player, "messages.password-gui-input-new", true);
+                return;
+            }
+
+            Aethelguard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(input, player.getName());
+            if (!passwordPolicy.valid()) {
+                plugin.sendMessage(player, passwordPolicy.messagePath(), true, passwordPolicy.placeholders());
+                plugin.sendMessage(player, "messages.password-gui-input-new", true);
+                return;
+            }
+
+            newPassword = input;
+            plugin.getChatInputManager().complete(player);
+            plugin.getChatInputManager().start(player, options("messages.password-gui-input-confirm", this::readConfirmation));
+        }
+
+        private void readConfirmation(String input) {
+            if (!newPassword.equals(input)) {
+                plugin.sendMessage(player, "messages.passwords-dont-match", true);
+                newPassword = null;
+                plugin.getChatInputManager().complete(player);
+                plugin.getChatInputManager().start(player, options("messages.password-gui-input-new", this::readNewPassword));
+                return;
+            }
+
+            plugin.getChatInputManager().complete(player);
+            changePassword(player, currentPassword, newPassword, returnToGui, returnToGui);
+        }
+
+        private ChatInputManager.ChatInputOptions options(String promptPath, java.util.function.Consumer<String> onInput) {
+            return new ChatInputManager.ChatInputOptions(
+                    () -> plugin.sendMessage(player, promptPath, true),
+                    cancelWords(),
+                    Math.max(0, plugin.getGuiConfig().getInt("player-settings.password-input.clear-chat-lines", 80)),
+                    Math.max(0, plugin.getGuiConfig().getInt("player-settings.password-input.timeout-seconds", 60)),
+                    plugin.getGuiConfig().getBoolean("player-settings.password-input.hide-incoming-chat", true),
+                    plugin.getGuiConfig().getBoolean("player-settings.password-input.block-commands", true),
+                    "messages.password-gui-input-timeout",
+                    "messages.chat-input-command-blocked",
+                    onInput,
+                    returnToGui,
+                    returnToGui
+            );
+        }
+
+        private Set<String> cancelWords() {
+            Set<String> words = new java.util.HashSet<>(plugin.getGuiConfig().getStringList("player-settings.password-input.cancel-words"));
+            if (words.isEmpty()) {
+                words.addAll(Set.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"));
+            }
+            return words;
         }
     }
 }

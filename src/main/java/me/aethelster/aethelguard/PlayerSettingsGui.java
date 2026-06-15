@@ -32,6 +32,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int MAIN_SIZE = 54;
     private static final int AUTH_MODE_SIZE = 9;
     private static final int ACCOUNT_INFO_SIZE = 27;
+    private static final int PASSWORD_SIZE = 27;
 
     private static final int PROFILE_SLOT = 4;
     private static final int PASSWORD_SLOT = 10;
@@ -54,12 +55,20 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int INFO_ACTIVITY_SLOT = 13;
     private static final int INFO_STORAGE_SLOT = 15;
     private static final int INFO_BACK_SLOT = 22;
+    private static final int PASSWORD_STATUS_SLOT = 10;
+    private static final int PASSWORD_SECURITY_SLOT = 12;
+    private static final int PASSWORD_CHANGE_SLOT = 13;
+    private static final int PASSWORD_HINT_SLOT = 14;
+    private static final int PASSWORD_BACK_SLOT = 21;
+    private static final int PASSWORD_CLOSE_SLOT = 23;
 
     private final Aethelguard plugin;
+    private final PlayerPasswordCommand playerPasswordCommand;
     private final Set<UUID> switchingScreens = new HashSet<>();
 
-    public PlayerSettingsGui(Aethelguard plugin) {
+    public PlayerSettingsGui(Aethelguard plugin, PlayerPasswordCommand playerPasswordCommand) {
         this.plugin = plugin;
+        this.playerPasswordCommand = playerPasswordCommand;
     }
 
     @Override
@@ -103,8 +112,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 "messages.player-settings-password-name",
                 List.of(line("messages.player-settings-password-status",
                         Map.of("status", state(status.passwordUsable()))),
-                        line("messages.player-settings-future-page",
-                                Map.of("version", "v0.1.5")))
+                        line("messages.password-gui-main-click", Map.of()))
         ));
         inventory.setItem(AUTH_MODE_SLOT, item(
                 material("items.auth-mode-material", Material.COMPASS),
@@ -220,6 +228,64 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                                 Map.of("status", available(pinAvailable))),
                         line("messages.player-settings-auth-option-current",
                                 Map.of("status", current(status.authMode().equalsIgnoreCase("PIN")))))
+        ));
+
+        openInventory(player, inventory, true);
+    }
+
+    private void openPasswordManagement(Player player) {
+        if (!canOpen(player)) return;
+
+        AccountStatus status = plugin.getAccountStatus(player.getName());
+        if (!status.found()) {
+            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            return;
+        }
+
+        Inventory inventory = Bukkit.createInventory(
+                new SettingsHolder(player.getUniqueId(), Screen.PASSWORD),
+                PASSWORD_SIZE,
+                message("messages.password-gui-title")
+        );
+        fill(inventory);
+        inventory.setItem(PASSWORD_STATUS_SLOT, item(
+                material("items.password-status-material", Material.NAME_TAG),
+                "messages.password-gui-status-name",
+                List.of(
+                        line("messages.player-settings-password-status", Map.of("status", state(status.passwordUsable()))),
+                        line("messages.player-settings-info-last-wrong", Map.of("value", status.lastWrongAttempt()))
+                )
+        ));
+        inventory.setItem(PASSWORD_SECURITY_SLOT, item(
+                material("items.password-security-material", Material.SHIELD),
+                "messages.password-gui-security-name",
+                List.of(
+                        line("messages.player-settings-info-auth-mode", Map.of("mode", status.authMode())),
+                        line("messages.player-settings-info-two-factor", Map.of("status", state(status.twoFactorEnabled()))),
+                        line("messages.player-settings-info-pin", Map.of("status", state(status.pinSet())))
+                )
+        ));
+        inventory.setItem(PASSWORD_CHANGE_SLOT, item(
+                material("items.password-change-material", Material.WRITABLE_BOOK),
+                "messages.password-gui-change-name",
+                List.of(
+                        line("messages.password-gui-change-lore", Map.of()),
+                        line("messages.password-gui-chat-lock-lore", Map.of())
+                )
+        ));
+        inventory.setItem(PASSWORD_HINT_SLOT, item(
+                material("items.password-hint-material", Material.LANTERN),
+                "messages.password-gui-hint-name",
+                List.of(
+                        line("messages.password-gui-hint-lore-one", Map.of()),
+                        line("messages.password-gui-hint-lore-two", Map.of())
+                )
+        ));
+        inventory.setItem(PASSWORD_BACK_SLOT, backItem());
+        inventory.setItem(PASSWORD_CLOSE_SLOT, item(
+                material("items.close-material", Material.BARRIER),
+                "messages.player-settings-close-name",
+                List.of(line("messages.player-settings-close-lore", Map.of()))
         ));
 
         openInventory(player, inventory, true);
@@ -344,6 +410,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             case ACCOUNT_INFO -> {
                 if (slot == INFO_BACK_SLOT) openMain(player, true);
             }
+            case PASSWORD -> handlePasswordClick(player, slot);
         }
     }
 
@@ -365,6 +432,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private void handleMainClick(Player player, int slot) {
         if (slot == AUTH_MODE_SLOT) {
             openAuthMode(player);
+        } else if (slot == PASSWORD_SLOT) {
+            openPasswordManagement(player);
         } else if (slot == ACCOUNT_INFO_SLOT) {
             openAccountInfo(player);
         } else if (slot == REFRESH_SLOT) {
@@ -372,7 +441,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             openMain(player, true);
         } else if (slot == CLOSE_SLOT) {
             player.closeInventory();
-        } else if (List.of(PASSWORD_SLOT, PIN_SLOT, TWO_FACTOR_SLOT, SECURITY_QUESTION_SLOT,
+        } else if (List.of(PIN_SLOT, TWO_FACTOR_SLOT, SECURITY_QUESTION_SLOT,
                 RECOVERY_SLOT, BACKUP_CODES_SLOT, SESSION_SLOT).contains(slot)) {
             String version = switch (slot) {
                 case PASSWORD_SLOT -> "v0.1.5";
@@ -392,6 +461,22 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             selectAuthMode(player, "PASSWORD");
         } else if (slot == PIN_MODE_SLOT) {
             selectAuthMode(player, "PIN");
+        }
+    }
+
+    private void handlePasswordClick(Player player, int slot) {
+        if (slot == PASSWORD_BACK_SLOT) {
+            openMain(player, true);
+        } else if (slot == PASSWORD_CLOSE_SLOT) {
+            player.closeInventory();
+        } else if (slot == PASSWORD_CHANGE_SLOT) {
+            switchingScreens.add(player.getUniqueId());
+            player.closeInventory();
+            playerPasswordCommand.startGuiPasswordChange(player, () -> {
+                if (player.isOnline()) {
+                    openPasswordManagement(player);
+                }
+            });
         }
     }
 
@@ -508,7 +593,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private enum Screen {
         MAIN,
         AUTH_MODE,
-        ACCOUNT_INFO
+        ACCOUNT_INFO,
+        PASSWORD
     }
 
     private record SettingsHolder(UUID uuid, Screen screen) implements InventoryHolder {

@@ -22,7 +22,8 @@ Oyuncunun auth ve hesap guvenligi ayarlarini komut ezberlemeden yonetebilmesi.
 - `v0.1.3.0` Admin default auth mode: Runic kapsaminda tamamlandi; sunucu varsayilan auth yontemi ve oyuncu mod degistirme izni config ile yonetiliyor.
 - `v0.1.4.0` Player settings GUI shell: tamamlandi; ana oyuncu guvenlik menusu,
   auth mode secim ekrani ve salt-okunur hesap bilgileri ekrani eklendi.
-- `v0.1.5.0` Password management GUI: sifre degistirme akisi.
+- `v0.1.5.0` Password management GUI: tamamlandi; oyuncu sifre yonetim GUI'si,
+  guvenli chat input modu ve GUI'ye geri donen sifre degistirme akisi eklendi.
 - `v0.1.6.0` PIN management GUI: PIN ayarlama, degistirme ve reset uyumlulugu.
 - `v0.1.7.0` 2FA GUI controls: 2FA acma/kapatma ve durum goruntuleme.
 - `v0.1.8.0` Recovery GUI controls: security question, backup code ve recovery method yonetimi.

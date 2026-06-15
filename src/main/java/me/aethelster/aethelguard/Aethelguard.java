@@ -126,6 +126,7 @@ public final class Aethelguard extends JavaPlugin {
     private File soundsFile = null;
     private PinGui pinGui;
     private PlayerSettingsGui playerSettingsGui;
+    private ChatInputManager chatInputManager;
     private AuthListener authListener;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
     private final String consolePrefix = "§5[Aethelguard] §8» ";
@@ -581,8 +582,10 @@ public final class Aethelguard extends JavaPlugin {
         AuthCommand authCommand = new AuthCommand(this);
         AdminCommand adminCommand = new AdminCommand(this);
         PinCommand pinCommand = new PinCommand(this);
+        PlayerPasswordCommand playerPasswordCommand = new PlayerPasswordCommand(this);
         pinGui = new PinGui(this, pinCommand);
-        playerSettingsGui = new PlayerSettingsGui(this);
+        chatInputManager = new ChatInputManager(this);
+        playerSettingsGui = new PlayerSettingsGui(this, playerPasswordCommand);
 
         getCommand("register").setExecutor(authCommand);
         getCommand("login").setExecutor(authCommand);
@@ -592,7 +595,7 @@ public final class Aethelguard extends JavaPlugin {
         getCommand("authmode").setExecutor(pinCommand);
         getCommand("authmode").setTabCompleter(CommandCompletions.firstArgument(List.of("status", "password", "pin")));
         getCommand("accountsecurity").setExecutor(playerSettingsGui);
-        getCommand("changepassword").setExecutor(new PlayerPasswordCommand(this));
+        getCommand("changepassword").setExecutor(playerPasswordCommand);
         getCommand("captcha").setExecutor(new CaptchaCommand(this));
         getCommand("twofactor").setExecutor(new TwoFactorCommand(this));
         getCommand("twofactor").setTabCompleter(CommandCompletions.firstArgument(List.of("status", "setup", "confirm", "disable")));
@@ -609,6 +612,7 @@ public final class Aethelguard extends JavaPlugin {
         authListener = new AuthListener(this);
         getServer().getPluginManager().registerEvents(authListener, this);
         getServer().getPluginManager().registerEvents(new ChatListener(this), this);
+        getServer().getPluginManager().registerEvents(chatInputManager, this);
         getServer().getPluginManager().registerEvents(pinGui, this);
         getServer().getPluginManager().registerEvents(playerSettingsGui, this);
 
@@ -620,6 +624,9 @@ public final class Aethelguard extends JavaPlugin {
     @Override
     public void onDisable() {
         logInfo("Aethelguard sistemleri kapatılıyor...", "Safely shutting down Aethelguard systems...");
+        if (chatInputManager != null) {
+            chatInputManager.cancelAll();
+        }
         for (UUID uuid : unauthenticatedPlayers) {
             Player player = getServer().getPlayer(uuid);
             if (player != null) {
@@ -637,6 +644,9 @@ public final class Aethelguard extends JavaPlugin {
             backupConfigAndMessagesBeforeReload();
             if (playerSettingsGui != null) {
                 playerSettingsGui.closeAll();
+            }
+            if (chatInputManager != null) {
+                chatInputManager.cancelAll();
             }
             reloadConfig();
             reloadGuiConfig();
@@ -852,7 +862,16 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.items.unavailable-material", "RED_DYE"),
                 Map.entry("player-settings.items.info-security-material", "SHIELD"),
                 Map.entry("player-settings.items.info-activity-material", "CLOCK"),
-                Map.entry("player-settings.items.info-storage-material", "CHEST")
+                Map.entry("player-settings.items.info-storage-material", "CHEST"),
+                Map.entry("player-settings.items.password-status-material", "NAME_TAG"),
+                Map.entry("player-settings.items.password-security-material", "SHIELD"),
+                Map.entry("player-settings.items.password-change-material", "WRITABLE_BOOK"),
+                Map.entry("player-settings.items.password-hint-material", "LANTERN"),
+                Map.entry("player-settings.password-input.clear-chat-lines", 80),
+                Map.entry("player-settings.password-input.timeout-seconds", 60),
+                Map.entry("player-settings.password-input.hide-incoming-chat", true),
+                Map.entry("player-settings.password-input.block-commands", true),
+                Map.entry("player-settings.password-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"))
         );
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {
@@ -1073,7 +1092,13 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("sounds.player-settings-close.volume", 0.6),
                 Map.entry("sounds.player-settings-close.pitch", 1.0),
                 Map.entry("sounds.player-settings-close.repeat-times", 1),
-                Map.entry("sounds.player-settings-close.repeat-interval-ticks", 1)
+                Map.entry("sounds.player-settings-close.repeat-interval-ticks", 1),
+                Map.entry("sounds.password-management-success.enabled", true),
+                Map.entry("sounds.password-management-success.sound", "entity.player.levelup"),
+                Map.entry("sounds.password-management-success.volume", 0.8),
+                Map.entry("sounds.password-management-success.pitch", 1.2),
+                Map.entry("sounds.password-management-success.repeat-times", 1),
+                Map.entry("sounds.password-management-success.repeat-interval-ticks", 1)
         );
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {
@@ -4425,6 +4450,7 @@ public final class Aethelguard extends JavaPlugin {
 
     public MiniMessage getMiniMessage() { return miniMessage; }
     public DatabaseManager getDatabaseManager() { return databaseManager; }
+    public ChatInputManager getChatInputManager() { return chatInputManager; }
     public Set<UUID> getUnauthenticatedPlayers() { return unauthenticatedPlayers; }
     public Map<UUID, Location> getPreviousLocations() { return previousLocations; }
     public Map<UUID, Integer> getWrongPasswordAttempts() { return wrongPasswordAttempts; }

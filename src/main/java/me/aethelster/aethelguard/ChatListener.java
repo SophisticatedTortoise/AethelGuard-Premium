@@ -19,6 +19,10 @@ public class ChatListener implements Listener {
     public void onChat(AsyncChatEvent event) {
         Player sender = event.getPlayer();
 
+        if (plugin.getChatInputManager() != null && plugin.getChatInputManager().handleChat(event)) {
+            return;
+        }
+
         if (!plugin.isAuthenticated(sender)
                 && plugin.getConfig().getBoolean("auth-settings.restrictions.prevent-chat", true)) {
             event.setCancelled(true);
@@ -71,6 +75,12 @@ public class ChatListener implements Listener {
         if (plugin.getConfig().getBoolean("auth-settings.restrictions.hide-chat-from-unauthenticated", true)) {
             event.viewers().removeIf(viewer ->
                     viewer instanceof Player targetPlayer && !plugin.isAuthenticated(targetPlayer)
+            );
+        }
+
+        if (plugin.getChatInputManager() != null) {
+            event.viewers().removeIf(viewer ->
+                    viewer instanceof Player targetPlayer && plugin.getChatInputManager().shouldHideIncomingChat(targetPlayer)
             );
         }
     }

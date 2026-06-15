@@ -1,0 +1,63 @@
+Aethelguard Premium v0.1.5-runic
+Internal version: v0.1.5.0
+Public release: v0.1.5-runic
+Release family: Ara update codename
+Update track: v0.1 Identity UX
+Ara update: Password Management GUI
+Codename: Runic
+
+Summary
+- Added the player Password Management GUI under /accountsecurity.
+- Added a reusable ChatInputManager for protected chat input flows.
+- Added hidden sensitive input handling: player input is captured without sending it to chat.
+- Added incoming chat suppression while a player is inside a sensitive input flow.
+- Added command blocking while a secure input flow is active.
+- Added cancel/back/exit words for leaving the input flow and returning to the GUI.
+- Added timeout handling for abandoned password input flows.
+- Added GUI return after success, cancellation, timeout, wrong current password, missing account data or password update failure.
+- Reused the existing /changepassword password validation and storage update logic for GUI changes.
+- Kept /changepassword command compatibility with the previous argument-based flow.
+- Updated the main player settings GUI so the password item now opens the password management screen.
+- Updated roadmap and README metadata for v0.1.5-runic.
+
+New gui.yml keys
+- player-settings.items.password-status-material: Material for the password status item in the password GUI.
+- player-settings.items.password-security-material: Material for the security summary item in the password GUI.
+- player-settings.items.password-change-material: Material for the change password action item.
+- player-settings.items.password-hint-material: Material for the input help item.
+- player-settings.password-input.clear-chat-lines: Number of blank lines sent when sensitive input starts.
+- player-settings.password-input.timeout-seconds: Time before the input flow cancels and returns to the GUI.
+- player-settings.password-input.hide-incoming-chat: Hides normal incoming player chat from the player during sensitive input.
+- player-settings.password-input.block-commands: Blocks commands while sensitive input is active.
+- player-settings.password-input.cancel-words: Words that cancel the input flow and return to the GUI.
+
+New sounds.yml sections
+- sounds.password-management-success: Sound played after a successful player password change.
+
+New messages keys
+- password-gui-title
+- password-gui-main-click
+- password-gui-status-name
+- password-gui-security-name
+- password-gui-change-name
+- password-gui-change-lore
+- password-gui-chat-lock-lore
+- password-gui-hint-name
+- password-gui-hint-lore-one
+- password-gui-hint-lore-two
+- password-gui-input-current
+- password-gui-input-new
+- password-gui-input-confirm
+- password-gui-input-timeout
+- chat-input-cancelled
+- chat-input-already-active
+- chat-input-command-blocked
+
+Validation
+- Maven compile and test phase.
+- Config, GUI and sounds key checks.
+- English and Turkish message key equality and duplicate checks.
+- Security question count checks.
+- Console language and release naming checks.
+- Filtered plugin.yml command and version checks.
+- GitHub Release asset SHA256 verification.

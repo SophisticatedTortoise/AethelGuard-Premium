@@ -74,3 +74,28 @@ player-settings:
     info-security-material: "SHIELD"
     info-activity-material: "CLOCK"
     info-storage-material: "CHEST"
+    password-status-material: "NAME_TAG"
+    password-security-material: "SHIELD"
+    password-change-material: "WRITABLE_BOOK"
+    password-hint-material: "LANTERN"
+  password-input:
+    # Number of blank lines sent before a sensitive chat input starts.
+    # This only hides the visible chat area; Minecraft clients do not expose old chat history to plugins.
+    clear-chat-lines: 80
+    # Seconds before the sensitive chat input is cancelled and the GUI returns.
+    timeout-seconds: 60
+    # If true, normal player chat sent during the input flow is hidden from this player.
+    hide-incoming-chat: true
+    # If true, commands are blocked while the player is typing sensitive input.
+    block-commands: true
+    # Words that cancel the input flow and return to the GUI.
+    cancel-words:
+      - "cancel"
+      - "exit"
+      - "back"
+      - "iptal"
+      - "çıkış"
+      - "cikis"
+      - "geri dön"
+      - "geri don"
+      - "geri"
