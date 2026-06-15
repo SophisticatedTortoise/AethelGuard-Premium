@@ -1,7 +1,7 @@
-Aethelguard Premium v0.1.1.1-pinforge
+Aethelguard Premium v0.1.1.1-runic
 Internal version: v0.1.1.1
-Public release: v0.1.1.1-pinforge
-Release type: Bug fix for v0.1.1-pinforge
+Public release: v0.1.1.1-runic
+Release type: Bug fix for v0.1.1-runic
 Update track: v0.1 Identity Core
 
 Summary
@@ -24,4 +24,4 @@ Validation
 - Maven compile.
 - Config key scan for removed PIN min/max defaults.
 - Messages EN/TR key consistency check.
-- Console style remains unchanged from v0.1.1-pinforge.
+- Console style remains unchanged from v0.1.1-runic.

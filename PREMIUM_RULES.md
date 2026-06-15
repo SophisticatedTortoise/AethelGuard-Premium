@@ -16,13 +16,16 @@ config, build veya GitHub akisi bu dosyadaki kurallardan etkilenmeyecek.
   `aethelguard-v0.1-aegis.jar` ve `v0.1-aegis`.
 - Her latest release bir kategori guncellemesi olacak ve o kategoriye ozel update ismi
   tasiyacak. Ornek: `Security Update`, `Access Control Update`, `Identity Core Update`.
-- Ara guncellemeler Free surumdeki `-dev` tagiyle yayinlanmayacak; Premium'da
-  her biri karizmatik bir codename tasiyacak.
-- Ara update dosya/tag formati `aethelguard-vX.X.X-<kodadi>.jar` ve
-  `vX.X.X-<kodadi>` seklindedir. Dorduncu segment `0` ise public isimden dusurulur.
-  Ornek: ic surum `v0.1.1.0` ise public isim `v0.1.1-pinforge` olur.
+- Ara guncellemeler Free surumdeki `-dev` tagiyle yayinlanmayacak.
+- Premium tarafinda tum ara update ve kucuk fix release'leri tek sabit codename
+  kullanir: **Runic**.
+- Yeni ara update'lerde ayri ayri codename uretilmeyecek; kullanici degistirmedikce
+  onceki ve sonraki tum ara release public adlari `runic` ile hizalanacak.
+- Ara update dosya/tag formati `aethelguard-vX.X.X-runic.jar` ve
+  `vX.X.X-runic` seklindedir. Dorduncu segment `0` ise public isimden dusurulur.
+  Ornek: ic surum `v0.1.1.0` ise public isim `v0.1.1-runic` olur.
 - Kucuk fix release'lerinde dorduncu segment `0` olmadigi icin public isimde kalir.
-  Ornek: `aethelguard-v0.1.1.1-pinforge.jar`.
+  Ornek: `aethelguard-v0.1.1.1-runic.jar`.
 - Ara guncelleme isimleri bir sonraki ara guncellemeden odunc alinmayacak. Kucuk fixler
   mevcut ara guncellemenin alt kirilimi olarak ilerleyecek.
 
@@ -43,10 +46,10 @@ config, build veya GitHub akisi bu dosyadaki kurallardan etkilenmeyecek.
 - Public release tag, changelog ve jar adinda sondaki segment `0` ise yazilmaz.
 - Kategori release public formati: `v0.K-aegis` ve
   `aethelguard-v0.K-aegis.jar`.
-- Ara update public formati: `v0.K.A-<kodadi>` ve
-  `aethelguard-v0.K.A-<kodadi>.jar`.
-- Kucuk fix public formati: `v0.K.A.F-<kodadi>` ve
-  `aethelguard-v0.K.A.F-<kodadi>.jar`.
+- Ara update public formati: `v0.K.A-runic` ve
+  `aethelguard-v0.K.A-runic.jar`.
+- Kucuk fix public formati: `v0.K.A.F-runic` ve
+  `aethelguard-v0.K.A.F-runic.jar`.
 - Her buyuk kategori guncellemesi 10 buyuk gelisimden olusacak.
 - Bir kategori update'i icindeki 10 buyuk gelisim `v0.K.1.0`, `v0.K.2.0`,
   `v0.K.3.0` ... `v0.K.9.0` ve siradaki kategoriye gecis olarak `v0.(K+1).0.0`

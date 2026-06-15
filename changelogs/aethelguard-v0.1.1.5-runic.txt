@@ -1,7 +1,7 @@
-Aethelguard Premium v0.1.1.5-pinforge
+Aethelguard Premium v0.1.1.5-runic
 Internal version: v0.1.1.5
-Public release: v0.1.1.5-pinforge
-Release type: Bug fix / real config category layout for v0.1.1.4-pinforge
+Public release: v0.1.1.5-runic
+Release type: Bug fix / real config category layout for v0.1.1.4-runic
 Update track: v0.1 Identity Core
 
 Summary

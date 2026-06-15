@@ -18,8 +18,8 @@ Bu dosya Aethelguard Premium icin taslak yol haritasidir. Free surume uygulanmaz
 Oyuncunun auth ve hesap guvenligi ayarlarini komut ezberlemeden yonetebilmesi.
 
 - `v0.1.1.0` Advanced PIN core: tamamlandi; mevcut PIN sistemi secilebilir auth yontemi olarak guclendirildi.
-- `v0.1.2.0` Player auth preference: Pinforge kapsaminda tamamlandi; oyuncunun password/PIN tercihi YAML ve MySQL tarafinda kalici saklaniyor.
-- `v0.1.3.0` Admin default auth mode: Pinforge kapsaminda tamamlandi; sunucu varsayilan auth yontemi ve oyuncu mod degistirme izni config ile yonetiliyor.
+- `v0.1.2.0` Player auth preference: Runic kapsaminda tamamlandi; oyuncunun password/PIN tercihi YAML ve MySQL tarafinda kalici saklaniyor.
+- `v0.1.3.0` Admin default auth mode: Runic kapsaminda tamamlandi; sunucu varsayilan auth yontemi ve oyuncu mod degistirme izni config ile yonetiliyor.
 - `v0.1.4.0` Player settings GUI shell: tamamlandi; ana oyuncu guvenlik menusu,
   auth mode secim ekrani ve salt-okunur hesap bilgileri ekrani eklendi.
 - `v0.1.5.0` Password management GUI: sifre degistirme akisi.
