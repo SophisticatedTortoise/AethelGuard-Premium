@@ -1,10 +1,10 @@
-# ============================================================
-#              AETHELGUARD GÜVENLİK SORULARI
-# ============================================================
-# Bu dosyaya istediğin kadar soru ekleyebilirsin.
-# default-language: "TR" ise bu dosya kullanılır.
-# Her key benzersiz olmalıdır.
-# ============================================================
+# ┌──────────────────────────────────────────────────────────────┐
+# │                AETHELGUARD GÜVENLİK SORULARI                 │
+# ├──────────────────────────────────────────────────────────────┤
+# │ Bu dosyaya istediğin kadar soru ekleyebilirsin.              │
+# │ default-language: "TR" ise bu dosya kullanılır.              │
+# │ Her key benzersiz olmalıdır.                                 │
+# └──────────────────────────────────────────────────────────────┘
 
 questions:
   favorite-color: "En sevdiğin renk nedir?"

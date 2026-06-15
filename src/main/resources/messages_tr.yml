@@ -1,13 +1,14 @@
-# ========================================================================
-#                         AETHELGUARD DİL DOSYASI
-# ========================================================================
-# MiniMessage etiketlerini, RGB renkleri ve placeholderları destekler.
+# ┌──────────────────────────────────────────────────────────────┐
+# │                    AETHELGUARD DİL DOSYASI                   │
+# ├──────────────────────────────────────────────────────────────┤
+# │ MiniMessage, RGB renk ve placeholder desteği bulunur.        │
+# │ Yeni satır kullanmak için mesaj içinde \n yazabilirsiniz.    │
+# └──────────────────────────────────────────────────────────────┘
+#
 # Örnekler:
 #   <green>Başarılı
 #   <#55ff99>Özel RGB renk
 #   {player}, {uuid}, {remaining}, {limit}
-# Mesaj içinde yeni satır kullanmak isterseniz \n yazabilirsiniz.
-# ========================================================================
 
 messages:
   admin-diagnostics-disabled: "<red>Diagnostics sistemi config.yml içinde kapalı."
@@ -69,6 +70,9 @@ messages:
   admin-diagnostics-config-warning-invalid-local-users-folder: "storage.local-users-folder güvensiz veya geçersiz."
   admin-diagnostics-config-warning-invalid-dump-retention: "diagnostics.max-dumps-to-keep en az 1 olmalıdır."
   admin-diagnostics-config-warning-invalid-pin-hash-action: "pin.invalid-hash-action geçersiz: {action}"
+  admin-diagnostics-config-warning-invalid-default-auth-mode: "pin.default-auth-mode geçersiz: {mode}. Desteklenen değerler PASSWORD ve PIN."
+  admin-diagnostics-config-warning-pin-default-mode-disabled: "pin.default-auth-mode PIN olarak seçilmiş ancak pin.enabled kapalı. Yeni hesaplar şifre ile kaydedilir."
+  admin-diagnostics-config-warning-invalid-gui-material: "{path} içinde geçersiz GUI materyali var: {material}"
   admin-diagnostics-config-warning-invalid-sound: "{path} içinde geçersiz ses var: {sound}"
   admin-diagnostics-value-enabled: "açık"
   admin-diagnostics-value-disabled: "kapalı"
@@ -95,7 +99,7 @@ messages:
   pin-gui-error-digit: "<red>Yanlış PIN"
   pin-gui-confirm-disabled: "<gray>Önce PIN kodunu tamamla"
   pin-gui-confirm-error: "<red>Tekrar deneyin"
-  # -------------------- ADMİN KOMUTLARI --------------------
+  # ──────────────────── [ ADMİN KOMUTLARI ] ────────────────────
   admin-no-permission: "<red>Bu komutu kullanmak için yetkiniz yok."
   admin-usage: "<gray>Kullanım: <white>/aethelguard reload<gray>, <white>/aethelguard diagnostics [player|config|dump]<gray>, <white>/aethelguard status <oyuncu><gray>, <white>/aethelguard ipinfo <oyuncu|ip><gray>, <white>/aethelguard accounts <oyuncu|ip><gray>, <white>/aethelguard sessions<gray>, <white>/aethelguard session <oyuncu><gray>, <white>/aethelguard clearsession <oyuncu><gray>, <white>/aethelguard clearsessions<gray>, <white>/aethelguard pingui preview [tema]<gray>, <white>/aethelguard pingui themes<gray>, <white>/aethelguard unregister <oyuncu><gray>, <white>/aethelguard changepassword <oyuncu> <yeniŞifre><gray>, <white>/aethelguard setpin <oyuncu> <yeniPin><gray>, <white>/aethelguard resetpin <oyuncu><gray>, <white>/aethelguard authmode <oyuncu> <password|pin><gray>, <white>/aethelguard unlogin <oyuncu>"
   admin-reload-success: "<green>Config ve dil dosyaları yeniden yüklendi."
@@ -177,7 +181,7 @@ messages:
   admin-player-not-authenticated: "<red>Bu oyuncu zaten giriş yapmış durumda değil."
   admin-unlogin-success: "<green>Oyuncu tekrar giriş ekranına taşındı: <white>{player}"
 
-  # -------------------- GİRİŞ EKRANI --------------------
+  # ──────────────────── [ GİRİŞ EKRANI ] ───────────────────────
   welcome-message: "<aqua>Sunucuya başarıyla bağlandınız. <green>Yeniden hoş geldiniz!"
   secure-void-zone: "<gray>[<dark_purple>!</dark_purple>] <light_purple>Güvenlik sistemi aktif: Kimliğinizi doğrulayana kadar güvenli bölgedesiniz."
   login-prompt: "<gray>Hoş geldiniz! Lütfen giriş yapın. <white>/login <şifre>"
@@ -212,11 +216,11 @@ messages:
   captcha-not-required: "<gray>Şu anda captcha çözmeniz gerekmiyor."
   captcha-already-authenticated: "<gray>Zaten kimliğinizi doğruladınız."
 
-  # -------------------- ENGELLENEN İŞLEMLER --------------------
+  # ──────────────────── [ ENGELLENEN İŞLEMLER ] ────────────────
   chat-denied: "<red>Sohbete katılabilmek için önce giriş yapmalısınız."
   command-denied: "<red>Giriş yapmadan komut kullanamazsınız."
 
-  # -------------------- HATA VE KULLANIM --------------------
+  # ──────────────────── [ HATA VE KULLANIM ] ───────────────────
   only-players: "<red>Bu komut sadece oyun içindeki oyuncular tarafından kullanılabilir!"
   register-usage: "<red>Geçersiz kullanım. Doğru format: <yellow>/register <şifre> <şifre_tekrar>"
   login-usage: "<red>Geçersiz kullanım. Doğru format: <yellow>/login <şifre>"
@@ -242,7 +246,7 @@ messages:
   register-error: "<red>Veritabanı kaydı sırasında bir hata oluştu. Lütfen yetkililere bildirin."
   ip-registration-limit-reached: "<red>Bu IP adresi kayıt limitine ulaşmış. Maksimum hesap sayısı: <yellow>{limit}<red>."
 
-  # -------------------- BAŞARILI İŞLEMLER --------------------
+  # ──────────────────── [ BAŞARILI İŞLEMLER ] ──────────────────
   register-success: "<green>Hesabınız başarıyla oluşturuldu. İyi oyunlar dileriz."
   login-success: "<green>Kimlik doğrulaması tamamlandı. İyi oyunlar dileriz."
   change-password-success: "<green>Şifreniz başarıyla değiştirildi."
@@ -297,6 +301,71 @@ messages:
   auth-mode-password-missing: "<red>Bu hesapta henüz kullanılabilir bir şifre yok. Şifre moduna geçmeden önce hesabı kurtarın veya şifrenizi değiştirin."
   auth-mode-changed: "<green>Giriş yöntemi değiştirildi: <white>{mode}"
   auth-mode-error: "<red>Giriş yöntemi değiştirilemedi. Lütfen yetkililere bildirin."
+
+  # ──────────────────── [ OYUNCU AYARLARI GUI ] ────────────────
+  player-settings-title: "Hesap Güvenliği"
+  player-settings-auth-title: "Giriş Yöntemi"
+  player-settings-info-title: "Hesap Bilgileri"
+  player-settings-disabled: "<red>Kişisel hesap güvenliği merkezi bu sunucuda kapalı."
+  player-settings-auth-required: "<red>Hesap güvenliği ayarlarını açmadan önce giriş yapmalısınız."
+  player-settings-account-not-found: "<red>Hesap verileriniz yüklenemedi."
+  player-settings-coming-soon: "<yellow>Bu yönetim sayfası {version} sürümünde aktif olacak."
+  player-settings-filler: "<dark_gray>"
+  player-settings-state-enabled: "<green>Açık"
+  player-settings-state-disabled: "<red>Kapalı"
+  player-settings-state-available: "<green>Kullanılabilir"
+  player-settings-state-unavailable: "<red>Kullanılamaz"
+  player-settings-state-current: "<green>Seçili"
+  player-settings-state-not-current: "<gray>Seçili değil"
+  player-settings-profile-name: "<aqua><bold>{player}</bold>"
+  player-settings-profile-uuid: "<gray>UUID: <white>{uuid}"
+  player-settings-profile-storage: "<gray>Depolama: <white>{storage}"
+  player-settings-password-name: "<yellow>Şifre"
+  player-settings-password-status: "<gray>Kullanılabilir: {status}"
+  player-settings-auth-mode-name: "<aqua>Giriş Yöntemi"
+  player-settings-auth-mode-current: "<gray>Mevcut yöntem: <white>{mode}"
+  player-settings-auth-mode-click: "<yellow>PASSWORD veya PIN seçmek için tıklayın."
+  player-settings-pin-name: "<gold>PIN"
+  player-settings-pin-system: "<gray>PIN sistemi: {status}"
+  player-settings-pin-set: "<gray>PIN ayarlı: {status}"
+  player-settings-two-factor-name: "<light_purple>İki Aşamalı Doğrulama"
+  player-settings-two-factor-status: "<gray>Authenticator: {status}"
+  player-settings-security-question-name: "<green>Güvenlik Sorusu"
+  player-settings-security-question-status: "<gray>Soru ayarlı: {status}"
+  player-settings-recovery-name: "<gold>Kurtarma Yöntemi"
+  player-settings-recovery-method: "<gray>Mevcut yöntem: <white>{method}"
+  player-settings-backup-codes-name: "<yellow>Yedek Kodlar"
+  player-settings-backup-codes-count: "<gray>Kalan kod: <white>{count}"
+  player-settings-session-name: "<aqua>Session / Otomatik Giriş"
+  player-settings-session-system: "<gray>Session sistemi: {status}"
+  player-settings-session-active: "<gray>Aktif session: {status}"
+  player-settings-account-info-name: "<white>Hesap Bilgileri"
+  player-settings-account-info-click: "<yellow>Salt okunur hesap detaylarını görmek için tıklayın."
+  player-settings-future-page: "<dark_gray>Yönetim sayfası: {version}"
+  player-settings-refresh-name: "<green>Yenile"
+  player-settings-refresh-lore: "<gray>Hesap bilgilerini tekrar yükler."
+  player-settings-close-name: "<red>Kapat"
+  player-settings-close-lore: "<gray>Güvenlik merkezini kapatır."
+  player-settings-back-name: "<yellow>Geri"
+  player-settings-back-lore: "<gray>Ana güvenlik merkezine döner."
+  player-settings-auth-password-name: "<yellow>Şifre Girişi"
+  player-settings-auth-pin-name: "<gold>PIN Girişi"
+  player-settings-auth-option-status: "<gray>Durum: {status}"
+  player-settings-auth-option-current: "<gray>Seçim: {status}"
+  player-settings-info-security-name: "<aqua>Güvenlik Özeti"
+  player-settings-info-auth-mode: "<gray>Giriş yöntemi: <white>{mode}"
+  player-settings-info-password: "<gray>Şifre kullanılabilir: {status}"
+  player-settings-info-pin: "<gray>PIN ayarlı: {status}"
+  player-settings-info-two-factor: "<gray>2FA ayarlı: {status}"
+  player-settings-info-activity-name: "<yellow>Hesap Etkinliği"
+  player-settings-info-created: "<gray>Oluşturulma: <white>{value}"
+  player-settings-info-last-login: "<gray>Son giriş: <white>{value}"
+  player-settings-info-login-count: "<gray>Giriş sayısı: <white>{value}"
+  player-settings-info-last-wrong: "<gray>Son hatalı deneme: <white>{value}"
+  player-settings-info-storage-name: "<gold>Hesap Depolaması"
+  player-settings-info-storage: "<gray>Depolama: <white>{value}"
+  player-settings-info-world: "<gray>Son dünya: <white>{value}"
+  player-settings-info-session: "<gray>Aktif session: {status}"
   two-factor-login-required: "<yellow>İki aşamalı doğrulama aktif. Girişi tamamlamak için <white>/2fa <kod><yellow> kullanın."
   two-factor-login-usage: "<gray>Kullanım: <white>/2fa <kod>"
   two-factor-auth-required: "<red>İki aşamalı doğrulamayı yönetmek için önce giriş yapmalısınız."
@@ -351,7 +420,7 @@ messages:
   recover-error: "<red>Şifreniz sıfırlanamadı. Lütfen yetkililere bildirin."
   recover-already-authenticated: "<gray>Zaten giriş yapmış durumdasınız."
 
-  # -------------------- GÜVENLİK CEZALARI --------------------
+  # ──────────────────── [ GÜVENLİK CEZALARI ] ──────────────────
   wrong-password: "<red>Girdiğiniz şifre yanlış. Kalan deneme hakkınız: <yellow>{remaining}<gray>/{max}"
   timeout-kick: "<gray>Süre doldu! {seconds} saniye içinde giriş yapmadığınız için sunucudan uzaklaştırıldınız."
   wrong-password-kick: "<gray>Güvenlik engeli! {max} kez hatalı şifre girdiğiniz için sunucudan uzaklaştırıldınız."

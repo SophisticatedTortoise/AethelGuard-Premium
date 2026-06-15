@@ -125,6 +125,10 @@ public class PinCommand implements CommandExecutor {
     private boolean handleSetPin(Player player, String[] args) {
         UUID uuid = player.getUniqueId();
 
+        if (!plugin.isPinEnabled()) {
+            plugin.sendMessage(player, "messages.pin-disabled", true);
+            return true;
+        }
         if (args.length < 2) {
             if (plugin.openPinGuiIfNeeded(player)) {
                 return true;
@@ -194,6 +198,10 @@ public class PinCommand implements CommandExecutor {
     private boolean handleChangePin(Player player, String[] args) {
         UUID uuid = player.getUniqueId();
 
+        if (!plugin.isPinEnabled()) {
+            plugin.sendMessage(player, "messages.pin-disabled", true);
+            return true;
+        }
         if (!plugin.isAuthenticated(player)) {
             plugin.sendMessage(player, "messages.changepin-auth-required", true);
             return true;

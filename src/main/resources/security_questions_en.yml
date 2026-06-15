@@ -1,10 +1,10 @@
-# ============================================================
-#              AETHELGUARD SECURITY QUESTIONS
-# ============================================================
-# You can add as many questions as you want.
-# If default-language is "EN", this file is used.
-# Every key must be unique.
-# ============================================================
+# ┌──────────────────────────────────────────────────────────────┐
+# │                AETHELGUARD SECURITY QUESTIONS                │
+# ├──────────────────────────────────────────────────────────────┤
+# │ You can add as many questions as you want.                   │
+# │ If default-language is "EN", this file is used.              │
+# │ Every key must be unique.                                    │
+# └──────────────────────────────────────────────────────────────┘
 
 questions:
   favorite-color: "What is your favorite color?"

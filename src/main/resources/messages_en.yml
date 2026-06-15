@@ -1,16 +1,17 @@
-# ============================================================
-#                AETHELGUARD LANGUAGE FILE
-# ============================================================
-# Supports MiniMessage tags, RGB colors, and placeholders.
+# ┌──────────────────────────────────────────────────────────────┐
+# │                  AETHELGUARD LANGUAGE FILE                   │
+# ├──────────────────────────────────────────────────────────────┤
+# │ Supports MiniMessage tags, RGB colors, and placeholders.     │
+# │ Use \n inside a message if you want a new line.              │
+# └──────────────────────────────────────────────────────────────┘
+#
 # Examples:
 #   <green>Success
 #   <#55ff99>Custom RGB color
 #   {player}, {uuid}, {remaining}, {limit}
-# Use \n inside a message if you want a new line.
-# ============================================================
 
 messages:
-  # -------------------- ADMIN COMMANDS --------------------
+  # ──────────────────── [ ADMIN COMMANDS ] ─────────────────────
   admin-no-permission: "<red>You do not have permission to use this command."
   admin-usage: "<gray>Usage: <white>/aethelguard reload<gray>, <white>/aethelguard diagnostics [player|config|dump]<gray>, <white>/aethelguard status <player><gray>, <white>/aethelguard ipinfo <player|ip><gray>, <white>/aethelguard accounts <player|ip><gray>, <white>/aethelguard sessions<gray>, <white>/aethelguard session <player><gray>, <white>/aethelguard clearsession <player><gray>, <white>/aethelguard clearsessions<gray>, <white>/aethelguard pingui preview [theme]<gray>, <white>/aethelguard pingui themes<gray>, <white>/aethelguard unregister <player><gray>, <white>/aethelguard changepassword <player> <newPassword><gray>, <white>/aethelguard setpin <player> <newPin><gray>, <white>/aethelguard resetpin <player><gray>, <white>/aethelguard authmode <player> <password|pin><gray>, <white>/aethelguard unlogin <player>"
   admin-reload-success: "<green>Config and language files have been reloaded."
@@ -125,6 +126,9 @@ messages:
   admin-diagnostics-config-warning-invalid-local-users-folder: "storage.local-users-folder is unsafe or invalid."
   admin-diagnostics-config-warning-invalid-dump-retention: "diagnostics.max-dumps-to-keep should be at least 1."
   admin-diagnostics-config-warning-invalid-pin-hash-action: "pin.invalid-hash-action is invalid: {action}"
+  admin-diagnostics-config-warning-invalid-default-auth-mode: "pin.default-auth-mode is invalid: {mode}. Supported values are PASSWORD and PIN."
+  admin-diagnostics-config-warning-pin-default-mode-disabled: "pin.default-auth-mode is PIN, but pin.enabled is false. New accounts will use password registration."
+  admin-diagnostics-config-warning-invalid-gui-material: "Invalid GUI material at {path}: {material}"
   admin-diagnostics-config-warning-invalid-sound: "Invalid sound at {path}: {sound}"
   admin-diagnostics-value-enabled: "enabled"
   admin-diagnostics-value-disabled: "disabled"
@@ -172,7 +176,7 @@ messages:
   admin-player-not-authenticated: "<red>That player is not authenticated."
   admin-unlogin-success: "<green>Player moved back to authentication screen: <white>{player}"
 
-  # -------------------- AUTH SCREEN --------------------
+  # ──────────────────── [ AUTH SCREEN ] ────────────────────────
   welcome-message: "<aqua>Successfully connected. <green>Welcome back to the server!"
   secure-void-zone: "<gray>[<dark_purple>!</dark_purple>] <light_purple>Security active: You are in a safe zone until you authenticate."
   login-prompt: "<gray>Welcome! Please log in. <white>/login <password>"
@@ -207,11 +211,11 @@ messages:
   captcha-not-required: "<gray>You do not need to solve a captcha right now."
   captcha-already-authenticated: "<gray>You are already authenticated."
 
-  # -------------------- DENIED ACTIONS --------------------
+  # ──────────────────── [ DENIED ACTIONS ] ─────────────────────
   chat-denied: "<red>You must log in before speaking in chat."
   command-denied: "<red>You must log in before using commands."
 
-  # -------------------- ERROR AND USAGE --------------------
+  # ──────────────────── [ ERROR AND USAGE ] ────────────────────
   only-players: "<red>This command can only be executed by in-game players!"
   register-usage: "<red>Invalid format. Correct usage: <yellow>/register <password> <confirm_password>"
   login-usage: "<red>Invalid format. Correct usage: <yellow>/login <password>"
@@ -237,7 +241,7 @@ messages:
   register-error: "<red>A database error occurred during registration. Please notify staff."
   ip-registration-limit-reached: "<red>This IP address has reached the registration limit. Maximum accounts: <yellow>{limit}<red>."
 
-  # -------------------- SUCCESS --------------------
+  # ──────────────────── [ SUCCESS ] ─────────────────────────────
   register-success: "<green>Your account has been successfully created. Have fun."
   login-success: "<green>Authentication successful. Enjoy your time."
   change-password-success: "<green>Your password has been changed successfully."
@@ -297,6 +301,71 @@ messages:
   auth-mode-password-missing: "<red>This account does not have a usable password yet. Recover or change your password before switching to password mode."
   auth-mode-changed: "<green>Authentication mode changed to: <white>{mode}"
   auth-mode-error: "<red>Could not change authentication mode. Please notify staff."
+
+  # ──────────────────── [ PLAYER SETTINGS GUI ] ────────────────
+  player-settings-title: "Account Security"
+  player-settings-auth-title: "Authentication Method"
+  player-settings-info-title: "Account Information"
+  player-settings-disabled: "<red>The personal account security center is disabled on this server."
+  player-settings-auth-required: "<red>You must be logged in before opening account security settings."
+  player-settings-account-not-found: "<red>Your account data could not be loaded."
+  player-settings-coming-soon: "<yellow>This management page will become available in {version}."
+  player-settings-filler: "<dark_gray>"
+  player-settings-state-enabled: "<green>Enabled"
+  player-settings-state-disabled: "<red>Disabled"
+  player-settings-state-available: "<green>Available"
+  player-settings-state-unavailable: "<red>Unavailable"
+  player-settings-state-current: "<green>Current"
+  player-settings-state-not-current: "<gray>Not selected"
+  player-settings-profile-name: "<aqua><bold>{player}</bold>"
+  player-settings-profile-uuid: "<gray>UUID: <white>{uuid}"
+  player-settings-profile-storage: "<gray>Storage: <white>{storage}"
+  player-settings-password-name: "<yellow>Password"
+  player-settings-password-status: "<gray>Usable: {status}"
+  player-settings-auth-mode-name: "<aqua>Authentication Method"
+  player-settings-auth-mode-current: "<gray>Current method: <white>{mode}"
+  player-settings-auth-mode-click: "<yellow>Click to choose PASSWORD or PIN."
+  player-settings-pin-name: "<gold>PIN"
+  player-settings-pin-system: "<gray>PIN system: {status}"
+  player-settings-pin-set: "<gray>PIN configured: {status}"
+  player-settings-two-factor-name: "<light_purple>Two-Factor Authentication"
+  player-settings-two-factor-status: "<gray>Authenticator: {status}"
+  player-settings-security-question-name: "<green>Security Question"
+  player-settings-security-question-status: "<gray>Question configured: {status}"
+  player-settings-recovery-name: "<gold>Recovery Method"
+  player-settings-recovery-method: "<gray>Current method: <white>{method}"
+  player-settings-backup-codes-name: "<yellow>Backup Codes"
+  player-settings-backup-codes-count: "<gray>Remaining codes: <white>{count}"
+  player-settings-session-name: "<aqua>Session / Auto Login"
+  player-settings-session-system: "<gray>Session system: {status}"
+  player-settings-session-active: "<gray>Active session: {status}"
+  player-settings-account-info-name: "<white>Account Information"
+  player-settings-account-info-click: "<yellow>Click to view read-only account details."
+  player-settings-future-page: "<dark_gray>Management page: {version}"
+  player-settings-refresh-name: "<green>Refresh"
+  player-settings-refresh-lore: "<gray>Reload account information."
+  player-settings-close-name: "<red>Close"
+  player-settings-close-lore: "<gray>Close the security center."
+  player-settings-back-name: "<yellow>Back"
+  player-settings-back-lore: "<gray>Return to the main security center."
+  player-settings-auth-password-name: "<yellow>Password Login"
+  player-settings-auth-pin-name: "<gold>PIN Login"
+  player-settings-auth-option-status: "<gray>Status: {status}"
+  player-settings-auth-option-current: "<gray>Selection: {status}"
+  player-settings-info-security-name: "<aqua>Security Summary"
+  player-settings-info-auth-mode: "<gray>Authentication: <white>{mode}"
+  player-settings-info-password: "<gray>Password usable: {status}"
+  player-settings-info-pin: "<gray>PIN configured: {status}"
+  player-settings-info-two-factor: "<gray>2FA configured: {status}"
+  player-settings-info-activity-name: "<yellow>Account Activity"
+  player-settings-info-created: "<gray>Created: <white>{value}"
+  player-settings-info-last-login: "<gray>Last login: <white>{value}"
+  player-settings-info-login-count: "<gray>Login count: <white>{value}"
+  player-settings-info-last-wrong: "<gray>Last failed attempt: <white>{value}"
+  player-settings-info-storage-name: "<gold>Account Storage"
+  player-settings-info-storage: "<gray>Storage: <white>{value}"
+  player-settings-info-world: "<gray>Last world: <white>{value}"
+  player-settings-info-session: "<gray>Active session: {status}"
   two-factor-login-required: "<yellow>Two-factor authentication is enabled. Use <white>/2fa <code><yellow> to finish login."
   two-factor-login-usage: "<gray>Usage: <white>/2fa <code>"
   two-factor-auth-required: "<red>You must be logged in before managing two-factor authentication."
@@ -351,7 +420,7 @@ messages:
   recover-error: "<red>Could not reset your password. Please notify staff."
   recover-already-authenticated: "<gray>You are already authenticated."
 
-  # -------------------- SECURITY PUNISHMENTS --------------------
+  # ──────────────────── [ SECURITY PUNISHMENTS ] ────────────────
   wrong-password: "<red>The password you entered is incorrect. Remaining attempts: <yellow>{remaining}<gray>/{max}"
   timeout-kick: "<gray>Time out! You were disconnected for failing to log in within {seconds} seconds."
   wrong-password-kick: "<gray>Security lock! You were disconnected after {max} incorrect password attempts."

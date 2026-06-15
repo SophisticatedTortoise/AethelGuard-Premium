@@ -48,3 +48,29 @@ pin-gui:
     confirm-disabled-material: "GRAY_DYE"
     confirm-error-material: "RED_STAINED_GLASS_PANE"
     head-fallback-material: "STONE_BUTTON"
+
+# ───────────────────── [ PLAYER SETTINGS GUI ] ──────────────────
+player-settings:
+  # Enables the personal account security center opened with /accountsecurity.
+  enabled: true
+  # Layout slots are template-controlled so accidental edits cannot break navigation.
+  # Admins may safely change the item materials below.
+  items:
+    filler-material: "BLACK_STAINED_GLASS_PANE"
+    password-material: "NAME_TAG"
+    auth-mode-material: "COMPASS"
+    pin-material: "TRIPWIRE_HOOK"
+    two-factor-material: "ENDER_EYE"
+    security-question-material: "WRITABLE_BOOK"
+    recovery-material: "TOTEM_OF_UNDYING"
+    backup-codes-material: "PAPER"
+    session-material: "CLOCK"
+    account-info-material: "BOOK"
+    refresh-material: "SUNFLOWER"
+    close-material: "BARRIER"
+    back-material: "ARROW"
+    available-material: "LIME_DYE"
+    unavailable-material: "RED_DYE"
+    info-security-material: "SHIELD"
+    info-activity-material: "CLOCK"
+    info-storage-material: "CHEST"

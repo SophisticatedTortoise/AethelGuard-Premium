@@ -27,6 +27,9 @@ commands:
   authmode:
     description: Choose password or PIN authentication mode.
     aliases: [authmodu]
+  accountsecurity:
+    description: Open your personal account security center.
+    aliases: [securitymenu, accountmenu, hesapguvenligi, hesapgüvenliği]
   changepassword:
     description: Change your own account password.
     aliases: [sifredegistir, şifredeğiştir, password]

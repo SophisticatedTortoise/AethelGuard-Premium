@@ -1,0 +1,62 @@
+Aethelguard Premium v0.1.4-nexus
+Internal version: v0.1.4.0
+Public release: v0.1.4-nexus
+Release family: Ara update codename
+Update track: v0.1 Identity UX
+Ara update: Player Settings GUI Shell
+Codename: Nexus
+
+Summary
+- Added the 54-slot personal account security center.
+- Added /accountsecurity with securitymenu, accountmenu, hesapguvenligi and hesapguvenligi aliases.
+- Added a PASSWORD/PIN authentication method selection GUI.
+- Added a read-only account information GUI.
+- Added status views for password, PIN, 2FA, security question, recovery method, backup codes and sessions.
+- Added refresh, back and close navigation.
+- Added inventory click, shift-click and drag protection.
+- Added authenticated-player checks before opening or using the GUI.
+- Added safe GUI closing during plugin reload.
+- Added GUI open, click, confirm, refresh and close sounds.
+- Added diagnostics warnings for invalid player settings materials.
+- Blocked player /setpin and /changepin while the PIN system is disabled.
+- Added diagnostics warnings for invalid or conflicting default authentication mode settings.
+- Updated config, messages and security question comment styling to the Premium box/line format.
+- Updated the roadmap to mark v0.1.1, v0.1.2, v0.1.3 and v0.1.4 complete.
+- Added the rule requiring GUI templates to be shown and approved before GUI coding begins.
+
+New gui.yml keys
+- player-settings.enabled: Enables the personal account security center.
+- player-settings.items.filler-material: Background filler material.
+- player-settings.items.password-material: Password status item material.
+- player-settings.items.auth-mode-material: Authentication method item material.
+- player-settings.items.pin-material: PIN status item material.
+- player-settings.items.two-factor-material: 2FA status item material.
+- player-settings.items.security-question-material: Security question item material.
+- player-settings.items.recovery-material: Recovery method item material.
+- player-settings.items.backup-codes-material: Backup code item material.
+- player-settings.items.session-material: Session status item material.
+- player-settings.items.account-info-material: Account details item material.
+- player-settings.items.refresh-material: Refresh button material.
+- player-settings.items.close-material: Close button material.
+- player-settings.items.back-material: Back button material.
+- player-settings.items.available-material: Available auth method material.
+- player-settings.items.unavailable-material: Unavailable auth method material.
+- player-settings.items.info-security-material: Security summary material.
+- player-settings.items.info-activity-material: Account activity material.
+- player-settings.items.info-storage-material: Storage summary material.
+
+New sounds.yml sections
+- sounds.player-settings-open
+- sounds.player-settings-click
+- sounds.player-settings-confirm
+- sounds.player-settings-refresh
+- sounds.player-settings-close
+
+Validation
+- Maven compile and package.
+- Config, GUI and sounds key checks.
+- English and Turkish message key equality and duplicate checks.
+- Security question count checks.
+- Console language and color checks.
+- Filtered plugin.yml command and version checks.
+- GitHub Release asset SHA256 verification.

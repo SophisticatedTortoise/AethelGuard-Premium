@@ -125,6 +125,7 @@ public final class Aethelguard extends JavaPlugin {
     private FileConfiguration soundsConfig = null;
     private File soundsFile = null;
     private PinGui pinGui;
+    private PlayerSettingsGui playerSettingsGui;
     private AuthListener authListener;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
     private final String consolePrefix = "§5[Aethelguard] §8» ";
@@ -581,6 +582,7 @@ public final class Aethelguard extends JavaPlugin {
         AdminCommand adminCommand = new AdminCommand(this);
         PinCommand pinCommand = new PinCommand(this);
         pinGui = new PinGui(this, pinCommand);
+        playerSettingsGui = new PlayerSettingsGui(this);
 
         getCommand("register").setExecutor(authCommand);
         getCommand("login").setExecutor(authCommand);
@@ -589,6 +591,7 @@ public final class Aethelguard extends JavaPlugin {
         getCommand("changepin").setExecutor(pinCommand);
         getCommand("authmode").setExecutor(pinCommand);
         getCommand("authmode").setTabCompleter(CommandCompletions.firstArgument(List.of("status", "password", "pin")));
+        getCommand("accountsecurity").setExecutor(playerSettingsGui);
         getCommand("changepassword").setExecutor(new PlayerPasswordCommand(this));
         getCommand("captcha").setExecutor(new CaptchaCommand(this));
         getCommand("twofactor").setExecutor(new TwoFactorCommand(this));
@@ -607,6 +610,7 @@ public final class Aethelguard extends JavaPlugin {
         getServer().getPluginManager().registerEvents(authListener, this);
         getServer().getPluginManager().registerEvents(new ChatListener(this), this);
         getServer().getPluginManager().registerEvents(pinGui, this);
+        getServer().getPluginManager().registerEvents(playerSettingsGui, this);
 
         reauthOnlinePlayersAfterReload();
 
@@ -631,6 +635,9 @@ public final class Aethelguard extends JavaPlugin {
     public boolean reloadPluginSettings() {
         try {
             backupConfigAndMessagesBeforeReload();
+            if (playerSettingsGui != null) {
+                playerSettingsGui.closeAll();
+            }
             reloadConfig();
             reloadGuiConfig();
             reloadSoundsConfig();
@@ -826,7 +833,26 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("pin-gui.items.empty-digit-material", "GRAY_STAINED_GLASS_PANE"),
                 Map.entry("pin-gui.items.confirm-disabled-material", "GRAY_DYE"),
                 Map.entry("pin-gui.items.confirm-error-material", "RED_STAINED_GLASS_PANE"),
-                Map.entry("pin-gui.items.head-fallback-material", "STONE_BUTTON")
+                Map.entry("pin-gui.items.head-fallback-material", "STONE_BUTTON"),
+                Map.entry("player-settings.enabled", true),
+                Map.entry("player-settings.items.filler-material", "BLACK_STAINED_GLASS_PANE"),
+                Map.entry("player-settings.items.password-material", "NAME_TAG"),
+                Map.entry("player-settings.items.auth-mode-material", "COMPASS"),
+                Map.entry("player-settings.items.pin-material", "TRIPWIRE_HOOK"),
+                Map.entry("player-settings.items.two-factor-material", "ENDER_EYE"),
+                Map.entry("player-settings.items.security-question-material", "WRITABLE_BOOK"),
+                Map.entry("player-settings.items.recovery-material", "TOTEM_OF_UNDYING"),
+                Map.entry("player-settings.items.backup-codes-material", "PAPER"),
+                Map.entry("player-settings.items.session-material", "CLOCK"),
+                Map.entry("player-settings.items.account-info-material", "BOOK"),
+                Map.entry("player-settings.items.refresh-material", "SUNFLOWER"),
+                Map.entry("player-settings.items.close-material", "BARRIER"),
+                Map.entry("player-settings.items.back-material", "ARROW"),
+                Map.entry("player-settings.items.available-material", "LIME_DYE"),
+                Map.entry("player-settings.items.unavailable-material", "RED_DYE"),
+                Map.entry("player-settings.items.info-security-material", "SHIELD"),
+                Map.entry("player-settings.items.info-activity-material", "CLOCK"),
+                Map.entry("player-settings.items.info-storage-material", "CHEST")
         );
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {
@@ -1017,7 +1043,37 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("sounds.captcha-success.volume", 1.0),
                 Map.entry("sounds.captcha-success.pitch", 1.4),
                 Map.entry("sounds.captcha-success.repeat-times", 1),
-                Map.entry("sounds.captcha-success.repeat-interval-ticks", 1)
+                Map.entry("sounds.captcha-success.repeat-interval-ticks", 1),
+                Map.entry("sounds.player-settings-open.enabled", true),
+                Map.entry("sounds.player-settings-open.sound", "block.chest.open"),
+                Map.entry("sounds.player-settings-open.volume", 0.6),
+                Map.entry("sounds.player-settings-open.pitch", 1.15),
+                Map.entry("sounds.player-settings-open.repeat-times", 1),
+                Map.entry("sounds.player-settings-open.repeat-interval-ticks", 1),
+                Map.entry("sounds.player-settings-click.enabled", true),
+                Map.entry("sounds.player-settings-click.sound", "ui.button.click"),
+                Map.entry("sounds.player-settings-click.volume", 0.5),
+                Map.entry("sounds.player-settings-click.pitch", 1.2),
+                Map.entry("sounds.player-settings-click.repeat-times", 1),
+                Map.entry("sounds.player-settings-click.repeat-interval-ticks", 1),
+                Map.entry("sounds.player-settings-confirm.enabled", true),
+                Map.entry("sounds.player-settings-confirm.sound", "entity.experience_orb.pickup"),
+                Map.entry("sounds.player-settings-confirm.volume", 0.7),
+                Map.entry("sounds.player-settings-confirm.pitch", 1.4),
+                Map.entry("sounds.player-settings-confirm.repeat-times", 1),
+                Map.entry("sounds.player-settings-confirm.repeat-interval-ticks", 1),
+                Map.entry("sounds.player-settings-refresh.enabled", true),
+                Map.entry("sounds.player-settings-refresh.sound", "block.note_block.pling"),
+                Map.entry("sounds.player-settings-refresh.volume", 0.6),
+                Map.entry("sounds.player-settings-refresh.pitch", 1.6),
+                Map.entry("sounds.player-settings-refresh.repeat-times", 1),
+                Map.entry("sounds.player-settings-refresh.repeat-interval-ticks", 1),
+                Map.entry("sounds.player-settings-close.enabled", true),
+                Map.entry("sounds.player-settings-close.sound", "block.chest.close"),
+                Map.entry("sounds.player-settings-close.volume", 0.6),
+                Map.entry("sounds.player-settings-close.pitch", 1.0),
+                Map.entry("sounds.player-settings-close.repeat-times", 1),
+                Map.entry("sounds.player-settings-close.repeat-interval-ticks", 1)
         );
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {

@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.1.5-pinforge`
+- Version: `v0.1.4-nexus`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity Core
-- Ara update: `v0.1.1` Advanced PIN Core
-- Bug fix release: `v0.1.1.5` real config category layout
-- Release JAR: `aethelguard-v0.1.1.5-pinforge.jar`
+- Ara update: `v0.1.4` Player Settings GUI Shell
+- Codename: `Nexus`
+- Release JAR: `aethelguard-v0.1.4-nexus.jar`
 
 ## Highlights
 
@@ -24,6 +24,7 @@
 - PIN policy is fixed to 4 digits for the current PIN GUI template.
 - Admin customization keys cover prompt timing, captcha generation, recovery behavior, 2FA timing/QR details, timeout clamps, and safe PIN GUI behavior/material settings.
 - Admin repair tools for PIN and auth mode recovery.
+- Personal account security center with authentication method selection and read-only account details.
 - Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
 
 ## Premium Release Rules

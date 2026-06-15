@@ -1,6 +1,11 @@
-# Aethelguard sound presets.
-# Sound names use Minecraft namespaced keys, for example entity.player.levelup.
-# repeat-times repeats the sound; repeat-interval-ticks controls delay between repeats.
+# ┌──────────────────────────────────────────────────────────────┐
+# │                   AETHELGUARD SOUND SETTINGS                 │
+# ├──────────────────────────────────────────────────────────────┤
+# │ Sound names use Minecraft namespaced keys.                   │
+# │ repeat-times controls repeats; interval values use ticks.    │
+# └──────────────────────────────────────────────────────────────┘
+
+# ───────────────────── [ SOUND PRESETS ] ────────────────────────
 sounds:
   # Master switch for every auth sound below.
   enabled: true
@@ -105,5 +110,46 @@ sounds:
     sound: "entity.experience_orb.pickup"
     volume: 1.0
     pitch: 1.4
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  # Player account security center sounds.
+  player-settings-open:
+    enabled: true
+    sound: "block.chest.open"
+    volume: 0.6
+    pitch: 1.15
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  player-settings-click:
+    enabled: true
+    sound: "ui.button.click"
+    volume: 0.5
+    pitch: 1.2
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  player-settings-confirm:
+    enabled: true
+    sound: "entity.experience_orb.pickup"
+    volume: 0.7
+    pitch: 1.4
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  player-settings-refresh:
+    enabled: true
+    sound: "block.note_block.pling"
+    volume: 0.6
+    pitch: 1.6
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  player-settings-close:
+    enabled: true
+    sound: "block.chest.close"
+    volume: 0.6
+    pitch: 1.0
     repeat-times: 1
     repeat-interval-ticks: 1

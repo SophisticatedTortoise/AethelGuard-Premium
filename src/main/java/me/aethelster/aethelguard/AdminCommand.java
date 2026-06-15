@@ -8,6 +8,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
@@ -578,6 +579,13 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 || (!invalidPinHashAction.equalsIgnoreCase("ALLOW_PASSWORD_FALLBACK") && !invalidPinHashAction.equalsIgnoreCase("BLOCK_LOGIN"))) {
             warnings.add(configWarning("invalid-pin-hash-action", Map.of("action", String.valueOf(invalidPinHashAction))));
         }
+        String defaultAuthMode = plugin.getConfig().getString("auth-settings.pin.default-auth-mode", "PASSWORD");
+        if (defaultAuthMode == null
+                || (!defaultAuthMode.equalsIgnoreCase("PASSWORD") && !defaultAuthMode.equalsIgnoreCase("PIN"))) {
+            warnings.add(configWarning("invalid-default-auth-mode", Map.of("mode", String.valueOf(defaultAuthMode))));
+        } else if (defaultAuthMode.equalsIgnoreCase("PIN") && !plugin.isPinEnabled()) {
+            warnings.add(configWarning("pin-default-mode-disabled", Map.of()));
+        }
         String tableName = plugin.getConfig().getString("database.table-name", "aethelguard_auth");
         if (tableName == null || !tableName.matches("[A-Za-z0-9_]+")) {
             warnings.add(configWarning("invalid-table-name", Map.of()));
@@ -598,6 +606,18 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 String soundName = plugin.getSoundsConfig().getString(path, "");
                 if (soundName != null && !soundName.isBlank() && !isValidSound(soundName)) {
                     warnings.add(configWarning("invalid-sound", Map.of("path", path, "sound", soundName)));
+                }
+            }
+        }
+        org.bukkit.configuration.ConfigurationSection playerSettingsItems =
+                plugin.getGuiConfig().getConfigurationSection("player-settings.items");
+        if (playerSettingsItems != null) {
+            for (String key : playerSettingsItems.getKeys(false)) {
+                String path = "player-settings.items." + key;
+                String materialName = plugin.getGuiConfig().getString(path, "");
+                if (!isValidItemMaterial(materialName)) {
+                    warnings.add(configWarning("invalid-gui-material",
+                            Map.of("path", path, "material", String.valueOf(materialName))));
                 }
             }
         }
@@ -639,6 +659,15 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         try {
             Sound.valueOf(soundName.toUpperCase(Locale.ROOT));
             return true;
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
+    }
+
+    private boolean isValidItemMaterial(String materialName) {
+        if (materialName == null || materialName.isBlank()) return false;
+        try {
+            return Material.valueOf(materialName.toUpperCase(Locale.ROOT)).isItem();
         } catch (IllegalArgumentException ignored) {
             return false;
         }

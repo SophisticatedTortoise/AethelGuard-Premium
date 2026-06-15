@@ -74,6 +74,14 @@ Bir ara veya latest release yayinlanmadan once su kontroller tamamlanacak:
 - Her ana kategori guncellemesine kodlamadan once sema cikarilacak.
 - Bu semada 10 buyuk gelisimin hangi sirayla, hangi surumde ve ne kapsamla eklenecegi
   yazilacak.
+- GUI iceren her update'e kodlamadan once, GUI'nin oyun icinde nasil gorunecegini
+  gosteren tam bir envanter sablonu hazirlanip kullaniciya sunulacak.
+- GUI sablonunda envanter boyutu, satir ve sutunlar, kullanilacak slotlar, butonlar,
+  durum gostergeleri, bosluklar ve oyuncunun gorecegi temel yazi yerlesimleri acikca
+  gosterilecek.
+- Kullanici GUI sablonunu onaylamadan ilgili GUI'nin kodlamasina baslanmayacak.
+- Onaylanan GUI sablonunda daha sonra yapilacak belirgin yerlesim veya gorunum
+  degisiklikleri de kodlanmadan once kullaniciya gosterilecek.
 - Yeni bir ozellik eklendigi anda kod denetimi yapilacak.
 - Kodda eklenebilecek config key tespit edilirse kullanicidan ayrica onay beklenmeden
   ilgili config dosyasina eklenecek.
@@ -129,7 +137,11 @@ Bir ara veya latest release yayinlanmadan once su kontroller tamamlanacak:
 
 ## Standing Notes
 
-- Kullanici demedikce push atilmayacak.
+- Bir update'in kodlamasi ve zorunlu kontrolleri tamamlandiginda surum artisi,
+  changelog, tek build, backup, Premium GitHub commit/push ve GitHub Release akisi
+  ayrica komut veya onay beklenmeden otomatik tamamlanacak.
+- Yalnizca kullanici acikca "build/push yapma", "lokalde birak" veya benzeri bir
+  durdurma talimati verirse otomatik release akisi uygulanmayacak.
 - Kullanici "build ve push" veya benzeri net bir release talebi verdiginde, bu talep
   release gate kontrolleri, version/changelog hazirligi, build, commit, push ve
   GitHub Release olusturma akisini birlikte kapsar.

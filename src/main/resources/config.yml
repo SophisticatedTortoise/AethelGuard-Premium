@@ -228,7 +228,7 @@ security-cooldowns:
     hours: 24
     commands: []
 
-# --------------------- [ AUTH FLOW SETTINGS ] -------------------
+# ───────────────────── [ AUTH FLOW SETTINGS ] ───────────────────
 auth-flow:
   # Sends unauthenticated players to the void-zone until they login/register.
   # Their real location is remembered, but the void-zone is never saved as a restore location.
@@ -248,7 +248,7 @@ auth-flow:
     # Lock duration after the second failed auth kick cycle.
     duration-minutes: 5
 
-# --------------------- [ REGISTRATION SETTINGS ] ----------------
+# ───────────────────── [ REGISTRATION SETTINGS ] ────────────────
 registration:
   ip-limit:
     # Limits how many accounts can be registered from the same IP address.
@@ -258,7 +258,7 @@ registration:
     # Players with this permission can register even when their IP reached the limit.
     bypass-permission: "aethelguard.bypass.iplimit"
 
-# --------------------- [ PASSWORD SETTINGS ] --------------------
+# ───────────────────── [ PASSWORD SETTINGS ] ────────────────────
 password-policy:
   # Shared password rules for /register, player /changepassword, /recover,
   # and admin /aethelguard changepassword.
@@ -306,7 +306,7 @@ password-policy:
     - "g�t"
     - "got"
 
-# --------------------- [ PIN SETTINGS ] -------------------------
+# ───────────────────── [ PIN SETTINGS ] ─────────────────────────
 pin:
   # Enables the PIN authentication system.
   enabled: false
@@ -342,7 +342,7 @@ pin:
     # true: kick after wrong-pin max-attempts.
     kick-enabled: true
 
-# --------------------- [ CAPTCHA SETTINGS ] ---------------------
+# ───────────────────── [ CAPTCHA SETTINGS ] ─────────────────────
 captcha:
   # Requires players to solve a captcha before /login or /register can be used.
   enabled: true
@@ -386,7 +386,7 @@ captcha:
     # Player view pitch while MAP captcha is active. 90 points the camera down to the map.
     lock-view-pitch: 90.0
 
-# --------------------- [ TWO FACTOR SETTINGS ] ------------------
+# ───────────────────── [ TWO FACTOR SETTINGS ] ──────────────────
 two-factor:
   # Enables authenticator app support.
   enabled: true
@@ -411,7 +411,7 @@ two-factor:
   # Timeout used if the player must answer a required security question after 2FA.
   security-question-after-two-factor-timeout-ticks: 600
 
-# --------------------- [ SESSION SETTINGS ] ---------------------
+# ───────────────────── [ SESSION SETTINGS ] ─────────────────────
 sessions:
   # Allows recently authenticated players to rejoin without typing /login again.
   enabled: true
@@ -420,7 +420,7 @@ sessions:
   # true: auto-login only works from the same IP address.
   match-ip: true
 
-# --------------------- [ VOID ZONE SETTINGS ] -------------------
+# ───────────────────── [ VOID ZONE SETTINGS ] ───────────────────
 void-zone:
   # Temporary auth location. High Y keeps unauthenticated players away from the world.
   x: 0.0
@@ -431,7 +431,7 @@ void-zone:
   # Used only when use-player-world is false. Example: "world".
   world: ""
 
-# --------------------- [ EFFECT SETTINGS ] ----------------------
+# ───────────────────── [ EFFECT SETTINGS ] ──────────────────────
 effects:
   # Blindness duration in ticks. A large value keeps it active until auth succeeds.
   blindness-duration-ticks: 999999
@@ -442,7 +442,7 @@ effects:
   # 18000 is midnight. Used only when lock-player-time is true.
   locked-time: 18000
 
-# --------------------- [ PROMPT SETTINGS ] ----------------------
+# ───────────────────── [ PROMPT SETTINGS ] ──────────────────────
 prompts:
   # Master switch for auth reminder messages.
   enabled: true
@@ -467,7 +467,7 @@ prompts:
   two-factor-repeat-enabled: true
   two-factor-interval-ticks: 200
 
-# --------------------- [ BOSSBAR SETTINGS ] ---------------------
+# ───────────────────── [ BOSSBAR SETTINGS ] ─────────────────────
 bossbar:
   # Shows a bossbar with the command the player must use while waiting for auth.
   enabled: true
@@ -478,7 +478,7 @@ bossbar:
   # Visual fill amount between 0.0 and 1.0.
   progress: 1.0
 
-# --------------------- [ TIMEOUT SETTINGS ] ---------------------
+# ───────────────────── [ TIMEOUT SETTINGS ] ─────────────────────
 timeout:
   # Enables auth timeout checks for unauthenticated players.
   enabled: true
@@ -491,7 +491,7 @@ timeout:
   # true: restore the player to a safe location, then kick.
   kick: true
 
-# --------------------- [ RESTRICTION SETTINGS ] -----------------
+# ───────────────────── [ RESTRICTION SETTINGS ] ─────────────────
 restrictions:
   # Locks position while unauthenticated, but still lets the player rotate camera.
   prevent-movement: true
@@ -503,7 +503,7 @@ restrictions:
   # If true, players on login/register screen cannot see normal player chat.
   hide-chat-from-unauthenticated: true
 
-# --------------------- [ ALLOWED COMMAND SETTINGS ] -------------
+# ───────────────────── [ ALLOWED COMMAND SETTINGS ] ─────────────
 allowed-commands:
   # Commands allowed before authentication.
   # Login/register and their aliases are handled silently so passwords do not appear in console.
@@ -534,7 +534,7 @@ allowed-commands:
     - "/sifresifirla"
     - "/kurtar"
 
-# --------------------- [ WRONG PASSWORD SETTINGS ] --------------
+# ───────────────────── [ WRONG PASSWORD SETTINGS ] ──────────────
 wrong-password:
   # Failed /login password attempts before password punishment.
   max-attempts: 3
