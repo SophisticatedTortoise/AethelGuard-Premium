@@ -3661,16 +3661,20 @@ public final class Aethelguard extends JavaPlugin {
     }
 
     public String defaultAuthMode() {
-        String configured = getConfig().getString("auth-settings.pin.default-auth-mode", "PASSWORD");
+        String configured = getPinString("default-auth-mode", "PASSWORD");
         return configured != null && configured.equalsIgnoreCase("PIN") ? "PIN" : "PASSWORD";
     }
 
     public boolean isPinEnabled() {
-        return getConfig().getBoolean("auth-settings.pin.enabled", true);
+        return getPinBoolean("enabled", true);
     }
 
     public boolean shouldUsePinRegistration() {
         return isPinEnabled() && defaultAuthMode().equals("PIN");
+    }
+
+    public boolean isPlayerAuthModeChangeAllowed() {
+        return getPinBoolean("allow-player-auth-mode-change", true);
     }
 
     public boolean shouldUsePinLogin(UUID uuid) {
@@ -3700,13 +3704,37 @@ public final class Aethelguard extends JavaPlugin {
 
     public boolean canPasswordFallbackWhenPinInvalid(UUID uuid) {
         return isPasswordUsable(uuid)
-                && getConfig().getBoolean("auth-settings.pin.allow-password-fallback-when-pin-invalid", true)
+                && getPinBoolean("allow-password-fallback-when-pin-invalid", true)
                 && invalidPinHashAction().equals("ALLOW_PASSWORD_FALLBACK");
     }
 
     public String invalidPinHashAction() {
-        String configured = getConfig().getString("auth-settings.pin.invalid-hash-action", "ALLOW_PASSWORD_FALLBACK");
+        String configured = getPinString("invalid-hash-action", "ALLOW_PASSWORD_FALLBACK");
         return configured != null && configured.equalsIgnoreCase("BLOCK_LOGIN") ? "BLOCK_LOGIN" : "ALLOW_PASSWORD_FALLBACK";
+    }
+
+    private String getPinString(String path, String fallback) {
+        String legacyPath = "pin." + path;
+        if (getConfig().isSet(legacyPath)) {
+            return getConfig().getString(legacyPath, fallback);
+        }
+        return getConfig().getString("auth-settings.pin." + path, fallback);
+    }
+
+    private boolean getPinBoolean(String path, boolean fallback) {
+        String legacyPath = "pin." + path;
+        if (getConfig().isSet(legacyPath)) {
+            return getConfig().getBoolean(legacyPath, fallback);
+        }
+        return getConfig().getBoolean("auth-settings.pin." + path, fallback);
+    }
+
+    private List<String> getPinStringList(String path) {
+        String legacyPath = "pin." + path;
+        if (getConfig().isSet(legacyPath)) {
+            return getConfig().getStringList(legacyPath);
+        }
+        return getConfig().getStringList("auth-settings.pin." + path);
     }
 
     public boolean shouldWarnInvalidPinHash() {
@@ -3730,7 +3758,7 @@ public final class Aethelguard extends JavaPlugin {
     }
 
     public PinPolicyResult validatePinPolicy(String pin) {
-        if (!getConfig().getBoolean("auth-settings.pin.enabled", true)) {
+        if (!isPinEnabled()) {
             return PinPolicyResult.error("messages.pin-disabled", Map.of());
         }
 
@@ -3741,17 +3769,17 @@ public final class Aethelguard extends JavaPlugin {
         if (safePin.length() > PIN_LENGTH) {
             return PinPolicyResult.error("messages.pin-too-long", Map.of("max", String.valueOf(PIN_LENGTH)));
         }
-        if (getConfig().getBoolean("auth-settings.pin.numeric-only", true) && !safePin.matches("\\d+")) {
+        if (getPinBoolean("numeric-only", true) && !safePin.matches("\\d+")) {
             return PinPolicyResult.error("messages.pin-numeric-only", Map.of());
         }
-        if (!getConfig().getBoolean("auth-settings.pin.allow-repeated-digits", false) && isRepeatedPin(safePin)) {
+        if (!getPinBoolean("allow-repeated-digits", false) && isRepeatedPin(safePin)) {
             return PinPolicyResult.error("messages.pin-repeated-blocked", Map.of());
         }
-        if (!getConfig().getBoolean("auth-settings.pin.allow-sequential-digits", false) && isSequentialPin(safePin)) {
+        if (!getPinBoolean("allow-sequential-digits", false) && isSequentialPin(safePin)) {
             return PinPolicyResult.error("messages.pin-sequential-blocked", Map.of());
         }
-        if (getConfig().getBoolean("auth-settings.pin.block-common-pins", true)
-                && getConfig().getStringList("auth-settings.pin.common-pins").contains(safePin)) {
+        if (getPinBoolean("block-common-pins", true)
+                && getPinStringList("common-pins").contains(safePin)) {
             return PinPolicyResult.error("messages.pin-common-blocked", Map.of());
         }
 

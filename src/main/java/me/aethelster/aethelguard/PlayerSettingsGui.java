@@ -353,7 +353,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     }
 
     private void selectAuthMode(Player player, String mode) {
-        if (!plugin.getConfig().getBoolean("pin.allow-player-auth-mode-change", true)) {
+        if (!plugin.isPlayerAuthModeChangeAllowed()) {
             plugin.sendMessage(player, "messages.auth-mode-change-disabled", true);
             return;
         }

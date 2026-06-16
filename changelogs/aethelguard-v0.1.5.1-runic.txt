@@ -1,0 +1,26 @@
+Aethelguard Premium v0.1.5.1-runic
+Internal version: v0.1.5.1
+Public release: v0.1.5.1-runic
+Release family: Bug fix for v0.1.5-runic
+Update track: v0.1 Identity UX
+Bug fix: PIN default registration path
+Codename: Runic
+
+Summary
+- Fixed PIN default registration detection when the active config uses the categorized `pin.*` section.
+- `/register` now respects `pin.default-auth-mode: "PIN"` and redirects players to PIN registration instead of creating a password account.
+- `isPinEnabled()` now reads the categorized `pin.enabled` key before falling back to the compatibility `auth-settings.pin.enabled` path.
+- PIN policy validation now reads categorized PIN policy keys first.
+- Password fallback behavior for invalid PIN hashes now reads categorized PIN fallback keys first.
+- Auth mode change permission now reads `pin.allow-player-auth-mode-change` consistently for command and GUI flows.
+- `/pin` login enablement now uses the shared PIN enablement reader.
+
+New config keys
+- None.
+
+Validation
+- Maven compile and test phase.
+- PIN registration path review.
+- Config path compatibility review for `pin.*` and `auth-settings.pin.*`.
+- Filtered plugin.yml version check.
+- GitHub Release asset SHA256 verification.

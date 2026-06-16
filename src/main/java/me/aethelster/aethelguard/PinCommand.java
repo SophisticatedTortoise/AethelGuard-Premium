@@ -51,7 +51,7 @@ public class PinCommand implements CommandExecutor {
             return true;
         }
 
-        if (!plugin.getConfig().getBoolean("auth-settings.pin.enabled", true)) {
+        if (!plugin.isPinEnabled()) {
             plugin.sendMessage(player, "messages.pin-disabled", true);
             return true;
         }
@@ -260,7 +260,7 @@ public class PinCommand implements CommandExecutor {
                     Map.of("mode", plugin.getAuthMode(uuid)));
             return true;
         }
-        if (!plugin.getConfig().getBoolean("auth-settings.pin.allow-player-auth-mode-change", true)) {
+        if (!plugin.isPlayerAuthModeChangeAllowed()) {
             plugin.sendMessage(player, "messages.auth-mode-change-disabled", true);
             return true;
         }
