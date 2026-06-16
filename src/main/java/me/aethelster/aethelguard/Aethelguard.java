@@ -2199,8 +2199,7 @@ public final class Aethelguard extends JavaPlugin {
 
     public String getRawStringMessage(String path, boolean prefix, Map<String, String> placeholders) {
         String processed = applyPlaceholders(getFormattedMessageString(path, prefix), placeholders)
-                .replace("§", "&")
-                .replace("Â§", "&");
+                .replace("§", "&");
         processed = convertLegacyColors(processed);
         return LegacyComponentSerializer.legacySection().serialize(miniMessage.deserialize(processed));
     }

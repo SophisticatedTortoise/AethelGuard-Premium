@@ -301,9 +301,9 @@ password-policy:
     - "siktir"
     - "sik"
     - "pic"
-    - "pi�"
+    - "piç"
     - "yarrak"
-    - "g�t"
+    - "göt"
     - "got"
 
 # ───────────────────── [ PIN SETTINGS ] ─────────────────────────
@@ -527,7 +527,7 @@ allowed-commands:
     - "/securityquestion"
     - "/securityq"
     - "/guvenliksorusu"
-    - "/g�venliksorusu"
+    - "/güvenliksorusu"
     - "/kayitol"
     - "/recover"
     - "/sifresifirla"

@@ -1,0 +1,22 @@
+Aethelguard Premium v0.1.5.2-runic
+Internal version: v0.1.5.2
+Public release: v0.1.5.2-runic
+Release family: Bug fix for v0.1.5.1-runic
+Update track: v0.1 Identity UX
+Bug fix: Turkish character cleanup
+Codename: Runic
+
+Summary
+- Scanned source, resource, changelog and Premium documentation files for mojibake-style broken UTF-8 characters.
+- Removed a broken duplicated section-symbol replacement from raw message formatting.
+- Fixed broken Turkish words in `config.yml` password policy blocked words.
+- Fixed the broken Turkish `/güvenliksorusu` allowed command alias in `config.yml`.
+
+New config keys
+- None.
+
+Validation
+- UTF-8 mojibake codepoint scan.
+- Maven compile and package.
+- Filtered plugin.yml version check.
+- GitHub Release asset SHA256 verification.
