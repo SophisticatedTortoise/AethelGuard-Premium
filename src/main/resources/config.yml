@@ -24,239 +24,41 @@ console-language: "en"
 # Use ascii if your hosting panel, Windows console, or server logs show broken Turkish text.
 console-text-mode: "ascii"
 
-# ───────────────────── [ DATABASE SETTINGS ] ────────────────────
-# MySQL account storage. If enabled is false, local YAML user files are used.
-database:
+# ───────────────────── [ PIN SETTINGS ] ─────────────────────────
+pin:
+  # Enables the PIN authentication system.
   enabled: false
-  host: "localhost"
-  port: 3306
-  database: "aethelguard_db"
-  username: "root"
-  password: "password123"
-  # MySQL auth table name. Only letters, numbers and underscores are allowed.
-  table-name: "aethelguard_auth"
-  # JDBC options. Usually keep these defaults unless your database requires otherwise.
-  use-ssl: false
-  allow-public-key-retrieval: true
-  server-timezone: "UTC"
-  # HikariCP pool settings. Increase only if your server has many simultaneous auth requests.
-  pool:
-    maximum-size: 10
-    minimum-idle: 2
-    connection-timeout-ms: 10000
-    idle-timeout-ms: 600000
-    max-lifetime-ms: 1800000
-
-# ───────────────────── [ LOGGING SETTINGS ] ─────────────────────
-status:
-  # Enables /aethelguard status and local user metadata/index files.
-  enabled: true
-  # If true and database.enabled is false, creates plugins/Aethelguard/users/.
-  create-local-users-folder: true
-  # Text index written inside the users folder. It maps usernames to UUID file names.
-  user-index-file: "user-index.txt"
-diagnostics:
-  # Enables /aethelguard diagnostics commands.
-  # Diagnostics helps admins quickly understand plugin health, storage state,
-  # auth settings, and player auth state without reading many files manually.
-  enabled: true
-  dump:
-    # Enables /aethelguard diagnostics dump.
-    # The dump is a support-friendly text report written without passwords,
-    # PIN hashes, 2FA secrets, backup codes, or other sensitive secrets.
-    enabled: true
-    # Folder under plugins/Aethelguard/ where diagnostic reports are saved.
-    folder: "diagnostics"
-  # true: masks sensitive values such as IP addresses in diagnostic output.
-  # Recommended for screenshots, public support tickets, and Discord sharing.
-  mask-sensitive-data: true
-  # false: player IP addresses are hidden from diagnostics player output.
-  # true: IP addresses can be shown, but mask-sensitive-data may still mask them.
-  include-player-ip: false
-  # Oldest diagnostic dump files are deleted when this limit is exceeded.
-  max-dumps-to-keep: 10
-  # Logs a warning when an account is in PIN mode but its stored PIN hash is missing or invalid.
-  warn-invalid-pin-hash: true
-backups:
-  reload:
-    # Creates a timestamped backup before /aethelguard reload changes or syncs files.
-    # This protects config.yml, gui.yml, sounds.yml, messages files, and security question files from accidental edits.
-    enabled: true
-    # Folder under plugins/Aethelguard/ where reload backups are stored.
-    folder: "backups/reload"
-    # Backs up config.yml, gui.yml, and sounds.yml before the automatic config sync system can add, move, or clean keys.
-    include-config: true
-    # Backs up every messages_*.yml file from plugins/Aethelguard/messages/.
-    include-messages: true
-    # Backs up every security_questions_*.yml file from plugins/Aethelguard/security_questions/.
-    include-security-questions: true
-    # Oldest reload backup folders are deleted when this limit is exceeded.
-    max-backups-to-keep: 10
-console-logging:
-  # Hides vanilla connection/auth noise such as join/quit, UUID, lost connection,
-  # logged in with entity id, and issued server command lines.
-  suppress-server-connection-logs: true
-  # Logs only successful Aethelguard login/register events to console.
-  log-auth-success: true
-  # Logs auth state changes such as authenticated quit, unauthenticated quit, and admin unlogin.
-  log-auth-state-changes: true
-  # Logs when unauthenticated players try to chat.
-  log-blocked-chat-attempts: true
-
-# ───────────────────── [ STORAGE SETTINGS ] ─────────────────────
-storage:
-  # Used only when database.enabled is false.
-  # User files are stored under plugins/Aethelguard/<local-users-folder>/
-  local-users-folder: "users"
-  # Date format used for stored account timestamps and status/session displays.
-  # Uses Java date patterns. Example: "yyyy-MM-dd HH:mm:ss" -> 2026-06-04 17:30:00.
-  # Keep year/month/day/hour/minute fields if you want admin status output to stay clear.
-  date-format: "yyyy-MM-dd HH:mm:ss"
-
-# ───────────────────── [ ADAPTIVE SECURITY SETTINGS ] ───────────
-adaptive-security:
-  # Master switch for risk-based auth decisions.
-  enabled: true
-  trusted-ip-captcha-bypass:
-    # If true, captcha can be skipped for IPs with repeated successful logins
-    # inside the configured time window. Suspicious IP rules always win over this.
-    enabled: true
-    # Time window for successful login counting.
-    window-minutes: 30
-    # Successful auth count required inside the time window before captcha is skipped.
-    required-successful-logins: 3
-  suspicious-ip-extra-captcha:
-    # If true, suspicious IPs receive a stronger/different captcha.
-    enabled: true
-    # Add exact IP addresses here if you want to force extra captcha manually.
-    manual-suspicious-ips: []
-    reasons:
-      # If this IP already registered this many accounts, it becomes suspicious.
-      max-accounts-per-ip: 3
-      # If this player has this many current wrong password attempts, IP becomes suspicious.
-      max-current-wrong-attempts: 2
-    vpn-check:
-      # Checks public IP reputation APIs before captcha starts.
-      # Local/private IPs such as 127.0.0.1 and 192.168.x.x are skipped by default.
-      enabled: true
-      # IPWHOIS can detect vpn/proxy/tor/hosting. IPAPI can detect proxy/hosting.
-      # Keeping both gives better results without requiring an API key.
-      providers: ["IPWHOIS", "IPAPI"]
-      # How many providers must flag the IP before it is treated as suspicious.
-      # 1 is stricter, 2 is safer against false positives.
-      min-detections: 1
-      # Maximum wait per provider. Keep this low so login is not delayed for long.
-      timeout-ms: 2500
-      # Successful API results are cached so the same IP is not checked every join.
-      cache-minutes: 360
-      # true: if every provider fails, allow normal auth. false: treat failed checks as suspicious.
-      fail-open: true
-      # Usually false. Enable only if you test VPN checks on LAN/proxy-like private addresses.
-      check-private-ips: false
-      # Logs clean/suspicious provider results to console for debugging.
-      log-results: true
-    # RANDOM_EXCEPT_NORMAL: picks a random type except the normal captcha type when possible.
-    # RANDOM_FROM_LIST: picks randomly from the types list below.
-    # FIXED: always uses fixed-type.
-    captcha-mode: "RANDOM_EXCEPT_NORMAL"
-    fixed-type: "MATH"
-    types: ["TEXT", "NUMERIC", "ALPHANUMERIC", "MATH"]
-
-# ───────────────────── [ ACCOUNT RECOVERY SETTINGS ] ────────────
-recovery:
-  # Enables password recovery through security questions or backup codes.
-  enabled: true
-  # If true, players who reach wrong-password max-attempts are shown recovery help
-  # before being kicked. If false, normal kick behavior is used.
-  offer-before-kick: true
-  security-questions:
-    # Enables /securityquestion setup/change and question-based /recover.
-    # Question texts are loaded from security_questions_<default-language>.yml.
-    enabled: true
-    # If true, new players must answer one random security question immediately after registering.
-    # This gives every account a recovery method from day one before the player enters the server.
-    require-after-register: true
-    # RANDOM: picks a random question from the active security_questions_<language>.yml file.
-    # FIRST: always uses the first question from the file.
-    selection-mode: "RANDOM"
-    # Used only if the active security question file has no usable questions.
-    fallback-id: "fallback"
-    fallback-text: "What is your favorite color?"
-    # true: trims spaces at the beginning/end of security question answers before hashing/checking.
-    answer-trim: true
-    # false: answers are checked case-insensitively.
-    answer-case-sensitive: false
-    # Locale used when answer-case-sensitive is false. ROOT is safest for mixed-language servers.
-    answer-locale: "ROOT"
-  backup-codes:
-    # Enables /backupcodes generate and backup-code based /recover.
-    enabled: true
-    # How many one-time backup codes are created with /backupcodes generate.
-    count: 6
-    # Backup code length. Minimum is 6.
-    length: 10
-    # Characters used while generating backup codes. Ambiguous letters such as I/O are omitted by default.
-    alphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    # false: players may type backup codes in lowercase and still pass recovery.
-    consume-case-sensitive: false
-  # Default recovery method for accounts that have not selected one yet.
-  # Supported values: question, backup-code.
-  default-method: "question"
-
-# ───────────────────── [ SECURITY COOLDOWN SETTINGS ] ───────────
-security-cooldowns:
-  # Prevents sensitive account security commands from being changed too often.
-  enabled: true
-  commands:
-    # Player password change cooldown.
-    changepassword-hours: 72
-    # 2FA setup cooldown.
-    two-factor-setup-hours: 24
-    # 2FA disable cooldown.
-    two-factor-disable-hours: 72
-    # Security question setup/change cooldown.
-    security-question-change-hours: 72
-    # Recovery method change cooldown.
-    recovery-method-change-hours: 72
-    # Backup code regeneration cooldown.
-    backup-code-generate-hours: 24
-    # Password recovery cooldown.
-    recover-hours: 24
-  custom:
-    # Admins can add extra player commands here. These use the single hours value below.
-    enabled: true
-    hours: 24
-    commands: []
-
-# ───────────────────── [ AUTH FLOW SETTINGS ] ───────────────────
-auth-flow:
-  # Sends unauthenticated players to the void-zone until they login/register.
-  # Their real location is remembered, but the void-zone is never saved as a restore location.
-  teleport-to-void: true
-  # Applies blindness while the player is not authenticated.
-  apply-blindness: true
-  # Clears only that player's chat after successful login/register, then sends the success message.
-  clear-chat-on-auth: true
-  # Logs denied commands used before authentication. Login/register commands are never logged.
-  log-unauthenticated-command-attempts: true
-  reload:
-    # If true, players already online when the plugin is enabled/reloaded are sent back to auth.
-    reauth-online-players: true
-  temporary-lockout:
-    # Enables temporary auth lockout after repeated full failed auth cycles.
-    enabled: true
-    # Lock duration after the second failed auth kick cycle.
-    duration-minutes: 5
-
-# ───────────────────── [ REGISTRATION SETTINGS ] ────────────────
-registration:
-  ip-limit:
-    # Limits how many accounts can be registered from the same IP address.
-    enabled: true
-    # Maximum account count per IP. Set 0 or a negative number for unlimited.
-    max-accounts: 2
-    # Players with this permission can register even when their IP reached the limit.
-    bypass-permission: "aethelguard.bypass.iplimit"
+  # Default auth mode for new accounts. Supported values: PASSWORD, PIN.
+  default-auth-mode: "PASSWORD"
+  # If true, authenticated players can switch with /authmode password or /authmode pin.
+  allow-player-auth-mode-change: true
+  # What happens if an account is in PIN mode but its stored PIN hash is missing or invalid.
+  # ALLOW_PASSWORD_FALLBACK or BLOCK_LOGIN.
+  invalid-hash-action: "ALLOW_PASSWORD_FALLBACK"
+  # Extra safety switch for invalid-hash-action fallback behavior.
+  allow-password-fallback-when-pin-invalid: true
+  # true: PINs may contain only numbers. Recommended for GUI keypad support.
+  numeric-only: true
+  # false blocks PINs like 0000, 1111, 7777.
+  allow-repeated-digits: false
+  # false blocks PINs like 1234, 2345, 9876.
+  allow-sequential-digits: false
+  # Blocks very common PINs listed below.
+  block-common-pins: true
+  common-pins:
+    - "0000"
+    - "1111"
+    - "1234"
+    - "123456"
+    - "1212"
+    - "7777"
+    - "2580"
+    - "0852"
+  wrong-pin:
+    # Failed /pin attempts before PIN punishment.
+    max-attempts: 3
+    # true: kick after wrong-pin max-attempts.
+    kick-enabled: true
 
 # ───────────────────── [ PASSWORD SETTINGS ] ────────────────────
 password-policy:
@@ -306,41 +108,15 @@ password-policy:
     - "göt"
     - "got"
 
-# ───────────────────── [ PIN SETTINGS ] ─────────────────────────
-pin:
-  # Enables the PIN authentication system.
-  enabled: false
-  # Default auth mode for new accounts. Supported values: PASSWORD, PIN.
-  default-auth-mode: "PASSWORD"
-  # If true, authenticated players can switch with /authmode password or /authmode pin.
-  allow-player-auth-mode-change: true
-  # What happens if an account is in PIN mode but its stored PIN hash is missing or invalid.
-  # ALLOW_PASSWORD_FALLBACK or BLOCK_LOGIN.
-  invalid-hash-action: "ALLOW_PASSWORD_FALLBACK"
-  # Extra safety switch for invalid-hash-action fallback behavior.
-  allow-password-fallback-when-pin-invalid: true
-  # true: PINs may contain only numbers. Recommended for GUI keypad support.
-  numeric-only: true
-  # false blocks PINs like 0000, 1111, 7777.
-  allow-repeated-digits: false
-  # false blocks PINs like 1234, 2345, 9876.
-  allow-sequential-digits: false
-  # Blocks very common PINs listed below.
-  block-common-pins: true
-  common-pins:
-    - "0000"
-    - "1111"
-    - "1234"
-    - "123456"
-    - "1212"
-    - "7777"
-    - "2580"
-    - "0852"
-  wrong-pin:
-    # Failed /pin attempts before PIN punishment.
-    max-attempts: 3
-    # true: kick after wrong-pin max-attempts.
-    kick-enabled: true
+# ───────────────────── [ REGISTRATION SETTINGS ] ────────────────
+registration:
+  ip-limit:
+    # Limits how many accounts can be registered from the same IP address.
+    enabled: true
+    # Maximum account count per IP. Set 0 or a negative number for unlimited.
+    max-accounts: 2
+    # Players with this permission can register even when their IP reached the limit.
+    bypass-permission: "aethelguard.bypass.iplimit"
 
 # ───────────────────── [ CAPTCHA SETTINGS ] ─────────────────────
 captcha:
@@ -411,6 +187,47 @@ two-factor:
   # Timeout used if the player must answer a required security question after 2FA.
   security-question-after-two-factor-timeout-ticks: 600
 
+# ───────────────────── [ ACCOUNT RECOVERY SETTINGS ] ────────────
+recovery:
+  # Enables password recovery through security questions or backup codes.
+  enabled: true
+  # If true, players who reach wrong-password max-attempts are shown recovery help
+  # before being kicked. If false, normal kick behavior is used.
+  offer-before-kick: true
+  security-questions:
+    # Enables /securityquestion setup/change and question-based /recover.
+    # Question texts are loaded from security_questions_<default-language>.yml.
+    enabled: true
+    # If true, new players must answer one random security question immediately after registering.
+    # This gives every account a recovery method from day one before the player enters the server.
+    require-after-register: true
+    # RANDOM: picks a random question from the active security_questions_<language>.yml file.
+    # FIRST: always uses the first question from the file.
+    selection-mode: "RANDOM"
+    # Used only if the active security question file has no usable questions.
+    fallback-id: "fallback"
+    fallback-text: "What is your favorite color?"
+    # true: trims spaces at the beginning/end of security question answers before hashing/checking.
+    answer-trim: true
+    # false: answers are checked case-insensitively.
+    answer-case-sensitive: false
+    # Locale used when answer-case-sensitive is false. ROOT is safest for mixed-language servers.
+    answer-locale: "ROOT"
+  backup-codes:
+    # Enables /backupcodes generate and backup-code based /recover.
+    enabled: true
+    # How many one-time backup codes are created with /backupcodes generate.
+    count: 6
+    # Backup code length. Minimum is 6.
+    length: 10
+    # Characters used while generating backup codes. Ambiguous letters such as I/O are omitted by default.
+    alphabet: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    # false: players may type backup codes in lowercase and still pass recovery.
+    consume-case-sensitive: false
+  # Default recovery method for accounts that have not selected one yet.
+  # Supported values: question, backup-code.
+  default-method: "question"
+
 # ───────────────────── [ SESSION SETTINGS ] ─────────────────────
 sessions:
   # Allows recently authenticated players to rejoin without typing /login again.
@@ -419,6 +236,26 @@ sessions:
   duration-minutes: 10
   # true: auto-login only works from the same IP address.
   match-ip: true
+
+# ───────────────────── [ AUTH FLOW SETTINGS ] ───────────────────
+auth-flow:
+  # Sends unauthenticated players to the void-zone until they login/register.
+  # Their real location is remembered, but the void-zone is never saved as a restore location.
+  teleport-to-void: true
+  # Applies blindness while the player is not authenticated.
+  apply-blindness: true
+  # Clears only that player's chat after successful login/register, then sends the success message.
+  clear-chat-on-auth: true
+  # Logs denied commands used before authentication. Login/register commands are never logged.
+  log-unauthenticated-command-attempts: true
+  reload:
+    # If true, players already online when the plugin is enabled/reloaded are sent back to auth.
+    reauth-online-players: true
+  temporary-lockout:
+    # Enables temporary auth lockout after repeated full failed auth cycles.
+    enabled: true
+    # Lock duration after the second failed auth kick cycle.
+    duration-minutes: 5
 
 # ───────────────────── [ VOID ZONE SETTINGS ] ───────────────────
 void-zone:
@@ -540,3 +377,166 @@ wrong-password:
   max-attempts: 3
   # true: kick after wrong-password max-attempts.
   kick-enabled: true
+
+# ───────────────────── [ SECURITY COOLDOWN SETTINGS ] ───────────
+security-cooldowns:
+  # Prevents sensitive account security commands from being changed too often.
+  enabled: true
+  commands:
+    # Player password change cooldown.
+    changepassword-hours: 72
+    # 2FA setup cooldown.
+    two-factor-setup-hours: 24
+    # 2FA disable cooldown.
+    two-factor-disable-hours: 72
+    # Security question setup/change cooldown.
+    security-question-change-hours: 72
+    # Recovery method change cooldown.
+    recovery-method-change-hours: 72
+    # Backup code regeneration cooldown.
+    backup-code-generate-hours: 24
+    # Password recovery cooldown.
+    recover-hours: 24
+  custom:
+    # Admins can add extra player commands here. These use the single hours value below.
+    enabled: true
+    hours: 24
+    commands: []
+
+# ───────────────────── [ ADAPTIVE SECURITY SETTINGS ] ───────────
+adaptive-security:
+  # Master switch for risk-based auth decisions.
+  enabled: true
+  trusted-ip-captcha-bypass:
+    # If true, captcha can be skipped for IPs with repeated successful logins
+    # inside the configured time window. Suspicious IP rules always win over this.
+    enabled: true
+    # Time window for successful login counting.
+    window-minutes: 30
+    # Successful auth count required inside the time window before captcha is skipped.
+    required-successful-logins: 3
+  suspicious-ip-extra-captcha:
+    # If true, suspicious IPs receive a stronger/different captcha.
+    enabled: true
+    # Add exact IP addresses here if you want to force extra captcha manually.
+    manual-suspicious-ips: []
+    reasons:
+      # If this IP already registered this many accounts, it becomes suspicious.
+      max-accounts-per-ip: 3
+      # If this player has this many current wrong password attempts, IP becomes suspicious.
+      max-current-wrong-attempts: 2
+    vpn-check:
+      # Checks public IP reputation APIs before captcha starts.
+      # Local/private IPs such as 127.0.0.1 and 192.168.x.x are skipped by default.
+      enabled: true
+      # IPWHOIS can detect vpn/proxy/tor/hosting. IPAPI can detect proxy/hosting.
+      # Keeping both gives better results without requiring an API key.
+      providers: ["IPWHOIS", "IPAPI"]
+      # How many providers must flag the IP before it is treated as suspicious.
+      # 1 is stricter, 2 is safer against false positives.
+      min-detections: 1
+      # Maximum wait per provider. Keep this low so login is not delayed for long.
+      timeout-ms: 2500
+      # Successful API results are cached so the same IP is not checked every join.
+      cache-minutes: 360
+      # true: if every provider fails, allow normal auth. false: treat failed checks as suspicious.
+      fail-open: true
+      # Usually false. Enable only if you test VPN checks on LAN/proxy-like private addresses.
+      check-private-ips: false
+      # Logs clean/suspicious provider results to console for debugging.
+      log-results: true
+    # RANDOM_EXCEPT_NORMAL: picks a random type except the normal captcha type when possible.
+    # RANDOM_FROM_LIST: picks randomly from the types list below.
+    # FIXED: always uses fixed-type.
+    captcha-mode: "RANDOM_EXCEPT_NORMAL"
+    fixed-type: "MATH"
+    types: ["TEXT", "NUMERIC", "ALPHANUMERIC", "MATH"]
+
+# ───────────────────── [ DATABASE SETTINGS ] ────────────────────
+# MySQL account storage. If enabled is false, local YAML user files are used.
+database:
+  enabled: false
+  host: "localhost"
+  port: 3306
+  database: "aethelguard_db"
+  username: "root"
+  password: "password123"
+  # MySQL auth table name. Only letters, numbers and underscores are allowed.
+  table-name: "aethelguard_auth"
+  # JDBC options. Usually keep these defaults unless your database requires otherwise.
+  use-ssl: false
+  allow-public-key-retrieval: true
+  server-timezone: "UTC"
+  # HikariCP pool settings. Increase only if your server has many simultaneous auth requests.
+  pool:
+    maximum-size: 10
+    minimum-idle: 2
+    connection-timeout-ms: 10000
+    idle-timeout-ms: 600000
+    max-lifetime-ms: 1800000
+
+# ───────────────────── [ STORAGE SETTINGS ] ─────────────────────
+storage:
+  # Used only when database.enabled is false.
+  # User files are stored under plugins/Aethelguard/<local-users-folder>/
+  local-users-folder: "users"
+  # Date format used for stored account timestamps and status/session displays.
+  # Uses Java date patterns. Example: "yyyy-MM-dd HH:mm:ss" -> 2026-06-04 17:30:00.
+  # Keep year/month/day/hour/minute fields if you want admin status output to stay clear.
+  date-format: "yyyy-MM-dd HH:mm:ss"
+
+# ───────────────────── [ LOGGING SETTINGS ] ─────────────────────
+status:
+  # Enables /aethelguard status and local user metadata/index files.
+  enabled: true
+  # If true and database.enabled is false, creates plugins/Aethelguard/users/.
+  create-local-users-folder: true
+  # Text index written inside the users folder. It maps usernames to UUID file names.
+  user-index-file: "user-index.txt"
+diagnostics:
+  # Enables /aethelguard diagnostics commands.
+  # Diagnostics helps admins quickly understand plugin health, storage state,
+  # auth settings, and player auth state without reading many files manually.
+  enabled: true
+  dump:
+    # Enables /aethelguard diagnostics dump.
+    # The dump is a support-friendly text report written without passwords,
+    # PIN hashes, 2FA secrets, backup codes, or other sensitive secrets.
+    enabled: true
+    # Folder under plugins/Aethelguard/ where diagnostic reports are saved.
+    folder: "diagnostics"
+  # true: masks sensitive values such as IP addresses in diagnostic output.
+  # Recommended for screenshots, public support tickets, and Discord sharing.
+  mask-sensitive-data: true
+  # false: player IP addresses are hidden from diagnostics player output.
+  # true: IP addresses can be shown, but mask-sensitive-data may still mask them.
+  include-player-ip: false
+  # Oldest diagnostic dump files are deleted when this limit is exceeded.
+  max-dumps-to-keep: 10
+  # Logs a warning when an account is in PIN mode but its stored PIN hash is missing or invalid.
+  warn-invalid-pin-hash: true
+backups:
+  reload:
+    # Creates a timestamped backup before /aethelguard reload changes or syncs files.
+    # This protects config.yml, gui.yml, sounds.yml, messages files, and security question files from accidental edits.
+    enabled: true
+    # Folder under plugins/Aethelguard/ where reload backups are stored.
+    folder: "backups/reload"
+    # Backs up config.yml, gui.yml, and sounds.yml before the automatic config sync system can add, move, or clean keys.
+    include-config: true
+    # Backs up every messages_*.yml file from plugins/Aethelguard/messages/.
+    include-messages: true
+    # Backs up every security_questions_*.yml file from plugins/Aethelguard/security_questions/.
+    include-security-questions: true
+    # Oldest reload backup folders are deleted when this limit is exceeded.
+    max-backups-to-keep: 10
+console-logging:
+  # Hides vanilla connection/auth noise such as join/quit, UUID, lost connection,
+  # logged in with entity id, and issued server command lines.
+  suppress-server-connection-logs: true
+  # Logs only successful Aethelguard login/register events to console.
+  log-auth-success: true
+  # Logs auth state changes such as authenticated quit, unauthenticated quit, and admin unlogin.
+  log-auth-state-changes: true
+  # Logs when unauthenticated players try to chat.
+  log-blocked-chat-attempts: true

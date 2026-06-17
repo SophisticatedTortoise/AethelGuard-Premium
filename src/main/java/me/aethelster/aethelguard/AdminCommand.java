@@ -425,14 +425,14 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         sendDiagnosticEntry(sender, diagnosticLabel("default-language"), plugin.getConfig().getString("default-language", "TR"));
         sendDiagnosticEntry(sender, diagnosticLabel("console-language"), plugin.getConfig().getString("console-language", "en") + " / " + plugin.getConfig().getString("console-text-mode", "ascii"));
         sendDiagnosticEntry(sender, diagnosticLabel("pin"), diagnosticText("pin-summary", Map.of(
-                "pin", enabledState("auth-settings.pin.enabled"),
+                "pin", enabledState(plugin.isPinEnabled()),
                 "gui", plugin.isPinGuiEnabled() ? diagnosticValue("enabled") : diagnosticValue("disabled"),
                 "theme", plugin.getPinGuiTheme()
         )));
         sendDiagnosticEntry(sender, diagnosticLabel("default-auth-mode"), plugin.defaultAuthMode());
         sendDiagnosticEntry(sender, diagnosticLabel("pin-invalid-hash-policy"), diagnosticText("pin-invalid-hash-policy", Map.of(
                 "action", plugin.invalidPinHashAction(),
-                "fallback", enabledState("auth-settings.pin.allow-password-fallback-when-pin-invalid")
+                "fallback", enabledState(plugin.isPinPasswordFallbackAllowed())
         )));
         sendDiagnosticEntry(sender, diagnosticLabel("captcha"), diagnosticText("captcha-summary", Map.of(
                 "state", enabledState("auth-settings.captcha.enabled"),
@@ -539,8 +539,8 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         lines.add("Database: " + databaseHealth());
         lines.add("Default language: " + plugin.getConfig().getString("default-language", "TR"));
         lines.add("Console language: " + plugin.getConfig().getString("console-language", "en") + " / " + plugin.getConfig().getString("console-text-mode", "ascii"));
-        lines.add("PIN: " + enabledState("auth-settings.pin.enabled") + ", GUI " + (plugin.isPinGuiEnabled() ? "enabled" : "disabled") + ", theme " + plugin.getPinGuiTheme());
-        lines.add("Invalid PIN hash policy: " + plugin.invalidPinHashAction() + ", password fallback " + enabledState("auth-settings.pin.allow-password-fallback-when-pin-invalid"));
+        lines.add("PIN: " + enabledState(plugin.isPinEnabled()) + ", GUI " + (plugin.isPinGuiEnabled() ? "enabled" : "disabled") + ", theme " + plugin.getPinGuiTheme());
+        lines.add("Invalid PIN hash policy: " + plugin.invalidPinHashAction() + ", password fallback " + enabledState(plugin.isPinPasswordFallbackAllowed()));
         lines.add("Captcha: " + enabledState("auth-settings.captcha.enabled") + ", types " + plugin.getConfig().getStringList("auth-settings.captcha.types"));
         lines.add("Two-factor: " + enabledState("auth-settings.two-factor.enabled"));
         lines.add("Recovery: " + enabledState("recovery.enabled"));
@@ -569,17 +569,17 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         if (theme == null || !plugin.getPinGuiThemes().contains(theme.toLowerCase(Locale.ROOT))) {
             warnings.add(configWarning("unknown-pin-theme", Map.of("theme", String.valueOf(theme))));
         }
-        if (plugin.getConfig().getBoolean("auth-settings.pin.enabled", false)
+        if (plugin.isPinEnabled()
                 && plugin.shouldUsePinRegistration()
-                && !plugin.getConfig().getBoolean("auth-settings.pin.numeric-only", true)) {
+                && !plugin.isPinNumericOnly()) {
             warnings.add(configWarning("pin-gui-numeric-only", Map.of()));
         }
-        String invalidPinHashAction = plugin.getConfig().getString("auth-settings.pin.invalid-hash-action", "ALLOW_PASSWORD_FALLBACK");
+        String invalidPinHashAction = plugin.invalidPinHashAction();
         if (invalidPinHashAction == null
                 || (!invalidPinHashAction.equalsIgnoreCase("ALLOW_PASSWORD_FALLBACK") && !invalidPinHashAction.equalsIgnoreCase("BLOCK_LOGIN"))) {
             warnings.add(configWarning("invalid-pin-hash-action", Map.of("action", String.valueOf(invalidPinHashAction))));
         }
-        String defaultAuthMode = plugin.getConfig().getString("auth-settings.pin.default-auth-mode", "PASSWORD");
+        String defaultAuthMode = plugin.defaultAuthMode();
         if (defaultAuthMode == null
                 || (!defaultAuthMode.equalsIgnoreCase("PASSWORD") && !defaultAuthMode.equalsIgnoreCase("PIN"))) {
             warnings.add(configWarning("invalid-default-auth-mode", Map.of("mode", String.valueOf(defaultAuthMode))));
@@ -700,6 +700,10 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private String enabledState(String path) {
         return plugin.getConfig().getBoolean(path, true) ? diagnosticValue("enabled") : diagnosticValue("disabled");
+    }
+
+    private String enabledState(boolean value) {
+        return value ? diagnosticValue("enabled") : diagnosticValue("disabled");
     }
 
     private String plainYesNo(boolean value) {

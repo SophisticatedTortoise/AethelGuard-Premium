@@ -13,6 +13,7 @@ import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -800,18 +801,46 @@ public final class Aethelguard extends JavaPlugin {
         );
 
         for (Map.Entry<String, String> entry : migratedKeys.entrySet()) {
-            String oldPath = "auth-settings.pin.gui." + entry.getKey();
+            String legacyPath = "auth-settings.pin.gui." + entry.getKey();
+            String misplacedPath = "pin-gui." + entry.getKey();
             String newPath = "pin-gui." + entry.getValue();
-            if (getConfig().isSet(oldPath)) {
-                getGuiConfig().set(newPath, getConfig().get(oldPath));
-                getConfig().set(oldPath, null);
+            if (getConfig().isSet(legacyPath)) {
+                getGuiConfig().set(newPath, getConfig().get(legacyPath));
+                getConfig().set(legacyPath, null);
+                changed = true;
+                guiChanged = true;
+            }
+            if (getConfig().isSet(misplacedPath)) {
+                getGuiConfig().set(newPath, getConfig().get(misplacedPath));
+                getConfig().set(misplacedPath, null);
                 changed = true;
                 guiChanged = true;
             }
         }
 
+        if (migrateConfigSectionToGui("pin-gui.behavior", "pin-gui.behavior")) {
+            changed = true;
+            guiChanged = true;
+        }
+        if (migrateConfigSectionToGui("pin-gui.items", "pin-gui.items")) {
+            changed = true;
+            guiChanged = true;
+        }
+        if (migrateConfigSectionToGui("auth-settings.pin.gui.behavior", "pin-gui.behavior")) {
+            changed = true;
+            guiChanged = true;
+        }
+        if (migrateConfigSectionToGui("auth-settings.pin.gui.items", "pin-gui.items")) {
+            changed = true;
+            guiChanged = true;
+        }
+
         if (getConfig().isSet("auth-settings.pin.gui")) {
             getConfig().set("auth-settings.pin.gui", null);
+            changed = true;
+        }
+        if (getConfig().isSet("pin-gui")) {
+            getConfig().set("pin-gui", null);
             changed = true;
         }
         if (guiChanged) {
@@ -820,6 +849,23 @@ public final class Aethelguard extends JavaPlugin {
                     "PIN GUI ayarlari gui.yml dosyasina tasindi.",
                     "PIN GUI settings were moved to gui.yml."
             );
+        }
+        return changed;
+    }
+
+    private boolean migrateConfigSectionToGui(String oldSectionPath, String newSectionPath) {
+        ConfigurationSection section = getConfig().getConfigurationSection(oldSectionPath);
+        if (section == null) return false;
+        boolean changed = false;
+        for (String key : section.getKeys(false)) {
+            String oldPath = oldSectionPath + "." + key;
+            String newPath = newSectionPath + "." + key;
+            if (section.isConfigurationSection(key)) {
+                changed = migrateConfigSectionToGui(oldPath, newPath) || changed;
+            } else {
+                getGuiConfig().set(newPath, getConfig().get(oldPath));
+                changed = true;
+            }
         }
         return changed;
     }
@@ -3676,6 +3722,22 @@ public final class Aethelguard extends JavaPlugin {
         return getPinBoolean("allow-player-auth-mode-change", true);
     }
 
+    public int getPinWrongMaxAttempts() {
+        return Math.max(1, getPinInt("wrong-pin.max-attempts", 3));
+    }
+
+    public boolean isPinWrongKickEnabled() {
+        return getPinBoolean("wrong-pin.kick-enabled", true);
+    }
+
+    public boolean isPinNumericOnly() {
+        return getPinBoolean("numeric-only", true);
+    }
+
+    public boolean isPinPasswordFallbackAllowed() {
+        return getPinBoolean("allow-password-fallback-when-pin-invalid", true);
+    }
+
     public boolean shouldUsePinLogin(UUID uuid) {
         return isPinEnabled() && getAuthMode(uuid).equals("PIN") && hasUsablePin(uuid);
     }
@@ -3726,6 +3788,14 @@ public final class Aethelguard extends JavaPlugin {
             return getConfig().getBoolean(legacyPath, fallback);
         }
         return getConfig().getBoolean("auth-settings.pin." + path, fallback);
+    }
+
+    private int getPinInt(String path, int fallback) {
+        String legacyPath = "pin." + path;
+        if (getConfig().isSet(legacyPath)) {
+            return getConfig().getInt(legacyPath, fallback);
+        }
+        return getConfig().getInt("auth-settings.pin." + path, fallback);
     }
 
     private List<String> getPinStringList(String path) {

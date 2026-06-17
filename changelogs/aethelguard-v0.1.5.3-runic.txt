@@ -1,0 +1,30 @@
+Aethelguard Premium v0.1.5.3-runic
+Internal version: v0.1.5.3
+Public release: v0.1.5.3-runic
+Release family: Bug fix for v0.1.5.2-runic
+Update track: v0.1 Identity UX
+Bug fix: PIN GUI config migration and config layout polish
+Codename: Runic
+
+Summary
+- Fixed PIN GUI availability checks so the GUI uses the categorized `pin.enabled` setting through the same helper as the rest of the PIN system.
+- Added migration support for misplaced `pin-gui.*` settings that remained in `config.yml`, moving them into `gui.yml`.
+- Added migration support for legacy nested PIN GUI behavior and item settings.
+- Updated wrong PIN attempt reads in PIN GUI and PIN command flows to use categorized PIN helpers.
+- Updated admin diagnostics so PIN enabled, invalid-hash fallback and PIN numeric warnings report categorized settings correctly.
+- Reordered `config.yml` sections so common admin-facing auth settings appear first while operational storage/logging sections stay lower.
+
+New config keys
+- None.
+
+Config and file notes
+- `config.yml` section order changed only for readability.
+- `gui.yml` keeps all PIN GUI visual and behavior keys.
+- `sounds.yml` was checked; every sound preset called by code exists.
+
+Validation
+- Maven test lifecycle.
+- Config, GUI and sounds static key scan.
+- Sound preset coverage scan.
+- UTF-8 mojibake codepoint scan.
+- Git diff whitespace check.

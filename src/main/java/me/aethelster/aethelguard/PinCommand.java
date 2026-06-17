@@ -419,8 +419,8 @@ public class PinCommand implements CommandExecutor {
             }
         });
 
-        int maxAttempts = plugin.getConfig().getInt("auth-settings.pin.wrong-pin.max-attempts", 3);
-        boolean kickEnabled = plugin.getConfig().getBoolean("auth-settings.pin.wrong-pin.kick-enabled", true);
+        int maxAttempts = plugin.getPinWrongMaxAttempts();
+        boolean kickEnabled = plugin.isPinWrongKickEnabled();
         if (kickEnabled && attempts >= maxAttempts) {
             boolean locked = plugin.registerFailedAuthKick(uuid);
             plugin.getWrongPinAttempts().remove(uuid);

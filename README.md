@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.5.2-runic`
+- Version: `v0.1.5.3-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity Core
 - Ara update: `v0.1.5` Password Management GUI
 - Codename: `Runic`
-- Release JAR: `aethelguard-v0.1.5.2-runic.jar`
+- Release JAR: `aethelguard-v0.1.5.3-runic.jar`
 
 ## Highlights
 
@@ -20,6 +20,7 @@
   - `sounds.yml` for sound presets.
 - Config sync system restores missing keys and comments while preserving existing values.
 - `config.yml` now uses real top-level auth categories for auth-flow, registration, password, PIN, captcha, 2FA, prompts, timeout, restrictions, allowed commands, and wrong-password settings.
+- PIN GUI config migration now also recovers misplaced `pin-gui` settings from `config.yml` into `gui.yml`.
 - Messages and security question files sync missing template keys for every existing language file.
 - PIN policy is fixed to 4 digits for the current PIN GUI template.
 - Admin customization keys cover prompt timing, captcha generation, recovery behavior, 2FA timing/QR details, timeout clamps, and safe PIN GUI behavior/material settings.

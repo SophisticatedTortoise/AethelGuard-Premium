@@ -71,7 +71,7 @@ public class PinGui implements Listener {
 
     public boolean openForCurrentState(Player player) {
         if (!plugin.isPinGuiEnabled()) return false;
-        if (!plugin.getConfig().getBoolean("auth-settings.pin.enabled", false)) return false;
+        if (!plugin.isPinEnabled()) return false;
         if (plugin.isAuthenticated(player)) return false;
         if (plugin.isCaptchaRequired(player)) return false;
         if (plugin.isWaitingTwoFactor(player) || plugin.shouldSkipPasswordLoginForTwoFactor(player)) return false;
@@ -217,7 +217,7 @@ public class PinGui implements Listener {
         inventory.setItem(ATTEMPT_LABEL_SLOT, headItem(theme.attemptLabel(), "messages.pin-gui-attempt-label", Map.of()));
         inventory.setItem(ATTEMPT_COLON_SLOT, headItem(theme.colon(), "messages.pin-gui-colon", Map.of()));
 
-        int maxAttempts = Math.min(99, Math.max(1, plugin.getConfig().getInt("auth-settings.pin.wrong-pin.max-attempts", 3)));
+        int maxAttempts = Math.min(99, plugin.getPinWrongMaxAttempts());
         int usedAttempts = session.mode() == Mode.LOGIN
                 ? plugin.getWrongPinAttempts().getOrDefault(player.getUniqueId(), 0)
                 : 0;
