@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.6-runic`
+- Version: `v0.1.6.1-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity Core
 - Ara update: `v0.1.6` PIN Management GUI
 - Codename: `Runic`
-- Release JAR: `aethelguard-v0.1.6-runic.jar`
+- Release JAR: `aethelguard-v0.1.6.1-runic.jar`
 
 ## Highlights
 

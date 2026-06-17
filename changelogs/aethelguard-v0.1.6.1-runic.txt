@@ -1,0 +1,20 @@
+Aethelguard Premium v0.1.6.1-runic
+Internal version: v0.1.6.1
+Public release: v0.1.6.1-runic
+Release family: Bug fix for v0.1.6-runic
+Update track: v0.1 Identity UX
+Bug fix: Monitor green PIN GUI digit 5 texture
+Codename: Runic
+
+Summary
+- Fixed the monitor-green PIN GUI digit 5 head texture value.
+- Removed the extra base64 padding character that prevented the texture URL from being decoded.
+- Checked every built-in PIN GUI head texture value for base64 validity and Minecraft texture URL extraction.
+
+New config keys
+- None.
+
+Validation
+- Built-in PIN GUI head texture decode scan.
+- Maven test lifecycle.
+- Git diff whitespace check.
