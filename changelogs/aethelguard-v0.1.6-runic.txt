@@ -1,0 +1,53 @@
+Aethelguard Premium v0.1.6-runic
+Internal version: v0.1.6.0
+Public release: v0.1.6-runic
+Release family: Ara update
+Update track: v0.1 Identity UX
+Ara update: PIN Management GUI
+Codename: Runic
+
+Summary
+- Added the player PIN Management GUI under /accountsecurity.
+- Added PIN status, create PIN, change PIN, auth mode, reset compatibility, info, refresh, back and close controls.
+- Added protected chat input flows for PIN creation and PIN changes.
+- PIN creation asks for a new PIN and confirmation, then saves the PIN through the existing account storage layer.
+- PIN change asks for the current PIN, a new PIN and confirmation, then verifies and updates the PIN safely.
+- Reused the existing chat input privacy controls so normal incoming chat can be hidden and commands can be blocked during PIN input.
+- Updated the main player settings GUI so the PIN item opens the PIN Management GUI instead of the future-page placeholder.
+- Updated roadmap and README metadata for v0.1.6-runic.
+
+New GUI keys
+- player-settings.items.pin-status-material: Material for the PIN status item.
+- player-settings.items.pin-create-material: Material for the create PIN action item.
+- player-settings.items.pin-change-material: Material for the change PIN action item.
+- player-settings.items.pin-mode-material: Material for the auth mode shortcut item.
+- player-settings.items.pin-reset-material: Material for the recovery reset compatibility item.
+- player-settings.items.pin-info-material: Material for the PIN rules/info item.
+
+New message keys
+- messages.pin-management-title
+- messages.pin-management-main-click
+- messages.pin-management-status-name
+- messages.pin-management-create-name
+- messages.pin-management-create-lore
+- messages.pin-management-create-disabled-lore
+- messages.pin-management-change-name
+- messages.pin-management-change-lore
+- messages.pin-management-change-disabled-lore
+- messages.pin-management-mode-name
+- messages.pin-management-mode-lore
+- messages.pin-management-reset-name
+- messages.pin-management-reset-lore
+- messages.pin-management-reset-unavailable
+- messages.pin-management-info-name
+- messages.pin-management-info-lore-one
+- messages.pin-management-info-lore-two
+- messages.pin-management-input-current
+- messages.pin-management-input-new
+- messages.pin-management-input-confirm
+- messages.pin-management-input-timeout
+
+Validation
+- Maven test lifecycle.
+- GUI and messages key scan.
+- Git diff whitespace check.

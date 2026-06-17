@@ -78,6 +78,12 @@ player-settings:
     password-security-material: "SHIELD"
     password-change-material: "WRITABLE_BOOK"
     password-hint-material: "LANTERN"
+    pin-status-material: "TRIPWIRE_HOOK"
+    pin-create-material: "LIME_DYE"
+    pin-change-material: "WRITABLE_BOOK"
+    pin-mode-material: "COMPASS"
+    pin-reset-material: "RECOVERY_COMPASS"
+    pin-info-material: "LANTERN"
   password-input:
     # Number of blank lines sent before a sensitive chat input starts.
     # This only hides the visible chat area; Minecraft clients do not expose old chat history to plugins.

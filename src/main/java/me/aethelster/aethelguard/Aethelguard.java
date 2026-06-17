@@ -586,7 +586,7 @@ public final class Aethelguard extends JavaPlugin {
         PlayerPasswordCommand playerPasswordCommand = new PlayerPasswordCommand(this);
         pinGui = new PinGui(this, pinCommand);
         chatInputManager = new ChatInputManager(this);
-        playerSettingsGui = new PlayerSettingsGui(this, playerPasswordCommand);
+        playerSettingsGui = new PlayerSettingsGui(this, playerPasswordCommand, pinCommand);
 
         getCommand("register").setExecutor(authCommand);
         getCommand("login").setExecutor(authCommand);
@@ -913,6 +913,12 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.items.password-security-material", "SHIELD"),
                 Map.entry("player-settings.items.password-change-material", "WRITABLE_BOOK"),
                 Map.entry("player-settings.items.password-hint-material", "LANTERN"),
+                Map.entry("player-settings.items.pin-status-material", "TRIPWIRE_HOOK"),
+                Map.entry("player-settings.items.pin-create-material", "LIME_DYE"),
+                Map.entry("player-settings.items.pin-change-material", "WRITABLE_BOOK"),
+                Map.entry("player-settings.items.pin-mode-material", "COMPASS"),
+                Map.entry("player-settings.items.pin-reset-material", "RECOVERY_COMPASS"),
+                Map.entry("player-settings.items.pin-info-material", "LANTERN"),
                 Map.entry("player-settings.password-input.clear-chat-lines", 80),
                 Map.entry("player-settings.password-input.timeout-seconds", 60),
                 Map.entry("player-settings.password-input.hide-incoming-chat", true),

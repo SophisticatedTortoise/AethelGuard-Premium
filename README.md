@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.5.3-runic`
+- Version: `v0.1.6-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity Core
-- Ara update: `v0.1.5` Password Management GUI
+- Ara update: `v0.1.6` PIN Management GUI
 - Codename: `Runic`
-- Release JAR: `aethelguard-v0.1.5.3-runic.jar`
+- Release JAR: `aethelguard-v0.1.6-runic.jar`
 
 ## Highlights
 
@@ -25,7 +25,7 @@
 - PIN policy is fixed to 4 digits for the current PIN GUI template.
 - Admin customization keys cover prompt timing, captcha generation, recovery behavior, 2FA timing/QR details, timeout clamps, and safe PIN GUI behavior/material settings.
 - Admin repair tools for PIN and auth mode recovery.
-- Personal account security center with authentication method selection and read-only account details.
+- Personal account security center with authentication method selection, password management, PIN management and read-only account details.
 - Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
 
 ## Premium Release Rules

@@ -16,6 +16,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Date;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class PinCommand implements CommandExecutor {
@@ -191,6 +192,118 @@ public class PinCommand implements CommandExecutor {
                 plugin.getServer().getScheduler().runTask(plugin, () ->
                         sendIfOnline(player, "messages.pin-error")
                 );
+            }
+        });
+    }
+
+    public void startGuiPinCreate(Player player, Runnable returnToGui) {
+        if (!plugin.isPinEnabled()) {
+            plugin.sendMessage(player, "messages.pin-disabled", true);
+            if (returnToGui != null) returnToGui.run();
+            return;
+        }
+        if (!plugin.isAuthenticated(player)) {
+            plugin.sendMessage(player, "messages.setpin-auth-required", true);
+            if (returnToGui != null) returnToGui.run();
+            return;
+        }
+        if (!plugin.isAccountRegistered(player.getUniqueId())) {
+            plugin.sendMessage(player, "messages.not-registered", true);
+            if (returnToGui != null) returnToGui.run();
+            return;
+        }
+        if (plugin.hasUsablePin(player.getUniqueId())) {
+            plugin.sendMessage(player, "messages.pin-already-set", true);
+            if (returnToGui != null) returnToGui.run();
+            return;
+        }
+
+        new PinCreateFlow(player, returnToGui == null ? () -> {
+        } : returnToGui).start();
+    }
+
+    public void startGuiPinChange(Player player, Runnable returnToGui) {
+        if (!plugin.isPinEnabled()) {
+            plugin.sendMessage(player, "messages.pin-disabled", true);
+            if (returnToGui != null) returnToGui.run();
+            return;
+        }
+        if (!plugin.isAuthenticated(player)) {
+            plugin.sendMessage(player, "messages.changepin-auth-required", true);
+            if (returnToGui != null) returnToGui.run();
+            return;
+        }
+        if (!plugin.hasUsablePin(player.getUniqueId())) {
+            plugin.sendMessage(player, "messages.pin-not-set", true);
+            if (returnToGui != null) returnToGui.run();
+            return;
+        }
+
+        new PinChangeFlow(player, returnToGui == null ? () -> {
+        } : returnToGui).start();
+    }
+
+    private void createPinFromGui(Player player, String pin, Runnable afterSuccess, Runnable afterFailure) {
+        UUID uuid = player.getUniqueId();
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            if (plugin.hasUsablePin(uuid)) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    sendIfOnline(player, "messages.pin-already-set");
+                    if (player.isOnline()) afterFailure.run();
+                });
+                return;
+            }
+
+            if (plugin.updateAccountPin(uuid, BCrypt.hashpw(pin, BCrypt.gensalt()))) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    if (!player.isOnline()) return;
+                    plugin.sendMessage(player, "messages.pin-created", true);
+                    plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
+                    afterSuccess.run();
+                });
+            } else {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    if (player.isOnline()) {
+                        plugin.sendMessage(player, "messages.pin-error", true);
+                        afterFailure.run();
+                    }
+                });
+            }
+        });
+    }
+
+    private void changePinFromGui(Player player, String currentPin, String newPin, Runnable afterSuccess, Runnable afterFailure) {
+        UUID uuid = player.getUniqueId();
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            String pinHash = plugin.getPinHash(uuid);
+            if (!plugin.isUsableBcryptHash(pinHash)) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    plugin.sendMessage(player, "messages.pin-not-set", true);
+                    if (player.isOnline()) afterFailure.run();
+                });
+                return;
+            }
+            if (!BCrypt.checkpw(currentPin, pinHash)) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    sendIfOnline(player, "messages.changepin-wrong-current");
+                    if (player.isOnline()) afterFailure.run();
+                });
+                return;
+            }
+            if (plugin.updateAccountPin(uuid, BCrypt.hashpw(newPin, BCrypt.gensalt()))) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    if (!player.isOnline()) return;
+                    plugin.sendMessage(player, "messages.pin-changed", true);
+                    plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
+                    afterSuccess.run();
+                });
+            } else {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    if (player.isOnline()) {
+                        plugin.sendMessage(player, "messages.pin-error", true);
+                        afterFailure.run();
+                    }
+                });
             }
         });
     }
@@ -519,5 +632,120 @@ public class PinCommand implements CommandExecutor {
 
     private String currentDate() {
         return plugin.formatDate(new Date());
+    }
+
+    private ChatInputManager.ChatInputOptions guiInputOptions(Player player, String promptPath,
+                                                              java.util.function.Consumer<String> onInput,
+                                                              Runnable returnToGui) {
+        return new ChatInputManager.ChatInputOptions(
+                () -> plugin.sendMessage(player, promptPath, true),
+                guiCancelWords(),
+                Math.max(0, plugin.getGuiConfig().getInt("player-settings.password-input.clear-chat-lines", 80)),
+                Math.max(0, plugin.getGuiConfig().getInt("player-settings.password-input.timeout-seconds", 60)),
+                plugin.getGuiConfig().getBoolean("player-settings.password-input.hide-incoming-chat", true),
+                plugin.getGuiConfig().getBoolean("player-settings.password-input.block-commands", true),
+                "messages.pin-management-input-timeout",
+                "messages.chat-input-command-blocked",
+                onInput,
+                returnToGui,
+                returnToGui
+        );
+    }
+
+    private Set<String> guiCancelWords() {
+        Set<String> words = new java.util.HashSet<>(plugin.getGuiConfig().getStringList("player-settings.password-input.cancel-words"));
+        if (words.isEmpty()) {
+            words.addAll(Set.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"));
+        }
+        return words;
+    }
+
+    private abstract class PinInputFlow {
+        protected final Player player;
+        protected final Runnable returnToGui;
+        protected String newPin;
+
+        private PinInputFlow(Player player, Runnable returnToGui) {
+            this.player = player;
+            this.returnToGui = returnToGui;
+        }
+
+        protected void askNewPin() {
+            plugin.getChatInputManager().start(player, guiInputOptions(player, "messages.pin-management-input-new", this::readNewPin, returnToGui));
+        }
+
+        private void readNewPin(String input) {
+            Aethelguard.PinPolicyResult policy = plugin.validatePinPolicy(input);
+            if (!policy.valid()) {
+                plugin.sendMessage(player, policy.messagePath(), true, policy.placeholders());
+                plugin.sendMessage(player, "messages.pin-management-input-new", true);
+                return;
+            }
+
+            newPin = input;
+            plugin.getChatInputManager().complete(player);
+            plugin.getChatInputManager().start(player, guiInputOptions(player, "messages.pin-management-input-confirm", this::readConfirmation, returnToGui));
+        }
+
+        private void readConfirmation(String input) {
+            if (!newPin.equals(input)) {
+                plugin.sendMessage(player, "messages.pins-dont-match", true);
+                newPin = null;
+                plugin.getChatInputManager().complete(player);
+                askNewPin();
+                return;
+            }
+
+            plugin.getChatInputManager().complete(player);
+            finish();
+        }
+
+        protected abstract void start();
+
+        protected abstract void finish();
+    }
+
+    private final class PinCreateFlow extends PinInputFlow {
+        private PinCreateFlow(Player player, Runnable returnToGui) {
+            super(player, returnToGui);
+        }
+
+        @Override
+        protected void start() {
+            askNewPin();
+        }
+
+        @Override
+        protected void finish() {
+            createPinFromGui(player, newPin, returnToGui, returnToGui);
+        }
+    }
+
+    private final class PinChangeFlow extends PinInputFlow {
+        private String currentPin;
+
+        private PinChangeFlow(Player player, Runnable returnToGui) {
+            super(player, returnToGui);
+        }
+
+        @Override
+        protected void start() {
+            plugin.getChatInputManager().start(player, guiInputOptions(player, "messages.pin-management-input-current", this::readCurrentPin, returnToGui));
+        }
+
+        private void readCurrentPin(String input) {
+            if (input.isBlank()) {
+                plugin.sendMessage(player, "messages.pin-management-input-current", true);
+                return;
+            }
+            currentPin = input;
+            plugin.getChatInputManager().complete(player);
+            askNewPin();
+        }
+
+        @Override
+        protected void finish() {
+            changePinFromGui(player, currentPin, newPin, returnToGui, returnToGui);
+        }
     }
 }

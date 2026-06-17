@@ -33,6 +33,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int AUTH_MODE_SIZE = 9;
     private static final int ACCOUNT_INFO_SIZE = 27;
     private static final int PASSWORD_SIZE = 27;
+    private static final int PIN_MANAGEMENT_SIZE = 45;
 
     private static final int PROFILE_SLOT = 4;
     private static final int PASSWORD_SLOT = 10;
@@ -61,14 +62,25 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int PASSWORD_HINT_SLOT = 14;
     private static final int PASSWORD_BACK_SLOT = 21;
     private static final int PASSWORD_CLOSE_SLOT = 23;
+    private static final int PIN_STATUS_SLOT = 10;
+    private static final int PIN_CREATE_SLOT = 12;
+    private static final int PIN_CHANGE_SLOT = 14;
+    private static final int PIN_MODE_SLOT_MANAGEMENT = 16;
+    private static final int PIN_RESET_SLOT = 28;
+    private static final int PIN_INFO_SLOT = 31;
+    private static final int PIN_REFRESH_SLOT = 33;
+    private static final int PIN_BACK_SLOT = 35;
+    private static final int PIN_CLOSE_SLOT = 40;
 
     private final Aethelguard plugin;
     private final PlayerPasswordCommand playerPasswordCommand;
+    private final PinCommand pinCommand;
     private final Set<UUID> switchingScreens = new HashSet<>();
 
-    public PlayerSettingsGui(Aethelguard plugin, PlayerPasswordCommand playerPasswordCommand) {
+    public PlayerSettingsGui(Aethelguard plugin, PlayerPasswordCommand playerPasswordCommand, PinCommand pinCommand) {
         this.plugin = plugin;
         this.playerPasswordCommand = playerPasswordCommand;
+        this.pinCommand = pinCommand;
     }
 
     @Override
@@ -128,8 +140,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                                 Map.of("status", state(plugin.isPinEnabled()))),
                         line("messages.player-settings-pin-set",
                                 Map.of("status", state(status.pinSet()))),
-                        line("messages.player-settings-future-page",
-                                Map.of("version", "v0.1.6")))
+                        line("messages.pin-management-main-click", Map.of()))
         ));
         inventory.setItem(TWO_FACTOR_SLOT, item(
                 material("items.two-factor-material", Material.ENDER_EYE),
@@ -291,6 +302,85 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         openInventory(player, inventory, true);
     }
 
+    private void openPinManagement(Player player) {
+        if (!canOpen(player)) return;
+
+        AccountStatus status = plugin.getAccountStatus(player.getName());
+        if (!status.found()) {
+            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            return;
+        }
+
+        Inventory inventory = Bukkit.createInventory(
+                new SettingsHolder(player.getUniqueId(), Screen.PIN),
+                PIN_MANAGEMENT_SIZE,
+                message("messages.pin-management-title")
+        );
+        fill(inventory);
+        boolean pinAvailable = plugin.isPinEnabled() && status.pinSet();
+        inventory.setItem(PIN_STATUS_SLOT, item(
+                material("items.pin-status-material", Material.TRIPWIRE_HOOK),
+                "messages.pin-management-status-name",
+                List.of(
+                        line("messages.player-settings-pin-system", Map.of("status", state(plugin.isPinEnabled()))),
+                        line("messages.player-settings-pin-set", Map.of("status", state(status.pinSet()))),
+                        line("messages.player-settings-auth-mode-current", Map.of("mode", status.authMode()))
+                )
+        ));
+        inventory.setItem(PIN_CREATE_SLOT, item(
+                material(status.pinSet() ? "items.unavailable-material" : "items.pin-create-material",
+                        status.pinSet() ? Material.RED_DYE : Material.LIME_DYE),
+                "messages.pin-management-create-name",
+                List.of(
+                        line(status.pinSet() ? "messages.pin-management-create-disabled-lore" : "messages.pin-management-create-lore", Map.of()),
+                        line("messages.password-gui-chat-lock-lore", Map.of())
+                )
+        ));
+        inventory.setItem(PIN_CHANGE_SLOT, item(
+                material(status.pinSet() ? "items.pin-change-material" : "items.unavailable-material",
+                        status.pinSet() ? Material.WRITABLE_BOOK : Material.RED_DYE),
+                "messages.pin-management-change-name",
+                List.of(
+                        line(status.pinSet() ? "messages.pin-management-change-lore" : "messages.pin-management-change-disabled-lore", Map.of()),
+                        line("messages.password-gui-chat-lock-lore", Map.of())
+                )
+        ));
+        inventory.setItem(PIN_MODE_SLOT_MANAGEMENT, item(
+                material("items.pin-mode-material", Material.COMPASS),
+                "messages.pin-management-mode-name",
+                List.of(
+                        line("messages.player-settings-auth-mode-current", Map.of("mode", status.authMode())),
+                        line("messages.pin-management-mode-lore", Map.of())
+                )
+        ));
+        inventory.setItem(PIN_RESET_SLOT, item(
+                material("items.pin-reset-material", Material.RECOVERY_COMPASS),
+                "messages.pin-management-reset-name",
+                List.of(line("messages.pin-management-reset-lore", Map.of()))
+        ));
+        inventory.setItem(PIN_INFO_SLOT, item(
+                material("items.pin-info-material", Material.LANTERN),
+                "messages.pin-management-info-name",
+                List.of(
+                        line("messages.pin-management-info-lore-one", Map.of()),
+                        line("messages.pin-management-info-lore-two", Map.of())
+                )
+        ));
+        inventory.setItem(PIN_REFRESH_SLOT, item(
+                material("items.refresh-material", Material.SUNFLOWER),
+                "messages.player-settings-refresh-name",
+                List.of(line("messages.player-settings-refresh-lore", Map.of()))
+        ));
+        inventory.setItem(PIN_BACK_SLOT, backItem());
+        inventory.setItem(PIN_CLOSE_SLOT, item(
+                material("items.close-material", Material.BARRIER),
+                "messages.player-settings-close-name",
+                List.of(line("messages.player-settings-close-lore", Map.of()))
+        ));
+
+        openInventory(player, inventory, true);
+    }
+
     private void openAccountInfo(Player player) {
         if (!canOpen(player)) return;
 
@@ -411,6 +501,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 if (slot == INFO_BACK_SLOT) openMain(player, true);
             }
             case PASSWORD -> handlePasswordClick(player, slot);
+            case PIN -> handlePinClick(player, slot);
         }
     }
 
@@ -434,6 +525,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             openAuthMode(player);
         } else if (slot == PASSWORD_SLOT) {
             openPasswordManagement(player);
+        } else if (slot == PIN_SLOT) {
+            openPinManagement(player);
         } else if (slot == ACCOUNT_INFO_SLOT) {
             openAccountInfo(player);
         } else if (slot == REFRESH_SLOT) {
@@ -441,7 +534,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             openMain(player, true);
         } else if (slot == CLOSE_SLOT) {
             player.closeInventory();
-        } else if (List.of(PIN_SLOT, TWO_FACTOR_SLOT, SECURITY_QUESTION_SLOT,
+        } else if (List.of(TWO_FACTOR_SLOT, SECURITY_QUESTION_SLOT,
                 RECOVERY_SLOT, BACKUP_CODES_SLOT, SESSION_SLOT).contains(slot)) {
             String version = switch (slot) {
                 case PASSWORD_SLOT -> "v0.1.5";
@@ -475,6 +568,55 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             playerPasswordCommand.startGuiPasswordChange(player, () -> {
                 if (player.isOnline()) {
                     openPasswordManagement(player);
+                }
+            });
+        }
+    }
+
+    private void handlePinClick(Player player, int slot) {
+        if (slot == PIN_BACK_SLOT) {
+            openMain(player, true);
+        } else if (slot == PIN_CLOSE_SLOT) {
+            player.closeInventory();
+        } else if (slot == PIN_REFRESH_SLOT) {
+            plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
+            openPinManagement(player);
+        } else if (slot == PIN_MODE_SLOT_MANAGEMENT) {
+            openAuthMode(player);
+        } else if (slot == PIN_RESET_SLOT) {
+            plugin.sendMessage(player, "messages.pin-management-reset-unavailable", true);
+        } else if (slot == PIN_CREATE_SLOT) {
+            AccountStatus status = plugin.getAccountStatus(player.getName());
+            if (!status.found()) {
+                plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+                return;
+            }
+            if (status.pinSet()) {
+                plugin.sendMessage(player, "messages.pin-already-set", true);
+                return;
+            }
+            switchingScreens.add(player.getUniqueId());
+            player.closeInventory();
+            pinCommand.startGuiPinCreate(player, () -> {
+                if (player.isOnline()) {
+                    openPinManagement(player);
+                }
+            });
+        } else if (slot == PIN_CHANGE_SLOT) {
+            AccountStatus status = plugin.getAccountStatus(player.getName());
+            if (!status.found()) {
+                plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+                return;
+            }
+            if (!status.pinSet()) {
+                plugin.sendMessage(player, "messages.pin-not-set", true);
+                return;
+            }
+            switchingScreens.add(player.getUniqueId());
+            player.closeInventory();
+            pinCommand.startGuiPinChange(player, () -> {
+                if (player.isOnline()) {
+                    openPinManagement(player);
                 }
             });
         }
@@ -594,7 +736,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         MAIN,
         AUTH_MODE,
         ACCOUNT_INFO,
-        PASSWORD
+        PASSWORD,
+        PIN
     }
 
     private record SettingsHolder(UUID uuid, Screen screen) implements InventoryHolder {

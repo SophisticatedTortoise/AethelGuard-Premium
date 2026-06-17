@@ -24,7 +24,8 @@ Oyuncunun auth ve hesap guvenligi ayarlarini komut ezberlemeden yonetebilmesi.
   auth mode secim ekrani ve salt-okunur hesap bilgileri ekrani eklendi.
 - `v0.1.5.0` Password management GUI: tamamlandi; oyuncu sifre yonetim GUI'si,
   guvenli chat input modu ve GUI'ye geri donen sifre degistirme akisi eklendi.
-- `v0.1.6.0` PIN management GUI: PIN ayarlama, degistirme ve reset uyumlulugu.
+- `v0.1.6.0` PIN management GUI: tamamlandi; PIN durum ekrani, PIN olusturma,
+  PIN degistirme, auth mode gecisi ve recovery reset uyumluluk girisi eklendi.
 - `v0.1.7.0` 2FA GUI controls: 2FA acma/kapatma ve durum goruntuleme.
 - `v0.1.8.0` Recovery GUI controls: security question, backup code ve recovery method yonetimi.
 - `v0.1.9.0` Session/autologin controls: oyuncu tarafindan session davranisi kontrolu.
