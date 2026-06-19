@@ -584,9 +584,10 @@ public final class Aethelguard extends JavaPlugin {
         AdminCommand adminCommand = new AdminCommand(this);
         PinCommand pinCommand = new PinCommand(this);
         PlayerPasswordCommand playerPasswordCommand = new PlayerPasswordCommand(this);
+        TwoFactorCommand twoFactorCommand = new TwoFactorCommand(this);
         pinGui = new PinGui(this, pinCommand);
         chatInputManager = new ChatInputManager(this);
-        playerSettingsGui = new PlayerSettingsGui(this, playerPasswordCommand, pinCommand);
+        playerSettingsGui = new PlayerSettingsGui(this, playerPasswordCommand, pinCommand, twoFactorCommand);
 
         getCommand("register").setExecutor(authCommand);
         getCommand("login").setExecutor(authCommand);
@@ -598,7 +599,7 @@ public final class Aethelguard extends JavaPlugin {
         getCommand("accountsecurity").setExecutor(playerSettingsGui);
         getCommand("changepassword").setExecutor(playerPasswordCommand);
         getCommand("captcha").setExecutor(new CaptchaCommand(this));
-        getCommand("twofactor").setExecutor(new TwoFactorCommand(this));
+        getCommand("twofactor").setExecutor(twoFactorCommand);
         getCommand("twofactor").setTabCompleter(CommandCompletions.firstArgument(List.of("status", "setup", "confirm", "disable")));
         getCommand("securityquestion").setExecutor(new SecurityQuestionCommand(this));
         getCommand("securityquestion").setTabCompleter(CommandCompletions.firstArgument(List.of("status", "setup", "change", "answer")));
@@ -919,11 +920,21 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.items.pin-mode-material", "COMPASS"),
                 Map.entry("player-settings.items.pin-reset-material", "RECOVERY_COMPASS"),
                 Map.entry("player-settings.items.pin-info-material", "LANTERN"),
+                Map.entry("player-settings.items.two-factor-status-enabled-material", "ENDER_EYE"),
+                Map.entry("player-settings.items.two-factor-status-disabled-material", "ENDER_PEARL"),
+                Map.entry("player-settings.items.two-factor-enable-material", "LIME_DYE"),
+                Map.entry("player-settings.items.two-factor-disable-material", "RED_DYE"),
+                Map.entry("player-settings.items.two-factor-security-material", "SHIELD"),
                 Map.entry("player-settings.password-input.clear-chat-lines", 80),
                 Map.entry("player-settings.password-input.timeout-seconds", 60),
                 Map.entry("player-settings.password-input.hide-incoming-chat", true),
                 Map.entry("player-settings.password-input.block-commands", true),
-                Map.entry("player-settings.password-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"))
+                Map.entry("player-settings.password-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri")),
+                Map.entry("player-settings.two-factor-input.clear-chat-lines", 80),
+                Map.entry("player-settings.two-factor-input.timeout-seconds", 60),
+                Map.entry("player-settings.two-factor-input.hide-incoming-chat", true),
+                Map.entry("player-settings.two-factor-input.block-commands", true),
+                Map.entry("player-settings.two-factor-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"))
         );
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {
@@ -3270,6 +3281,10 @@ public final class Aethelguard extends JavaPlugin {
         return secret;
     }
 
+    public void clearPendingTwoFactorSetup(UUID uuid) {
+        pendingTwoFactorSetups.remove(uuid);
+    }
+
     public String createTwoFactorQrUrl(Player player, String secret) {
         String issuer = getConfig().getString("auth-settings.two-factor.issuer", "Aethelguard");
         if (issuer == null || issuer.isBlank()) {
@@ -3298,45 +3313,49 @@ public final class Aethelguard extends JavaPlugin {
         return URLEncoder.encode(text, StandardCharsets.UTF_8);
     }
 
-    public void confirmTwoFactorSetup(Player player, String code) {
+    public boolean confirmTwoFactorSetup(Player player, String code) {
         String secret = pendingTwoFactorSetups.get(player.getUniqueId());
         if (secret == null) {
             sendMessage(player, "messages.two-factor-setup-missing", true);
-            return;
+            return false;
         }
 
         if (!verifyTotp(secret, code)) {
             sendMessage(player, "messages.two-factor-code-invalid", true);
-            return;
+            return false;
         }
 
         if (setTwoFactorSecret(player.getUniqueId(), secret)) {
             pendingTwoFactorSetups.remove(player.getUniqueId());
             markSecurityCooldown(player, "two-factor-setup");
             sendMessage(player, "messages.two-factor-enabled", true);
+            return true;
         } else {
             sendMessage(player, "messages.two-factor-error", true);
+            return false;
         }
     }
 
-    public void disableTwoFactor(Player player, String code) {
+    public boolean disableTwoFactor(Player player, String code) {
         String secret = getTwoFactorSecret(player.getUniqueId());
         if (secret == null || secret.isBlank()) {
             sendMessage(player, "messages.two-factor-status-disabled", true);
-            return;
+            return false;
         }
 
         if (!verifyTotp(secret, code)) {
             sendMessage(player, "messages.two-factor-code-invalid", true);
-            return;
+            return false;
         }
 
         if (setTwoFactorSecret(player.getUniqueId(), null)) {
             pendingTwoFactorSetups.remove(player.getUniqueId());
             markSecurityCooldown(player, "two-factor-disable");
             sendMessage(player, "messages.two-factor-disabled", true);
+            return true;
         } else {
             sendMessage(player, "messages.two-factor-error", true);
+            return false;
         }
     }
 

@@ -13,6 +13,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
@@ -71,16 +72,25 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int PIN_REFRESH_SLOT = 33;
     private static final int PIN_BACK_SLOT = 35;
     private static final int PIN_CLOSE_SLOT = 40;
+    private static final int TWO_FACTOR_STATUS_SLOT = 1;
+    private static final int TWO_FACTOR_ACTION_SLOT = 3;
+    private static final int TWO_FACTOR_INFO_SLOT = 4;
+    private static final int TWO_FACTOR_REFRESH_SLOT = 5;
+    private static final int TWO_FACTOR_BACK_SLOT = 6;
+    private static final int TWO_FACTOR_CLOSE_SLOT = 8;
 
     private final Aethelguard plugin;
     private final PlayerPasswordCommand playerPasswordCommand;
     private final PinCommand pinCommand;
+    private final TwoFactorCommand twoFactorCommand;
     private final Set<UUID> switchingScreens = new HashSet<>();
 
-    public PlayerSettingsGui(Aethelguard plugin, PlayerPasswordCommand playerPasswordCommand, PinCommand pinCommand) {
+    public PlayerSettingsGui(Aethelguard plugin, PlayerPasswordCommand playerPasswordCommand,
+                             PinCommand pinCommand, TwoFactorCommand twoFactorCommand) {
         this.plugin = plugin;
         this.playerPasswordCommand = playerPasswordCommand;
         this.pinCommand = pinCommand;
+        this.twoFactorCommand = twoFactorCommand;
     }
 
     @Override
@@ -89,7 +99,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             sender.sendMessage(plugin.getRawStringMessage("messages.only-players", false));
             return true;
         }
-        openMain(player, false);
+        openMain(player);
         return true;
     }
 
@@ -102,7 +112,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         }
     }
 
-    private void openMain(Player player, boolean switching) {
+    private void openMain(Player player) {
         if (!canOpen(player)) return;
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
@@ -147,8 +157,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 "messages.player-settings-two-factor-name",
                 List.of(line("messages.player-settings-two-factor-status",
                                 Map.of("status", state(status.twoFactorEnabled()))),
-                        line("messages.player-settings-future-page",
-                                Map.of("version", "v0.1.7")))
+                        line("messages.two-factor-gui-main-click", Map.of()))
         ));
         inventory.setItem(SECURITY_QUESTION_SLOT, item(
                 material("items.security-question-material", Material.WRITABLE_BOOK),
@@ -200,7 +209,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 List.of(line("messages.player-settings-close-lore", Map.of()))
         ));
 
-        openInventory(player, inventory, switching);
+        openInventory(player, inventory);
     }
 
     private void openAuthMode(Player player) {
@@ -241,7 +250,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                                 Map.of("status", current(status.authMode().equalsIgnoreCase("PIN")))))
         ));
 
-        openInventory(player, inventory, true);
+        openInventory(player, inventory);
     }
 
     private void openPasswordManagement(Player player) {
@@ -299,7 +308,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 List.of(line("messages.player-settings-close-lore", Map.of()))
         ));
 
-        openInventory(player, inventory, true);
+        openInventory(player, inventory);
     }
 
     private void openPinManagement(Player player) {
@@ -378,7 +387,62 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 List.of(line("messages.player-settings-close-lore", Map.of()))
         ));
 
-        openInventory(player, inventory, true);
+        openInventory(player, inventory);
+    }
+
+    private void openTwoFactorManagement(Player player) {
+        if (!canOpen(player)) return;
+
+        AccountStatus status = plugin.getAccountStatus(player.getName());
+        if (!status.found()) {
+            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            return;
+        }
+
+        boolean systemEnabled = plugin.getConfig().getBoolean("auth-settings.two-factor.enabled", true);
+        boolean enabled = status.twoFactorEnabled();
+        Inventory inventory = Bukkit.createInventory(
+                new SettingsHolder(player.getUniqueId(), Screen.TWO_FACTOR),
+                InventoryType.DROPPER,
+                message("messages.two-factor-gui-title")
+        );
+        fill(inventory);
+        inventory.setItem(TWO_FACTOR_STATUS_SLOT, item(
+                material(enabled ? "items.two-factor-status-enabled-material" : "items.two-factor-status-disabled-material",
+                        enabled ? Material.ENDER_EYE : Material.ENDER_PEARL),
+                "messages.two-factor-gui-status-name",
+                List.of(
+                        line("messages.two-factor-gui-system-status", Map.of("status", state(systemEnabled))),
+                        line("messages.two-factor-gui-account-status", Map.of("status", state(enabled)))
+                )
+        ));
+        inventory.setItem(TWO_FACTOR_ACTION_SLOT, item(
+                material(enabled ? "items.two-factor-disable-material" : "items.two-factor-enable-material",
+                        enabled ? Material.RED_DYE : Material.LIME_DYE),
+                enabled ? "messages.two-factor-gui-disable-name" : "messages.two-factor-gui-enable-name",
+                List.of(line(enabled ? "messages.two-factor-gui-disable-lore" : "messages.two-factor-gui-enable-lore", Map.of()))
+        ));
+        inventory.setItem(TWO_FACTOR_INFO_SLOT, item(
+                material("items.two-factor-security-material", Material.SHIELD),
+                "messages.two-factor-gui-security-name",
+                List.of(
+                        line("messages.two-factor-gui-security-lore-one", Map.of()),
+                        line("messages.two-factor-gui-security-lore-two", Map.of())
+                )
+        ));
+        inventory.setItem(TWO_FACTOR_REFRESH_SLOT, item(
+                material("items.refresh-material", Material.SUNFLOWER),
+                "messages.player-settings-refresh-name",
+                List.of(line("messages.player-settings-refresh-lore", Map.of()))
+        ));
+        inventory.setItem(TWO_FACTOR_BACK_SLOT, backItem());
+        inventory.setItem(TWO_FACTOR_CLOSE_SLOT, item(
+                material("items.close-material", Material.BARRIER),
+                "messages.player-settings-close-name",
+                List.of(line("messages.player-settings-close-lore", Map.of()))
+        ));
+
+        openInventory(player, inventory);
     }
 
     private void openAccountInfo(Player player) {
@@ -427,7 +491,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 )
         ));
         inventory.setItem(INFO_BACK_SLOT, backItem());
-        openInventory(player, inventory, true);
+        openInventory(player, inventory);
     }
 
     private boolean canOpen(Player player) {
@@ -468,7 +532,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         if (plugin.setAuthMode(player.getUniqueId(), mode)) {
             plugin.sendMessage(player, "messages.auth-mode-changed", true, Map.of("mode", mode));
             plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
-            openMain(player, true);
+            openMain(player);
         } else {
             plugin.sendMessage(player, "messages.auth-mode-error", true);
         }
@@ -498,10 +562,11 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             case MAIN -> handleMainClick(player, slot);
             case AUTH_MODE -> handleAuthModeClick(player, slot);
             case ACCOUNT_INFO -> {
-                if (slot == INFO_BACK_SLOT) openMain(player, true);
+                if (slot == INFO_BACK_SLOT) openMain(player);
             }
             case PASSWORD -> handlePasswordClick(player, slot);
             case PIN -> handlePinClick(player, slot);
+            case TWO_FACTOR -> handleTwoFactorClick(player, slot);
         }
     }
 
@@ -527,15 +592,16 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             openPasswordManagement(player);
         } else if (slot == PIN_SLOT) {
             openPinManagement(player);
+        } else if (slot == TWO_FACTOR_SLOT) {
+            openTwoFactorManagement(player);
         } else if (slot == ACCOUNT_INFO_SLOT) {
             openAccountInfo(player);
         } else if (slot == REFRESH_SLOT) {
             plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
-            openMain(player, true);
+            openMain(player);
         } else if (slot == CLOSE_SLOT) {
             player.closeInventory();
-        } else if (List.of(TWO_FACTOR_SLOT, SECURITY_QUESTION_SLOT,
-                RECOVERY_SLOT, BACKUP_CODES_SLOT, SESSION_SLOT).contains(slot)) {
+        } else if (List.of(SECURITY_QUESTION_SLOT, RECOVERY_SLOT, BACKUP_CODES_SLOT, SESSION_SLOT).contains(slot)) {
             String version = switch (slot) {
                 case PASSWORD_SLOT -> "v0.1.5";
                 case PIN_SLOT -> "v0.1.6";
@@ -549,7 +615,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
     private void handleAuthModeClick(Player player, int slot) {
         if (slot == AUTH_BACK_SLOT) {
-            openMain(player, true);
+            openMain(player);
         } else if (slot == PASSWORD_MODE_SLOT) {
             selectAuthMode(player, "PASSWORD");
         } else if (slot == PIN_MODE_SLOT) {
@@ -559,7 +625,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
     private void handlePasswordClick(Player player, int slot) {
         if (slot == PASSWORD_BACK_SLOT) {
-            openMain(player, true);
+            openMain(player);
         } else if (slot == PASSWORD_CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == PASSWORD_CHANGE_SLOT) {
@@ -575,7 +641,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
     private void handlePinClick(Player player, int slot) {
         if (slot == PIN_BACK_SLOT) {
-            openMain(player, true);
+            openMain(player);
         } else if (slot == PIN_CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == PIN_REFRESH_SLOT) {
@@ -619,6 +685,32 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                     openPinManagement(player);
                 }
             });
+        }
+    }
+
+    private void handleTwoFactorClick(Player player, int slot) {
+        if (slot == TWO_FACTOR_BACK_SLOT) {
+            openMain(player);
+        } else if (slot == TWO_FACTOR_CLOSE_SLOT) {
+            player.closeInventory();
+        } else if (slot == TWO_FACTOR_REFRESH_SLOT) {
+            plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
+            openTwoFactorManagement(player);
+        } else if (slot == TWO_FACTOR_ACTION_SLOT) {
+            boolean enabled = plugin.hasTwoFactorEnabled(player.getUniqueId());
+            switchingScreens.add(player.getUniqueId());
+            player.closeInventory();
+            Runnable returnToGui = () -> {
+                if (player.isOnline()) {
+                    openTwoFactorManagement(player);
+                }
+            };
+            boolean started = enabled
+                    ? twoFactorCommand.startGuiDisable(player, returnToGui)
+                    : twoFactorCommand.startGuiSetup(player, returnToGui);
+            if (!started && player.isOnline()) {
+                openTwoFactorManagement(player);
+            }
         }
     }
 
@@ -676,8 +768,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         }
     }
 
-    private void openInventory(Player player, Inventory inventory, boolean switching) {
-        if (switching || player.getOpenInventory().getTopInventory().getHolder() instanceof SettingsHolder) {
+    private void openInventory(Player player, Inventory inventory) {
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof SettingsHolder) {
             switchingScreens.add(player.getUniqueId());
         }
         player.openInventory(inventory);
@@ -737,7 +829,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         AUTH_MODE,
         ACCOUNT_INFO,
         PASSWORD,
-        PIN
+        PIN,
+        TWO_FACTOR
     }
 
     private record SettingsHolder(UUID uuid, Screen screen) implements InventoryHolder {

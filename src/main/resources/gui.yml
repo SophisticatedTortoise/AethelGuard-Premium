@@ -84,6 +84,11 @@ player-settings:
     pin-mode-material: "COMPASS"
     pin-reset-material: "RECOVERY_COMPASS"
     pin-info-material: "LANTERN"
+    two-factor-status-enabled-material: "ENDER_EYE"
+    two-factor-status-disabled-material: "ENDER_PEARL"
+    two-factor-enable-material: "LIME_DYE"
+    two-factor-disable-material: "RED_DYE"
+    two-factor-security-material: "SHIELD"
   password-input:
     # Number of blank lines sent before a sensitive chat input starts.
     # This only hides the visible chat area; Minecraft clients do not expose old chat history to plugins.
@@ -95,6 +100,26 @@ player-settings:
     # If true, commands are blocked while the player is typing sensitive input.
     block-commands: true
     # Words that cancel the input flow and return to the GUI.
+    cancel-words:
+      - "cancel"
+      - "exit"
+      - "back"
+      - "iptal"
+      - "çıkış"
+      - "cikis"
+      - "geri dön"
+      - "geri don"
+      - "geri"
+  two-factor-input:
+    # Number of blank lines sent before a protected authenticator-code input starts.
+    clear-chat-lines: 80
+    # Seconds before the protected input is cancelled and the 2FA GUI returns.
+    timeout-seconds: 60
+    # If true, normal player chat is hidden from this player during protected input.
+    hide-incoming-chat: true
+    # If true, commands are blocked while the player enters an authenticator code.
+    block-commands: true
+    # Words that cancel the protected input and return to the 2FA GUI.
     cancel-words:
       - "cancel"
       - "exit"

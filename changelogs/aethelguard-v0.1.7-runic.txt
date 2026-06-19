@@ -1,0 +1,61 @@
+Aethelguard Premium v0.1.7-runic
+Internal version: v0.1.7.0
+Public release: v0.1.7-runic
+Release family: Ara update
+Update track: v0.1 Identity UX
+Ara update: 2FA GUI Controls
+Codename: Runic
+
+Summary
+- Added a compact 3x3 Dropper GUI for player two-factor authentication management.
+- Added server-system and account-level 2FA status indicators.
+- Added GUI actions for enabling and disabling 2FA with current TOTP verification.
+- Reused the protected chat input system so incoming chat can be hidden and commands can be blocked while entering authenticator codes.
+- Added clickable Back and Cancel chat controls, configurable cancel words, timeout handling and automatic return to the 2FA GUI.
+- Added QR/secret setup guidance without exposing the secret again after successful setup.
+- Cleans pending setup secrets when a GUI setup is cancelled or times out.
+- Preserves stored account 2FA status in the GUI even when the server-wide 2FA system is disabled.
+- Updated the main account security GUI so its 2FA item opens the management screen.
+- Updated roadmap and README metadata for v0.1.7-runic.
+
+New GUI keys
+- player-settings.items.two-factor-status-enabled-material: Material used by the status item when the account has 2FA.
+- player-settings.items.two-factor-status-disabled-material: Material used by the status item when the account does not have 2FA.
+- player-settings.items.two-factor-enable-material: Material used by the enable action.
+- player-settings.items.two-factor-disable-material: Material used by the disable action.
+- player-settings.items.two-factor-security-material: Material used by the read-only security information item.
+- player-settings.two-factor-input.clear-chat-lines: Blank lines sent before protected authenticator-code input.
+- player-settings.two-factor-input.timeout-seconds: Maximum protected input duration before returning to the GUI.
+- player-settings.two-factor-input.hide-incoming-chat: Hides normal incoming chat during protected input.
+- player-settings.two-factor-input.block-commands: Blocks commands during protected input.
+- player-settings.two-factor-input.cancel-words: Words that cancel protected input and return to the GUI.
+
+New message keys
+- messages.two-factor-gui-title
+- messages.two-factor-gui-main-click
+- messages.two-factor-gui-status-name
+- messages.two-factor-gui-system-status
+- messages.two-factor-gui-account-status
+- messages.two-factor-gui-enable-name
+- messages.two-factor-gui-enable-lore
+- messages.two-factor-gui-disable-name
+- messages.two-factor-gui-disable-lore
+- messages.two-factor-gui-security-name
+- messages.two-factor-gui-security-lore-one
+- messages.two-factor-gui-security-lore-two
+- messages.two-factor-gui-system-disabled
+- messages.two-factor-gui-already-enabled
+- messages.two-factor-gui-already-disabled
+- messages.two-factor-gui-setup-start
+- messages.two-factor-gui-input-setup
+- messages.two-factor-gui-input-disable
+- messages.two-factor-gui-input-controls
+- messages.two-factor-gui-input-timeout
+
+Validation
+- Maven test lifecycle completed successfully; no automated test sources are present.
+- Java compilation completed successfully against Paper 1.21.11 API.
+- EN/TR language templates contain identical key sets and placeholder sets.
+- Message-path scan found no missing GUI or 2FA message keys.
+- UTF-8 mojibake scan and Git whitespace check passed.
+- Console language selection and Premium console color policy were verified.
