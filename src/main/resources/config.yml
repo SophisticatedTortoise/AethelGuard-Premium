@@ -540,3 +540,8 @@ console-logging:
   log-auth-state-changes: true
   # Logs when unauthenticated players try to chat.
   log-blocked-chat-attempts: true
+  # Shows a concise console message when config.yml, gui.yml, or sounds.yml layout is corrected.
+  log-config-layout-corrections: true
+  # true: includes every moved setting path in the correction message.
+  # false: shows only the corrected file and affected setting count.
+  log-config-layout-correction-details: false

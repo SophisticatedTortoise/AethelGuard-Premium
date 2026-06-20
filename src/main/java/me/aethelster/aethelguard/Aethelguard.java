@@ -2,6 +2,7 @@ package me.aethelster.aethelguard;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -1488,6 +1489,8 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("console-logging.log-auth-success", true),
                 Map.entry("console-logging.log-auth-state-changes", true),
                 Map.entry("console-logging.log-blocked-chat-attempts", true),
+                Map.entry("console-logging.log-config-layout-corrections", true),
+                Map.entry("console-logging.log-config-layout-correction-details", false),
                 Map.entry("storage.local-users-folder", "users"),
                 Map.entry("storage.date-format", "yyyy-MM-dd HH:mm:ss"),
                 Map.entry("status.enabled", true),
@@ -1925,23 +1928,55 @@ public final class Aethelguard extends JavaPlugin {
             java.nio.file.Files.write(configFile.toPath(), syncedLines, StandardCharsets.UTF_8);
             reloadAction.run();
 
-            if (!movedKnownKeys.isEmpty()) {
-                logConfigInfo(
-                        "Config düzeni düzeltildi, " + movedKnownKeys.size() + " ayar doğru bölümüne taşındı: " + String.join(", ", movedKnownKeys),
-                        fileName + " layout corrected, moved " + movedKnownKeys.size() + " setting(s) back to the correct section."
-                );
-            } else {
-                logConfigInfo(
-                        "Config düzeni düzeltildi, yeni ayarlar yorumlarıyla doğru bölüme yerleştirildi.",
-                        fileName + " layout corrected, new settings were placed with comments in the correct section."
-                );
-            }
+            logConfigLayoutCorrection(fileName, movedKnownKeys);
             return true;
         } catch (IOException e) {
             logWarning("Config düzeni senkronize edilemedi.", "Could not synchronize config layout.");
             e.printStackTrace();
             return false;
         }
+    }
+
+    private void logConfigLayoutCorrection(String fileName, Set<String> movedKnownKeys) {
+        if (!getConfig().getBoolean("console-logging.log-config-layout-corrections", true)) {
+            return;
+        }
+
+        boolean showDetails = getConfig().getBoolean(
+                "console-logging.log-config-layout-correction-details", false);
+        String messagePath = showDetails && !movedKnownKeys.isEmpty()
+                ? "messages.console-config-layout-corrected-details"
+                : "messages.console-config-layout-corrected-summary";
+        Map<String, String> placeholders = Map.of(
+                "file", fileName,
+                "count", String.valueOf(movedKnownKeys.size()),
+                "keys", String.join(", ", movedKnownKeys)
+        );
+        logConfigInfo(
+                getLocalizedConsoleMessage("tr", messagePath, placeholders),
+                getLocalizedConsoleMessage("en", messagePath, placeholders)
+        );
+    }
+
+    private String getLocalizedConsoleMessage(String language, String path, Map<String, String> placeholders) {
+        String fileName = "messages_" + language.toLowerCase(Locale.ROOT) + ".yml";
+        File messageFile = new File(new File(getDataFolder(), "messages"), fileName);
+        FileConfiguration localizedMessages = YamlConfiguration.loadConfiguration(messageFile);
+        try (InputStream inputStream = getResource(fileName)) {
+            if (inputStream != null) {
+                localizedMessages.setDefaults(YamlConfiguration.loadConfiguration(
+                        new InputStreamReader(inputStream, StandardCharsets.UTF_8)));
+            }
+        } catch (IOException ignored) {
+        }
+
+        String rawMessage = localizedMessages.getString(path);
+        if (rawMessage == null) {
+            return "[Missing node: " + path + "]";
+        }
+        String processed = convertLegacyColors(
+                applyPlaceholders(rawMessage, placeholders).replace("§", "&"));
+        return PlainTextComponentSerializer.plainText().serialize(miniMessage.deserialize(processed));
     }
 
     private List<String> renderConfigFromTemplate(List<String> templateLines, FileConfiguration configuration) {

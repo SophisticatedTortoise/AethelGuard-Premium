@@ -31,6 +31,8 @@ Oyuncunun auth ve hesap guvenligi ayarlarini komut ezberlemeden yonetebilmesi.
 - `v0.1.8.0` Recovery GUI controls: tamamlandi; 27 slot Recovery Management GUI,
   guvenli security question input, recovery method secimi ve backup code yenileme
   akislari eklendi.
+- `v0.1.8.1` Config sync log controls: config layout duzeltme bildirimini ve
+  tasinan key detaylarini ayri ayri acip kapatan console ayarlari eklendi.
 - `v0.1.9.0` Session/autologin controls: oyuncu tarafindan session davranisi kontrolu.
 - `v0.2.0.0-aegis` Identity UX release gate: bug-check, config, messages, console language ve build release.
 

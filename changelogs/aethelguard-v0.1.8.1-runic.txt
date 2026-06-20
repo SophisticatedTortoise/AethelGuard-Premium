@@ -1,0 +1,33 @@
+Aethelguard Premium v0.1.8.1-runic
+Internal version: v0.1.8.1
+Public release: v0.1.8.1-runic
+Release family: Small fix
+Update track: v0.1 Identity UX
+Parent update: v0.1.8 Recovery GUI Controls
+Fix: Config Sync Log Controls
+Codename: Runic
+
+Summary
+- Added a master switch for config layout correction notifications.
+- Added a separate detail switch for moved config-key paths.
+- Kept the correction notification enabled by default to preserve useful startup feedback.
+- Disabled long moved-key lists by default for a cleaner console.
+- Added concise and detailed EN/TR message templates with file, count and key placeholders.
+- Console messages continue to follow console-language and console-text-mode settings.
+- Existing custom config values are preserved; missing keys are inserted in the documented console-logging section.
+- Applies consistently to config.yml, gui.yml and sounds.yml layout corrections.
+
+New config keys
+- console-logging.log-config-layout-corrections: Enables or disables the whole layout-correction notification.
+- console-logging.log-config-layout-correction-details: Selects detailed moved-key output instead of the concise count; default false.
+
+New message keys
+- messages.console-config-layout-corrected-summary
+- messages.console-config-layout-corrected-details
+
+Validation
+- Maven test lifecycle and Java compilation completed successfully against Paper 1.21.11 API.
+- EN/TR language templates contain identical key and placeholder sets.
+- Config template and migration defaults contain both new keys with the requested defaults.
+- UTF-8 mojibake, static message-path and Git whitespace scans passed.
+- Full release build and JAR metadata verification completed.
