@@ -925,6 +925,14 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.items.two-factor-enable-material", "LIME_DYE"),
                 Map.entry("player-settings.items.two-factor-disable-material", "RED_DYE"),
                 Map.entry("player-settings.items.two-factor-security-material", "SHIELD"),
+                Map.entry("player-settings.items.recovery-status-material", "RECOVERY_COMPASS"),
+                Map.entry("player-settings.items.recovery-question-material", "WRITABLE_BOOK"),
+                Map.entry("player-settings.items.recovery-method-material", "TOTEM_OF_UNDYING"),
+                Map.entry("player-settings.items.recovery-backup-codes-material", "PAPER"),
+                Map.entry("player-settings.items.recovery-info-material", "SHIELD"),
+                Map.entry("player-settings.items.confirm-warning-material", "REDSTONE_TORCH"),
+                Map.entry("player-settings.items.confirm-material", "LIME_DYE"),
+                Map.entry("player-settings.items.cancel-material", "RED_DYE"),
                 Map.entry("player-settings.password-input.clear-chat-lines", 80),
                 Map.entry("player-settings.password-input.timeout-seconds", 60),
                 Map.entry("player-settings.password-input.hide-incoming-chat", true),
@@ -934,7 +942,12 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.two-factor-input.timeout-seconds", 60),
                 Map.entry("player-settings.two-factor-input.hide-incoming-chat", true),
                 Map.entry("player-settings.two-factor-input.block-commands", true),
-                Map.entry("player-settings.two-factor-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"))
+                Map.entry("player-settings.two-factor-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri")),
+                Map.entry("player-settings.recovery-input.clear-chat-lines", 80),
+                Map.entry("player-settings.recovery-input.timeout-seconds", 60),
+                Map.entry("player-settings.recovery-input.hide-incoming-chat", true),
+                Map.entry("player-settings.recovery-input.block-commands", true),
+                Map.entry("player-settings.recovery-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"))
         );
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {
@@ -3390,6 +3403,10 @@ public final class Aethelguard extends JavaPlugin {
             pendingSecurityQuestions.remove(player.getUniqueId());
         }
         return saved;
+    }
+
+    public void clearPendingSecurityQuestion(UUID uuid) {
+        pendingSecurityQuestions.remove(uuid);
     }
 
     public boolean shouldRequireSecurityQuestionAfterRegister() {

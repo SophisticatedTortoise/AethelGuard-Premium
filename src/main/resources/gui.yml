@@ -89,6 +89,14 @@ player-settings:
     two-factor-enable-material: "LIME_DYE"
     two-factor-disable-material: "RED_DYE"
     two-factor-security-material: "SHIELD"
+    recovery-status-material: "RECOVERY_COMPASS"
+    recovery-question-material: "WRITABLE_BOOK"
+    recovery-method-material: "TOTEM_OF_UNDYING"
+    recovery-backup-codes-material: "PAPER"
+    recovery-info-material: "SHIELD"
+    confirm-warning-material: "REDSTONE_TORCH"
+    confirm-material: "LIME_DYE"
+    cancel-material: "RED_DYE"
   password-input:
     # Number of blank lines sent before a sensitive chat input starts.
     # This only hides the visible chat area; Minecraft clients do not expose old chat history to plugins.
@@ -120,6 +128,26 @@ player-settings:
     # If true, commands are blocked while the player enters an authenticator code.
     block-commands: true
     # Words that cancel the protected input and return to the 2FA GUI.
+    cancel-words:
+      - "cancel"
+      - "exit"
+      - "back"
+      - "iptal"
+      - "çıkış"
+      - "cikis"
+      - "geri dön"
+      - "geri don"
+      - "geri"
+  recovery-input:
+    # Number of blank lines sent before a protected security-answer input starts.
+    clear-chat-lines: 80
+    # Seconds before protected recovery input is cancelled and the GUI returns.
+    timeout-seconds: 60
+    # If true, normal player chat is hidden from this player during protected input.
+    hide-incoming-chat: true
+    # If true, commands are blocked while the player enters a security answer.
+    block-commands: true
+    # Words that cancel protected input and return to the recovery GUI.
     cancel-words:
       - "cancel"
       - "exit"

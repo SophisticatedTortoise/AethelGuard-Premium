@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.7-runic`
+- Version: `v0.1.8-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity UX
-- Ara update: `v0.1.7` 2FA GUI Controls
+- Ara update: `v0.1.8` Recovery GUI Controls
 - Codename: `Runic`
-- Release JAR: `aethelguard-v0.1.7-runic.jar`
+- Release JAR: `aethelguard-v0.1.8-runic.jar`
 
 ## Highlights
 
@@ -27,6 +27,7 @@
 - Admin repair tools for PIN and auth mode recovery.
 - Personal account security center with authentication method selection, password management, PIN management, 2FA management and read-only account details.
 - Compact 3x3 2FA management GUI with protected setup and disable code input flows.
+- 27-slot Recovery Management GUI with protected security-question input, recovery-method selection and backup-code regeneration controls.
 - Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
 
 ## Premium Release Rules

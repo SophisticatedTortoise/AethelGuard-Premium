@@ -28,7 +28,9 @@ Oyuncunun auth ve hesap guvenligi ayarlarini komut ezberlemeden yonetebilmesi.
   PIN degistirme, auth mode gecisi ve recovery reset uyumluluk girisi eklendi.
 - `v0.1.7.0` 2FA GUI controls: tamamlandi; 3x3 Dropper yonetim ekrani,
   durum goruntuleme ve korumali chat input ile 2FA acma/kapatma akislari eklendi.
-- `v0.1.8.0` Recovery GUI controls: security question, backup code ve recovery method yonetimi.
+- `v0.1.8.0` Recovery GUI controls: tamamlandi; 27 slot Recovery Management GUI,
+  guvenli security question input, recovery method secimi ve backup code yenileme
+  akislari eklendi.
 - `v0.1.9.0` Session/autologin controls: oyuncu tarafindan session davranisi kontrolu.
 - `v0.2.0.0-aegis` Identity UX release gate: bug-check, config, messages, console language ve build release.
 

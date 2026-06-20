@@ -35,6 +35,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int ACCOUNT_INFO_SIZE = 27;
     private static final int PASSWORD_SIZE = 27;
     private static final int PIN_MANAGEMENT_SIZE = 45;
+    private static final int RECOVERY_SIZE = 27;
 
     private static final int PROFILE_SLOT = 4;
     private static final int PASSWORD_SLOT = 10;
@@ -78,6 +79,26 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int TWO_FACTOR_REFRESH_SLOT = 5;
     private static final int TWO_FACTOR_BACK_SLOT = 6;
     private static final int TWO_FACTOR_CLOSE_SLOT = 8;
+    private static final int RECOVERY_STATUS_SLOT = 4;
+    private static final int RECOVERY_QUESTION_SLOT = 11;
+    private static final int RECOVERY_METHOD_SLOT = 13;
+    private static final int RECOVERY_BACKUP_CODES_SLOT = 15;
+    private static final int RECOVERY_BACK_SLOT = 20;
+    private static final int RECOVERY_REFRESH_SLOT = 22;
+    private static final int RECOVERY_CLOSE_SLOT = 24;
+    private static final int RECOVERY_METHOD_STATUS_SLOT = 1;
+    private static final int RECOVERY_METHOD_QUESTION_SLOT = 3;
+    private static final int RECOVERY_METHOD_INFO_SLOT = 4;
+    private static final int RECOVERY_METHOD_BACKUP_SLOT = 5;
+    private static final int RECOVERY_METHOD_BACK_SLOT = 6;
+    private static final int RECOVERY_METHOD_REFRESH_SLOT = 7;
+    private static final int RECOVERY_METHOD_CLOSE_SLOT = 8;
+    private static final int CONFIRM_WARNING_SLOT = 1;
+    private static final int CONFIRM_CANCEL_SLOT = 3;
+    private static final int CONFIRM_INFO_SLOT = 4;
+    private static final int CONFIRM_ACCEPT_SLOT = 5;
+    private static final int CONFIRM_BACK_SLOT = 6;
+    private static final int CONFIRM_CLOSE_SLOT = 8;
 
     private final Aethelguard plugin;
     private final PlayerPasswordCommand playerPasswordCommand;
@@ -164,24 +185,21 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 "messages.player-settings-security-question-name",
                 List.of(line("messages.player-settings-security-question-status",
                                 Map.of("status", state(status.securityQuestionSet()))),
-                        line("messages.player-settings-future-page",
-                                Map.of("version", "v0.1.8")))
+                        line("messages.recovery-gui-main-click", Map.of()))
         ));
         inventory.setItem(RECOVERY_SLOT, item(
                 material("items.recovery-material", Material.TOTEM_OF_UNDYING),
                 "messages.player-settings-recovery-name",
                 List.of(line("messages.player-settings-recovery-method",
                                 Map.of("method", status.recoveryMethod())),
-                        line("messages.player-settings-future-page",
-                                Map.of("version", "v0.1.8")))
+                        line("messages.recovery-gui-main-click", Map.of()))
         ));
         inventory.setItem(BACKUP_CODES_SLOT, item(
                 material("items.backup-codes-material", Material.PAPER),
                 "messages.player-settings-backup-codes-name",
                 List.of(line("messages.player-settings-backup-codes-count",
                                 Map.of("count", String.valueOf(status.backupCodeCount()))),
-                        line("messages.player-settings-future-page",
-                                Map.of("version", "v0.1.8")))
+                        line("messages.recovery-gui-main-click", Map.of()))
         ));
         inventory.setItem(SESSION_SLOT, item(
                 material("items.session-material", Material.CLOCK),
@@ -445,6 +463,181 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         openInventory(player, inventory);
     }
 
+    private void openRecoveryManagement(Player player) {
+        if (!canOpen(player)) return;
+
+        AccountStatus status = plugin.getAccountStatus(player.getName());
+        if (!status.found()) {
+            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            return;
+        }
+
+        boolean recoveryEnabled = plugin.getConfig().getBoolean("recovery.enabled", true);
+        boolean questionsEnabled = plugin.getConfig().getBoolean("recovery.security-questions.enabled", true);
+        boolean backupCodesEnabled = plugin.getConfig().getBoolean("recovery.backup-codes.enabled", true);
+        Inventory inventory = Bukkit.createInventory(
+                new SettingsHolder(player.getUniqueId(), Screen.RECOVERY),
+                RECOVERY_SIZE,
+                message("messages.recovery-gui-title")
+        );
+        fill(inventory);
+        inventory.setItem(RECOVERY_STATUS_SLOT, item(
+                material("items.recovery-status-material", Material.RECOVERY_COMPASS),
+                "messages.recovery-gui-status-name",
+                List.of(
+                        line("messages.recovery-gui-system-status", Map.of("status", state(recoveryEnabled))),
+                        line("messages.player-settings-recovery-method", Map.of("method", status.recoveryMethod())),
+                        line("messages.player-settings-security-question-status", Map.of("status", state(status.securityQuestionSet()))),
+                        line("messages.player-settings-backup-codes-count", Map.of("count", String.valueOf(status.backupCodeCount())))
+                )
+        ));
+        inventory.setItem(RECOVERY_QUESTION_SLOT, item(
+                material("items.recovery-question-material", Material.WRITABLE_BOOK),
+                "messages.recovery-gui-question-name",
+                List.of(
+                        line("messages.recovery-gui-feature-status", Map.of("status", state(questionsEnabled))),
+                        line("messages.player-settings-security-question-status", Map.of("status", state(status.securityQuestionSet()))),
+                        line(status.securityQuestionSet()
+                                ? "messages.recovery-gui-question-change-lore"
+                                : "messages.recovery-gui-question-setup-lore", Map.of())
+                )
+        ));
+        inventory.setItem(RECOVERY_METHOD_SLOT, item(
+                material("items.recovery-method-material", Material.TOTEM_OF_UNDYING),
+                "messages.recovery-gui-method-name",
+                List.of(
+                        line("messages.player-settings-recovery-method", Map.of("method", status.recoveryMethod())),
+                        line("messages.recovery-gui-method-lore", Map.of())
+                )
+        ));
+        inventory.setItem(RECOVERY_BACKUP_CODES_SLOT, item(
+                material("items.recovery-backup-codes-material", Material.PAPER),
+                "messages.recovery-gui-backup-name",
+                List.of(
+                        line("messages.recovery-gui-feature-status", Map.of("status", state(backupCodesEnabled))),
+                        line("messages.player-settings-backup-codes-count", Map.of("count", String.valueOf(status.backupCodeCount()))),
+                        line(status.backupCodeCount() > 0
+                                ? "messages.recovery-gui-backup-regenerate-lore"
+                                : "messages.recovery-gui-backup-generate-lore", Map.of())
+                )
+        ));
+        inventory.setItem(RECOVERY_BACK_SLOT, backItem());
+        inventory.setItem(RECOVERY_REFRESH_SLOT, item(
+                material("items.refresh-material", Material.SUNFLOWER),
+                "messages.player-settings-refresh-name",
+                List.of(line("messages.player-settings-refresh-lore", Map.of()))
+        ));
+        inventory.setItem(RECOVERY_CLOSE_SLOT, item(
+                material("items.close-material", Material.BARRIER),
+                "messages.player-settings-close-name",
+                List.of(line("messages.player-settings-close-lore", Map.of()))
+        ));
+        openInventory(player, inventory);
+    }
+
+    private void openRecoveryMethodSelection(Player player) {
+        if (!canOpen(player)) return;
+        AccountStatus status = plugin.getAccountStatus(player.getName());
+        if (!status.found()) {
+            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            return;
+        }
+
+        boolean recoveryEnabled = plugin.getConfig().getBoolean("recovery.enabled", true);
+        boolean questionAvailable = recoveryEnabled
+                && plugin.getConfig().getBoolean("recovery.security-questions.enabled", true)
+                && status.securityQuestionSet();
+        boolean backupAvailable = recoveryEnabled
+                && plugin.getConfig().getBoolean("recovery.backup-codes.enabled", true)
+                && status.backupCodeCount() > 0;
+        Inventory inventory = Bukkit.createInventory(
+                new SettingsHolder(player.getUniqueId(), Screen.RECOVERY_METHOD),
+                InventoryType.DROPPER,
+                message("messages.recovery-gui-method-title")
+        );
+        fill(inventory);
+        inventory.setItem(RECOVERY_METHOD_STATUS_SLOT, item(
+                material("items.recovery-status-material", Material.RECOVERY_COMPASS),
+                "messages.recovery-gui-method-status-name",
+                List.of(line("messages.player-settings-recovery-method", Map.of("method", status.recoveryMethod())))
+        ));
+        inventory.setItem(RECOVERY_METHOD_QUESTION_SLOT, item(
+                material(questionAvailable ? "items.recovery-question-material" : "items.unavailable-material",
+                        questionAvailable ? Material.WRITABLE_BOOK : Material.RED_DYE),
+                "messages.recovery-gui-method-question-name",
+                List.of(
+                        line("messages.player-settings-auth-option-status", Map.of("status", available(questionAvailable))),
+                        line("messages.player-settings-auth-option-current", Map.of("status", current(status.recoveryMethod().equalsIgnoreCase("question"))))
+                )
+        ));
+        inventory.setItem(RECOVERY_METHOD_INFO_SLOT, item(
+                material("items.recovery-info-material", Material.SHIELD),
+                "messages.recovery-gui-method-info-name",
+                List.of(
+                        line("messages.recovery-gui-method-info-lore-one", Map.of()),
+                        line("messages.recovery-gui-method-info-lore-two", Map.of())
+                )
+        ));
+        inventory.setItem(RECOVERY_METHOD_BACKUP_SLOT, item(
+                material(backupAvailable ? "items.recovery-backup-codes-material" : "items.unavailable-material",
+                        backupAvailable ? Material.PAPER : Material.RED_DYE),
+                "messages.recovery-gui-method-backup-name",
+                List.of(
+                        line("messages.player-settings-auth-option-status", Map.of("status", available(backupAvailable))),
+                        line("messages.player-settings-auth-option-current", Map.of("status", current(status.recoveryMethod().equalsIgnoreCase("backup-code"))))
+                )
+        ));
+        inventory.setItem(RECOVERY_METHOD_BACK_SLOT, recoveryBackItem());
+        inventory.setItem(RECOVERY_METHOD_REFRESH_SLOT, item(
+                material("items.refresh-material", Material.SUNFLOWER),
+                "messages.player-settings-refresh-name",
+                List.of(line("messages.player-settings-refresh-lore", Map.of()))
+        ));
+        inventory.setItem(RECOVERY_METHOD_CLOSE_SLOT, item(
+                material("items.close-material", Material.BARRIER),
+                "messages.player-settings-close-name",
+                List.of(line("messages.player-settings-close-lore", Map.of()))
+        ));
+        openInventory(player, inventory);
+    }
+
+    private void openRecoveryConfirmation(Player player, RecoveryAction action) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SettingsHolder(player.getUniqueId(), Screen.RECOVERY_CONFIRM, action.name()),
+                InventoryType.DROPPER,
+                message("messages.recovery-gui-confirm-title")
+        );
+        fill(inventory);
+        inventory.setItem(CONFIRM_WARNING_SLOT, item(
+                material("items.confirm-warning-material", Material.REDSTONE_TORCH),
+                action.warningNamePath(),
+                List.of(line(action.warningLorePath(), Map.of()))
+        ));
+        inventory.setItem(CONFIRM_CANCEL_SLOT, item(
+                material("items.cancel-material", Material.RED_DYE),
+                "messages.recovery-gui-confirm-cancel-name",
+                List.of(line("messages.recovery-gui-confirm-cancel-lore", Map.of()))
+        ));
+        inventory.setItem(CONFIRM_INFO_SLOT, item(
+                material("items.recovery-info-material", Material.SHIELD),
+                action.infoNamePath(),
+                List.of(line(action.infoLorePath(), Map.of()))
+        ));
+        inventory.setItem(CONFIRM_ACCEPT_SLOT, item(
+                material("items.confirm-material", Material.LIME_DYE),
+                "messages.recovery-gui-confirm-accept-name",
+                List.of(line("messages.recovery-gui-confirm-accept-lore", Map.of()))
+        ));
+        inventory.setItem(CONFIRM_BACK_SLOT, recoveryBackItem());
+        inventory.setItem(CONFIRM_CLOSE_SLOT, item(
+                material("items.close-material", Material.BARRIER),
+                "messages.player-settings-close-name",
+                List.of(line("messages.player-settings-close-lore", Map.of()))
+        ));
+        openInventory(player, inventory);
+    }
+
     private void openAccountInfo(Player player) {
         if (!canOpen(player)) return;
 
@@ -567,6 +760,9 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             case PASSWORD -> handlePasswordClick(player, slot);
             case PIN -> handlePinClick(player, slot);
             case TWO_FACTOR -> handleTwoFactorClick(player, slot);
+            case RECOVERY -> handleRecoveryClick(player, slot);
+            case RECOVERY_METHOD -> handleRecoveryMethodClick(player, slot);
+            case RECOVERY_CONFIRM -> handleRecoveryConfirmationClick(player, slot, holder.context());
         }
     }
 
@@ -594,6 +790,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             openPinManagement(player);
         } else if (slot == TWO_FACTOR_SLOT) {
             openTwoFactorManagement(player);
+        } else if (List.of(SECURITY_QUESTION_SLOT, RECOVERY_SLOT, BACKUP_CODES_SLOT).contains(slot)) {
+            openRecoveryManagement(player);
         } else if (slot == ACCOUNT_INFO_SLOT) {
             openAccountInfo(player);
         } else if (slot == REFRESH_SLOT) {
@@ -601,13 +799,10 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             openMain(player);
         } else if (slot == CLOSE_SLOT) {
             player.closeInventory();
-        } else if (List.of(SECURITY_QUESTION_SLOT, RECOVERY_SLOT, BACKUP_CODES_SLOT, SESSION_SLOT).contains(slot)) {
+        } else if (slot == SESSION_SLOT) {
             String version = switch (slot) {
-                case PASSWORD_SLOT -> "v0.1.5";
-                case PIN_SLOT -> "v0.1.6";
-                case TWO_FACTOR_SLOT -> "v0.1.7";
                 case SESSION_SLOT -> "v0.1.9";
-                default -> "v0.1.8";
+                default -> "-";
             };
             plugin.sendMessage(player, "messages.player-settings-coming-soon", true, Map.of("version", version));
         }
@@ -714,6 +909,276 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         }
     }
 
+    private void handleRecoveryClick(Player player, int slot) {
+        if (slot == RECOVERY_BACK_SLOT) {
+            openMain(player);
+        } else if (slot == RECOVERY_CLOSE_SLOT) {
+            player.closeInventory();
+        } else if (slot == RECOVERY_REFRESH_SLOT || slot == RECOVERY_STATUS_SLOT) {
+            plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
+            openRecoveryManagement(player);
+        } else if (slot == RECOVERY_QUESTION_SLOT) {
+            if (!recoveryFeatureEnabled(player, "recovery.security-questions.enabled", "messages.security-question-disabled")) return;
+            long remaining = plugin.getSecurityCooldownRemainingMillis(player, "security-question-change");
+            if (remaining > 0L) {
+                sendSecurityCooldown(player, remaining);
+                return;
+            }
+            openRecoveryConfirmation(player, RecoveryAction.SECURITY_QUESTION);
+        } else if (slot == RECOVERY_METHOD_SLOT) {
+            if (!recoveryFeatureEnabled(player, null, "messages.recovery-gui-system-disabled")) return;
+            openRecoveryMethodSelection(player);
+        } else if (slot == RECOVERY_BACKUP_CODES_SLOT) {
+            if (!recoveryFeatureEnabled(player, "recovery.backup-codes.enabled", "messages.backup-codes-disabled")) return;
+            long remaining = plugin.getSecurityCooldownRemainingMillis(player, "backup-code-generate");
+            if (remaining > 0L) {
+                sendSecurityCooldown(player, remaining);
+                return;
+            }
+            openRecoveryConfirmation(player, RecoveryAction.BACKUP_CODES);
+        }
+    }
+
+    private void handleRecoveryMethodClick(Player player, int slot) {
+        if (slot == RECOVERY_METHOD_BACK_SLOT) {
+            openRecoveryManagement(player);
+        } else if (slot == RECOVERY_METHOD_CLOSE_SLOT) {
+            player.closeInventory();
+        } else if (slot == RECOVERY_METHOD_REFRESH_SLOT) {
+            plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
+            openRecoveryMethodSelection(player);
+        } else if (slot == RECOVERY_METHOD_STATUS_SLOT) {
+            openRecoveryMethodSelection(player);
+        } else if (slot == RECOVERY_METHOD_QUESTION_SLOT) {
+            prepareRecoveryMethodChange(player, "question");
+        } else if (slot == RECOVERY_METHOD_BACKUP_SLOT) {
+            prepareRecoveryMethodChange(player, "backup-code");
+        }
+    }
+
+    private void prepareRecoveryMethodChange(Player player, String method) {
+        if (!recoveryFeatureEnabled(player, null, "messages.recovery-gui-system-disabled")) return;
+        AccountStatus status = plugin.getAccountStatus(player.getName());
+        if (!status.found()) {
+            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            return;
+        }
+        boolean question = method.equals("question");
+        boolean featureEnabled = plugin.getConfig().getBoolean(
+                question ? "recovery.security-questions.enabled" : "recovery.backup-codes.enabled", true);
+        boolean available = featureEnabled && (question ? status.securityQuestionSet() : status.backupCodeCount() > 0);
+        if (!available) {
+            plugin.sendMessage(player, question
+                    ? "messages.recovery-gui-method-question-unavailable"
+                    : "messages.recovery-gui-method-backup-unavailable", true);
+            return;
+        }
+        if (status.recoveryMethod().equalsIgnoreCase(method)) {
+            plugin.sendMessage(player, "messages.recovery-gui-method-already-selected", true,
+                    Map.of("method", method));
+            return;
+        }
+        long remaining = plugin.getSecurityCooldownRemainingMillis(player, "recovery-method-change");
+        if (remaining > 0L) {
+            sendSecurityCooldown(player, remaining);
+            return;
+        }
+        openRecoveryConfirmation(player, question
+                ? RecoveryAction.METHOD_QUESTION
+                : RecoveryAction.METHOD_BACKUP);
+    }
+
+    private void handleRecoveryConfirmationClick(Player player, int slot, String context) {
+        RecoveryAction action;
+        try {
+            action = RecoveryAction.valueOf(context);
+        } catch (IllegalArgumentException ignored) {
+            openRecoveryManagement(player);
+            return;
+        }
+
+        if (slot == CONFIRM_CLOSE_SLOT) {
+            player.closeInventory();
+        } else if (slot == CONFIRM_CANCEL_SLOT || slot == CONFIRM_BACK_SLOT) {
+            openConfirmationOrigin(player, action);
+        } else if (slot == CONFIRM_ACCEPT_SLOT) {
+            switch (action) {
+                case SECURITY_QUESTION -> startSecurityQuestionInput(player);
+                case BACKUP_CODES -> generateBackupCodesFromGui(player);
+                case METHOD_QUESTION -> applyRecoveryMethod(player, "question");
+                case METHOD_BACKUP -> applyRecoveryMethod(player, "backup-code");
+            }
+        }
+    }
+
+    private void openConfirmationOrigin(Player player, RecoveryAction action) {
+        if (action == RecoveryAction.METHOD_QUESTION || action == RecoveryAction.METHOD_BACKUP) {
+            openRecoveryMethodSelection(player);
+        } else {
+            openRecoveryManagement(player);
+        }
+    }
+
+    private void startSecurityQuestionInput(Player player) {
+        if (!recoveryFeatureEnabled(player, "recovery.security-questions.enabled", "messages.security-question-disabled")) return;
+        long remaining = plugin.getSecurityCooldownRemainingMillis(player, "security-question-change");
+        if (remaining > 0L) {
+            sendSecurityCooldown(player, remaining);
+            openRecoveryManagement(player);
+            return;
+        }
+        if (plugin.getChatInputManager().hasSession(player)) {
+            plugin.sendMessage(player, "messages.chat-input-already-active", true);
+            openRecoveryManagement(player);
+            return;
+        }
+
+        Aethelguard.SecurityQuestion question = plugin.createPendingSecurityQuestion(player);
+        Runnable returnToGui = () -> {
+            plugin.clearPendingSecurityQuestion(player.getUniqueId());
+            if (player.isOnline()) openRecoveryManagement(player);
+        };
+        switchingScreens.add(player.getUniqueId());
+        player.closeInventory();
+        boolean started = plugin.getChatInputManager().start(player, recoveryInputOptions(
+                () -> {
+                    plugin.sendMessage(player, "messages.recovery-gui-question-input-question", true,
+                            Map.of("question", question.text()));
+                    plugin.sendMessage(player, "messages.recovery-gui-question-input-prompt", true);
+                    plugin.sendMessage(player, "messages.recovery-gui-input-controls", true);
+                },
+                input -> {
+                    if (input.isBlank() || input.length() > 256) {
+                        plugin.sendMessage(player, "messages.recovery-gui-question-input-invalid", true);
+                        plugin.sendMessage(player, "messages.recovery-gui-question-input-prompt", true);
+                        return;
+                    }
+                    if (!plugin.confirmSecurityQuestion(player, input)) {
+                        plugin.sendMessage(player, "messages.recovery-gui-question-save-error", true);
+                        plugin.sendMessage(player, "messages.recovery-gui-question-input-prompt", true);
+                        return;
+                    }
+                    plugin.markSecurityCooldown(player, "security-question-change");
+                    plugin.getChatInputManager().complete(player);
+                    plugin.sendMessage(player, "messages.security-question-saved", true);
+                    plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
+                    if (player.isOnline()) openRecoveryManagement(player);
+                },
+                returnToGui
+        ));
+        if (!started) {
+            plugin.clearPendingSecurityQuestion(player.getUniqueId());
+            if (player.isOnline()) openRecoveryManagement(player);
+        }
+    }
+
+    private ChatInputManager.ChatInputOptions recoveryInputOptions(
+            Runnable prompt, java.util.function.Consumer<String> onInput, Runnable returnToGui) {
+        Set<String> cancelWords = new HashSet<>(
+                plugin.getGuiConfig().getStringList("player-settings.recovery-input.cancel-words"));
+        if (cancelWords.isEmpty()) {
+            cancelWords.addAll(Set.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"));
+        }
+        return new ChatInputManager.ChatInputOptions(
+                prompt,
+                cancelWords,
+                Math.max(0, plugin.getGuiConfig().getInt("player-settings.recovery-input.clear-chat-lines", 80)),
+                Math.max(0, plugin.getGuiConfig().getInt("player-settings.recovery-input.timeout-seconds", 60)),
+                plugin.getGuiConfig().getBoolean("player-settings.recovery-input.hide-incoming-chat", true),
+                plugin.getGuiConfig().getBoolean("player-settings.recovery-input.block-commands", true),
+                "messages.recovery-gui-input-timeout",
+                "messages.chat-input-command-blocked",
+                onInput,
+                returnToGui,
+                returnToGui
+        );
+    }
+
+    private void applyRecoveryMethod(Player player, String method) {
+        AccountStatus status = plugin.getAccountStatus(player.getName());
+        if (!status.found()) {
+            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            openRecoveryManagement(player);
+            return;
+        }
+        boolean question = method.equals("question");
+        boolean available = plugin.getConfig().getBoolean("recovery.enabled", true)
+                && plugin.getConfig().getBoolean(question
+                        ? "recovery.security-questions.enabled"
+                        : "recovery.backup-codes.enabled", true)
+                && (question ? status.securityQuestionSet() : status.backupCodeCount() > 0);
+        if (!available) {
+            plugin.sendMessage(player, question
+                    ? "messages.recovery-gui-method-question-unavailable"
+                    : "messages.recovery-gui-method-backup-unavailable", true);
+            openRecoveryMethodSelection(player);
+            return;
+        }
+        if (status.recoveryMethod().equalsIgnoreCase(method)) {
+            plugin.sendMessage(player, "messages.recovery-gui-method-already-selected", true,
+                    Map.of("method", method));
+            openRecoveryMethodSelection(player);
+            return;
+        }
+        long remaining = plugin.getSecurityCooldownRemainingMillis(player, "recovery-method-change");
+        if (remaining > 0L) {
+            sendSecurityCooldown(player, remaining);
+            openRecoveryMethodSelection(player);
+            return;
+        }
+        if (plugin.setRecoveryMethod(player.getUniqueId(), method)) {
+            plugin.markSecurityCooldown(player, "recovery-method-change");
+            plugin.sendMessage(player, "messages.recovery-method-set", true, Map.of("method", method));
+            plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
+            openRecoveryManagement(player);
+        } else {
+            plugin.sendMessage(player, "messages.recovery-method-error", true);
+            openRecoveryMethodSelection(player);
+        }
+    }
+
+    private void generateBackupCodesFromGui(Player player) {
+        if (!recoveryFeatureEnabled(player, "recovery.backup-codes.enabled", "messages.backup-codes-disabled")) return;
+        long remaining = plugin.getSecurityCooldownRemainingMillis(player, "backup-code-generate");
+        if (remaining > 0L) {
+            sendSecurityCooldown(player, remaining);
+            openRecoveryManagement(player);
+            return;
+        }
+        switchingScreens.add(player.getUniqueId());
+        player.closeInventory();
+        int clearLines = Math.max(0,
+                plugin.getGuiConfig().getInt("player-settings.recovery-input.clear-chat-lines", 80));
+        for (int i = 0; i < clearLines; i++) {
+            player.sendMessage("");
+        }
+        List<String> codes = plugin.generateBackupCodes(player);
+        if (codes.isEmpty()) {
+            plugin.sendMessage(player, "messages.backup-codes-error", true);
+            if (player.isOnline()) openRecoveryManagement(player);
+            return;
+        }
+        plugin.markSecurityCooldown(player, "backup-code-generate");
+        plugin.sendMessage(player, "messages.backup-codes-generated", true,
+                Map.of("codes", String.join(", ", codes)));
+        plugin.sendMessage(player, "messages.recovery-gui-backup-generated-help", true);
+        plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
+    }
+
+    private boolean recoveryFeatureEnabled(Player player, String featurePath, String disabledMessagePath) {
+        if (!plugin.getConfig().getBoolean("recovery.enabled", true)
+                || (featurePath != null && !plugin.getConfig().getBoolean(featurePath, true))) {
+            plugin.sendMessage(player, disabledMessagePath, true);
+            return false;
+        }
+        return true;
+    }
+
+    private void sendSecurityCooldown(Player player, long remaining) {
+        plugin.sendMessage(player, "messages.security-cooldown-active", true,
+                Map.of("time", plugin.formatDuration(remaining)));
+    }
+
     private ItemStack profileItem(Player player, AccountStatus status) {
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         ItemMeta meta = item.getItemMeta();
@@ -738,6 +1203,14 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 material("items.back-material", Material.ARROW),
                 "messages.player-settings-back-name",
                 List.of(line("messages.player-settings-back-lore", Map.of()))
+        );
+    }
+
+    private ItemStack recoveryBackItem() {
+        return item(
+                material("items.back-material", Material.ARROW),
+                "messages.player-settings-back-name",
+                List.of(line("messages.recovery-gui-back-lore", Map.of()))
         );
     }
 
@@ -830,10 +1303,61 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         ACCOUNT_INFO,
         PASSWORD,
         PIN,
-        TWO_FACTOR
+        TWO_FACTOR,
+        RECOVERY,
+        RECOVERY_METHOD,
+        RECOVERY_CONFIRM
     }
 
-    private record SettingsHolder(UUID uuid, Screen screen) implements InventoryHolder {
+    private enum RecoveryAction {
+        SECURITY_QUESTION(
+                "messages.recovery-gui-confirm-question-warning-name",
+                "messages.recovery-gui-confirm-question-warning-lore",
+                "messages.recovery-gui-confirm-question-info-name",
+                "messages.recovery-gui-confirm-question-info-lore"
+        ),
+        METHOD_QUESTION(
+                "messages.recovery-gui-confirm-method-warning-name",
+                "messages.recovery-gui-confirm-method-warning-lore",
+                "messages.recovery-gui-method-question-name",
+                "messages.recovery-gui-confirm-method-question-info"
+        ),
+        METHOD_BACKUP(
+                "messages.recovery-gui-confirm-method-warning-name",
+                "messages.recovery-gui-confirm-method-warning-lore",
+                "messages.recovery-gui-method-backup-name",
+                "messages.recovery-gui-confirm-method-backup-info"
+        ),
+        BACKUP_CODES(
+                "messages.recovery-gui-confirm-backup-warning-name",
+                "messages.recovery-gui-confirm-backup-warning-lore",
+                "messages.recovery-gui-confirm-backup-info-name",
+                "messages.recovery-gui-confirm-backup-info-lore"
+        );
+
+        private final String warningNamePath;
+        private final String warningLorePath;
+        private final String infoNamePath;
+        private final String infoLorePath;
+
+        RecoveryAction(String warningNamePath, String warningLorePath, String infoNamePath, String infoLorePath) {
+            this.warningNamePath = warningNamePath;
+            this.warningLorePath = warningLorePath;
+            this.infoNamePath = infoNamePath;
+            this.infoLorePath = infoLorePath;
+        }
+
+        private String warningNamePath() { return warningNamePath; }
+        private String warningLorePath() { return warningLorePath; }
+        private String infoNamePath() { return infoNamePath; }
+        private String infoLorePath() { return infoLorePath; }
+    }
+
+    private record SettingsHolder(UUID uuid, Screen screen, String context) implements InventoryHolder {
+        private SettingsHolder(UUID uuid, Screen screen) {
+            this(uuid, screen, "");
+        }
+
         @Override
         public Inventory getInventory() {
             return null;

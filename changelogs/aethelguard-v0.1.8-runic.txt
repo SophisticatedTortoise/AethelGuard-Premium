@@ -1,0 +1,93 @@
+Aethelguard Premium v0.1.8-runic
+Internal version: v0.1.8.0
+Public release: v0.1.8-runic
+Release family: Ara update
+Update track: v0.1 Identity UX
+Ara update: Recovery GUI Controls
+Codename: Runic
+
+Summary
+- Added a 27-slot Recovery Management GUI with the approved 4/11/13/15/20/22/24 layout.
+- Connected the Security Question, Recovery Method and Backup Codes items on the main account-security screen.
+- Added a compact recovery-method selector with prerequisite and current-selection indicators.
+- Added a shared 3x3 confirmation screen for security-question changes, method changes and backup-code replacement.
+- Added protected security-question answer input with hidden incoming chat, command blocking, cancel words and timeout return.
+- Security-question answers are consumed from chat without broadcasting them or placing them in command logs.
+- Added safe replacement of an existing security question through the Premium GUI flow.
+- Added backup-code generation and regeneration warnings; old codes are replaced only after confirmation.
+- New backup codes are shown only to the owning player and remain stored as BCrypt hashes.
+- Recovery methods cannot be selected until their security question or backup codes are available.
+- Revalidates recovery state, prerequisites and cooldowns when protected actions are confirmed.
+- Preserves existing YAML and MySQL account storage behavior.
+
+New GUI keys
+- player-settings.items.recovery-status-material
+- player-settings.items.recovery-question-material
+- player-settings.items.recovery-method-material
+- player-settings.items.recovery-backup-codes-material
+- player-settings.items.recovery-info-material
+- player-settings.items.confirm-warning-material
+- player-settings.items.confirm-material
+- player-settings.items.cancel-material
+- player-settings.recovery-input.clear-chat-lines
+- player-settings.recovery-input.timeout-seconds
+- player-settings.recovery-input.hide-incoming-chat
+- player-settings.recovery-input.block-commands
+- player-settings.recovery-input.cancel-words
+
+New message keys
+- messages.recovery-gui-title
+- messages.recovery-gui-main-click
+- messages.recovery-gui-status-name
+- messages.recovery-gui-system-status
+- messages.recovery-gui-feature-status
+- messages.recovery-gui-question-name
+- messages.recovery-gui-question-setup-lore
+- messages.recovery-gui-question-change-lore
+- messages.recovery-gui-method-name
+- messages.recovery-gui-method-lore
+- messages.recovery-gui-backup-name
+- messages.recovery-gui-backup-generate-lore
+- messages.recovery-gui-backup-regenerate-lore
+- messages.recovery-gui-method-title
+- messages.recovery-gui-method-status-name
+- messages.recovery-gui-method-question-name
+- messages.recovery-gui-method-backup-name
+- messages.recovery-gui-method-info-name
+- messages.recovery-gui-method-info-lore-one
+- messages.recovery-gui-method-info-lore-two
+- messages.recovery-gui-confirm-title
+- messages.recovery-gui-confirm-cancel-name
+- messages.recovery-gui-confirm-cancel-lore
+- messages.recovery-gui-confirm-accept-name
+- messages.recovery-gui-confirm-accept-lore
+- messages.recovery-gui-confirm-question-warning-name
+- messages.recovery-gui-confirm-question-warning-lore
+- messages.recovery-gui-confirm-question-info-name
+- messages.recovery-gui-confirm-question-info-lore
+- messages.recovery-gui-confirm-method-warning-name
+- messages.recovery-gui-confirm-method-warning-lore
+- messages.recovery-gui-confirm-method-question-info
+- messages.recovery-gui-confirm-method-backup-info
+- messages.recovery-gui-confirm-backup-warning-name
+- messages.recovery-gui-confirm-backup-warning-lore
+- messages.recovery-gui-confirm-backup-info-name
+- messages.recovery-gui-confirm-backup-info-lore
+- messages.recovery-gui-back-lore
+- messages.recovery-gui-system-disabled
+- messages.recovery-gui-method-question-unavailable
+- messages.recovery-gui-method-backup-unavailable
+- messages.recovery-gui-method-already-selected
+- messages.recovery-gui-question-input-question
+- messages.recovery-gui-question-input-prompt
+- messages.recovery-gui-input-controls
+- messages.recovery-gui-question-input-invalid
+- messages.recovery-gui-question-save-error
+- messages.recovery-gui-input-timeout
+- messages.recovery-gui-backup-generated-help
+
+Validation
+- Java compilation completed successfully against Paper 1.21.11 API.
+- EN/TR language templates contain identical key and placeholder sets.
+- Message-path, GUI-material, UTF-8 mojibake and Git whitespace scans passed.
+- Full release build and JAR metadata verification completed; in-game GUI validation remains manual.
