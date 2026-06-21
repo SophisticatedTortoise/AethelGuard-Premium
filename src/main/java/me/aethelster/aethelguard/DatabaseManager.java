@@ -80,6 +80,7 @@ public class DatabaseManager {
                 "security_question_hash VARCHAR(255) DEFAULT NULL," +
                 "recovery_method VARCHAR(32) DEFAULT 'question'," +
                 "backup_code_hashes TEXT DEFAULT NULL," +
+                "session_auto_login_enabled BOOLEAN DEFAULT TRUE," +
                 "security_cooldowns TEXT DEFAULT NULL" +
                 ");";
 
@@ -117,6 +118,7 @@ public class DatabaseManager {
         addColumnIfMissing(stmt, table, "security_question_hash VARCHAR(255) DEFAULT NULL");
         addColumnIfMissing(stmt, table, "recovery_method VARCHAR(32) DEFAULT 'question'");
         addColumnIfMissing(stmt, table, "backup_code_hashes TEXT DEFAULT NULL");
+        addColumnIfMissing(stmt, table, "session_auto_login_enabled BOOLEAN DEFAULT TRUE");
         addColumnIfMissing(stmt, table, "security_cooldowns TEXT DEFAULT NULL");
     }
 

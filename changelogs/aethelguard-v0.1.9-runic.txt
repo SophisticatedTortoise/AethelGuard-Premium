@@ -1,0 +1,46 @@
+Aethelguard Premium v0.1.9-runic
+Internal version: v0.1.9.0
+Public release: v0.1.9-runic
+Release family: Intermediate update
+Update track: v0.1 Identity UX
+Update: Session / Auto Login Controls
+Codename: Runic
+
+Summary
+- Added a 27-slot Session / Auto Login Management GUI.
+- Players can view the server session policy, their auto-login preference, active-session state and remaining time.
+- Players can toggle their auto-login preference when server policy permits it.
+- Enabling auto login immediately creates a fresh session from the authenticated GUI context.
+- Disabling auto login immediately revokes the player's current session.
+- Players can explicitly revoke their current active session from the GUI.
+- Added persistent per-account auto-login preferences for YAML and MySQL storage.
+- Added a server policy key controlling whether players may manage their own auto-login preference.
+- Added refresh feedback settings for the Session Management GUI.
+- Added crash-safe inventory hiding to every Account Security GUI.
+- Inventory contents are snapshotted to disk before hiding and restored on final close, sensitive chat transitions, quit, reload and disable.
+- GUI-to-GUI navigation retains one snapshot so inventory contents do not flash between screens.
+- Restart recovery restores an unambiguous snapshot only after authentication; conflicting data is quarantined without overwriting the live inventory.
+- Items received while a GUI is open are merged back safely, with overflow dropped at the player's location.
+- Removed obsolete EN/TR chat instructions that still claimed commands were displayed on the bossbar.
+- Added an exact-legacy-text migration so existing default language files are corrected without overwriting customized messages.
+
+New config keys
+- config.yml: sessions.allow-player-control (default: true)
+- gui.yml: player-settings.inventory-hiding.enabled (default: true)
+- gui.yml: player-settings.items.session-status-material
+- gui.yml: player-settings.items.session-auto-login-enabled-material
+- gui.yml: player-settings.items.session-auto-login-disabled-material
+- gui.yml: player-settings.items.session-active-material
+- gui.yml: player-settings.items.session-inactive-material
+- gui.yml: player-settings.items.session-revoke-material
+- gui.yml: player-settings.refresh-feedback.guis.session-management.enabled (default: false)
+- gui.yml: player-settings.refresh-feedback.guis.session-management.fill-material
+- gui.yml: player-settings.refresh-feedback.guis.session-management.duration-seconds
+
+Validation
+- Maven test lifecycle and Java compilation completed successfully against Paper 1.21.11 API.
+- EN/TR language templates contain identical 525-key and placeholder sets.
+- GUI and main-config templates contain every new migration default in their intended sections.
+- Git whitespace validation passed.
+- Full release build, local JAR/changelog archive and JAR metadata verification completed.
+- Manual in-game GUI, restart-recovery and YAML/MySQL integration tests are recommended on a test server.

@@ -72,6 +72,24 @@ Bir ara veya latest release yayinlanmadan once su kontroller tamamlanacak:
 - Console languages kontrolu.
 - Build changelog dosyasinin olusturulmasi veya guncellenmesi.
 
+## Build Changelog Archive
+
+- Free surumdeki yerel build changelog duzeni Premium icin de zorunludur.
+- Her surumun kaynak changelog'u build oncesinde
+  `changelogs/aethelguard-<public-version>.txt` yolunda hazirlanir.
+- Changelog yalnizca bir onceki yayinlanan build'den mevcut build'e eklenen
+  ozellikleri, duzeltmeleri, yeni config/message key'lerini ve o build'in
+  dogrulamalarini icerir; eski surumlerin birikimli ozellik listesi yazilmaz.
+- Basarili package build'i kaynak changelog'un birebir kopyasini JAR arsivindeki
+  `jars/changelogs/aethelguard-<public-version>-changes.txt` yoluna koyar.
+- Kaynak changelog yoksa package build'i tamamlanmis sayilmaz ve build akisi
+  durdurulur; changelog sonradan hatirlanmak uzere atlanamaz.
+- Backup alinirken ayni `-changes.txt` dosyasi da ilgili version backup klasorunde
+  JAR'in yanina kopyalanir.
+- Eski JAR changelog'lari silinmez veya yeni build'in icerigiyle ezilmez.
+- Bu kural ilk kez `v0.1.9-runic` build'inde ve sonraki tum Premium build'lerde
+  uygulanir.
+
 ## Feature Workflow
 
 - Her ana kategori guncellemesine kodlamadan once sema cikarilacak.

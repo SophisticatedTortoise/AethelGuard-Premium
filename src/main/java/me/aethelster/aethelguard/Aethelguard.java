@@ -128,6 +128,7 @@ public final class Aethelguard extends JavaPlugin {
     private File soundsFile = null;
     private PinGui pinGui;
     private PlayerSettingsGui playerSettingsGui;
+    private PlayerGuiInventoryHandler playerGuiInventoryHandler;
     private ChatInputManager chatInputManager;
     private AuthListener authListener;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
@@ -588,7 +589,9 @@ public final class Aethelguard extends JavaPlugin {
         TwoFactorCommand twoFactorCommand = new TwoFactorCommand(this);
         pinGui = new PinGui(this, pinCommand);
         chatInputManager = new ChatInputManager(this);
-        playerSettingsGui = new PlayerSettingsGui(this, playerPasswordCommand, pinCommand, twoFactorCommand);
+        playerGuiInventoryHandler = new PlayerGuiInventoryHandler(this);
+        playerSettingsGui = new PlayerSettingsGui(
+                this, playerPasswordCommand, pinCommand, twoFactorCommand, playerGuiInventoryHandler);
 
         getCommand("register").setExecutor(authCommand);
         getCommand("login").setExecutor(authCommand);
@@ -617,6 +620,7 @@ public final class Aethelguard extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ChatListener(this), this);
         getServer().getPluginManager().registerEvents(chatInputManager, this);
         getServer().getPluginManager().registerEvents(pinGui, this);
+        getServer().getPluginManager().registerEvents(playerGuiInventoryHandler, this);
         getServer().getPluginManager().registerEvents(playerSettingsGui, this);
 
         reauthOnlinePlayersAfterReload();
@@ -629,6 +633,12 @@ public final class Aethelguard extends JavaPlugin {
         logInfo("Aethelguard sistemleri kapatılıyor...", "Safely shutting down Aethelguard systems...");
         if (chatInputManager != null) {
             chatInputManager.cancelAll();
+        }
+        if (playerSettingsGui != null) {
+            playerSettingsGui.closeAll();
+        }
+        if (playerGuiInventoryHandler != null) {
+            playerGuiInventoryHandler.restoreAll();
         }
         for (UUID uuid : unauthenticatedPlayers) {
             Player player = getServer().getPlayer(uuid);
@@ -893,6 +903,7 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("pin-gui.items.confirm-error-material", "RED_STAINED_GLASS_PANE"),
                 Map.entry("pin-gui.items.head-fallback-material", "STONE_BUTTON"),
                 Map.entry("player-settings.enabled", true),
+                Map.entry("player-settings.inventory-hiding.enabled", true),
                 Map.entry("player-settings.items.filler-material", "BLACK_STAINED_GLASS_PANE"),
                 Map.entry("player-settings.items.password-material", "NAME_TAG"),
                 Map.entry("player-settings.items.auth-mode-material", "COMPASS"),
@@ -931,6 +942,12 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.items.recovery-method-material", "TOTEM_OF_UNDYING"),
                 Map.entry("player-settings.items.recovery-backup-codes-material", "PAPER"),
                 Map.entry("player-settings.items.recovery-info-material", "SHIELD"),
+                Map.entry("player-settings.items.session-status-material", "CLOCK"),
+                Map.entry("player-settings.items.session-auto-login-enabled-material", "LIME_DYE"),
+                Map.entry("player-settings.items.session-auto-login-disabled-material", "GRAY_DYE"),
+                Map.entry("player-settings.items.session-active-material", "ENDER_EYE"),
+                Map.entry("player-settings.items.session-inactive-material", "ENDER_PEARL"),
+                Map.entry("player-settings.items.session-revoke-material", "REDSTONE"),
                 Map.entry("player-settings.items.confirm-warning-material", "REDSTONE_TORCH"),
                 Map.entry("player-settings.items.confirm-material", "LIME_DYE"),
                 Map.entry("player-settings.items.cancel-material", "RED_DYE"),
@@ -952,6 +969,9 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.refresh-feedback.guis.recovery-method.enabled", false),
                 Map.entry("player-settings.refresh-feedback.guis.recovery-method.fill-material", "ORANGE_STAINED_GLASS_PANE"),
                 Map.entry("player-settings.refresh-feedback.guis.recovery-method.duration-seconds", 1.0),
+                Map.entry("player-settings.refresh-feedback.guis.session-management.enabled", false),
+                Map.entry("player-settings.refresh-feedback.guis.session-management.fill-material", "CYAN_STAINED_GLASS_PANE"),
+                Map.entry("player-settings.refresh-feedback.guis.session-management.duration-seconds", 1.0),
                 Map.entry("player-settings.password-input.clear-chat-lines", 80),
                 Map.entry("player-settings.password-input.timeout-seconds", 60),
                 Map.entry("player-settings.password-input.hide-incoming-chat", true),
@@ -984,7 +1004,8 @@ public final class Aethelguard extends JavaPlugin {
                     "player-settings.refresh-feedback.guis.pin-management.enabled",
                     "player-settings.refresh-feedback.guis.two-factor.enabled",
                     "player-settings.refresh-feedback.guis.recovery-management.enabled",
-                    "player-settings.refresh-feedback.guis.recovery-method.enabled")) {
+                    "player-settings.refresh-feedback.guis.recovery-method.enabled",
+                    "player-settings.refresh-feedback.guis.session-management.enabled")) {
                 if (getGuiConfig().getBoolean(path, false)) {
                     getGuiConfig().set(path, false);
                     disabledRefreshFeedbackKeys.add(path);
@@ -1490,6 +1511,7 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("auth-settings.sessions.enabled", true),
                 Map.entry("auth-settings.sessions.duration-minutes", 10),
                 Map.entry("auth-settings.sessions.match-ip", true),
+                Map.entry("auth-settings.sessions.allow-player-control", true),
                 Map.entry("auth-settings.void-zone.x", 0.0),
                 Map.entry("auth-settings.void-zone.y", 1000.0),
                 Map.entry("auth-settings.void-zone.z", 0.0),
@@ -1747,6 +1769,7 @@ public final class Aethelguard extends JavaPlugin {
         paths.put("sessions.enabled", "auth-settings.sessions.enabled");
         paths.put("sessions.duration-minutes", "auth-settings.sessions.duration-minutes");
         paths.put("sessions.match-ip", "auth-settings.sessions.match-ip");
+        paths.put("sessions.allow-player-control", "auth-settings.sessions.allow-player-control");
 
         paths.put("void-zone.x", "auth-settings.void-zone.x");
         paths.put("void-zone.y", "auth-settings.void-zone.y");
@@ -1822,6 +1845,7 @@ public final class Aethelguard extends JavaPlugin {
 
     private boolean syncLanguageFileLayouts() {
         boolean changed = false;
+        changed |= migrateLegacyBossbarCommandMessages();
         changed |= syncYamlFamilyLayouts(
                 new File(getDataFolder(), "messages"),
                 "messages_",
@@ -1839,6 +1863,56 @@ public final class Aethelguard extends JavaPlugin {
                 () -> {
                 }
         );
+        return changed;
+    }
+
+    private boolean migrateLegacyBossbarCommandMessages() {
+        Map<String, List<Map.Entry<String, String>>> migrations = Map.of(
+                "messages_en.yml", List.of(
+                        Map.entry(
+                                "Read the code on your captcha map. Type the answer in chat or use the command shown on the bossbar.",
+                                "Read the code on your captcha map and type the answer directly in chat."),
+                        Map.entry(
+                                "Write your answer directly in chat to save it. You can also use the command shown on the bossbar.",
+                                "Write your answer directly in chat to save it."),
+                        Map.entry(
+                                "Type the answer in chat or use the command shown on the bossbar.",
+                                "Type the answer directly in chat.")
+                ),
+                "messages_tr.yml", List.of(
+                        Map.entry(
+                                "Captcha haritasındaki kodu okuyun. Cevabı chate yazın veya bossbarda görünen komutu kullanın.",
+                                "Captcha haritasındaki kodu okuyup cevabı doğrudan chate yazın."),
+                        Map.entry(
+                                "Kaydetmek için cevabınızı direkt chate yazın. İsterseniz bossbarda görünen komutu da kullanabilirsiniz.",
+                                "Kaydetmek için cevabınızı doğrudan chate yazın."),
+                        Map.entry(
+                                "Cevabı chate yazın veya bossbarda görünen komutu kullanın.",
+                                "Cevabı doğrudan chate yazın.")
+                )
+        );
+        boolean changed = false;
+        File directory = new File(getDataFolder(), "messages");
+        for (Map.Entry<String, List<Map.Entry<String, String>>> fileMigration : migrations.entrySet()) {
+            File file = new File(directory, fileMigration.getKey());
+            if (!file.exists()) continue;
+            try {
+                String current = java.nio.file.Files.readString(file.toPath(), StandardCharsets.UTF_8);
+                String migrated = current;
+                for (Map.Entry<String, String> replacement : fileMigration.getValue()) {
+                    migrated = migrated.replace(replacement.getKey(), replacement.getValue());
+                }
+                if (!migrated.equals(current)) {
+                    java.nio.file.Files.writeString(file.toPath(), migrated, StandardCharsets.UTF_8);
+                    changed = true;
+                }
+            } catch (IOException e) {
+                logWarning(
+                        file.getName() + " eski bossbar komut mesajlari guncellenemedi.",
+                        "Could not update legacy bossbar command messages in " + file.getName() + "."
+                );
+            }
+        }
         return changed;
     }
 
@@ -2580,6 +2654,7 @@ public final class Aethelguard extends JavaPlugin {
                     userConfig.getString("recovery.method", "question"),
                     userConfig.getString("security-question.answer-hash", null) != null,
                     userConfig.getStringList("backup-codes.hashes").size(),
+                    userConfig.getBoolean("sessions.auto-login-enabled", true),
                     userConfig.getString("created-at", "-"),
                     userConfig.getString("last-login", "-"),
                     userConfig.getString("security.last-wrong-attempt", "-"),
@@ -2604,7 +2679,7 @@ public final class Aethelguard extends JavaPlugin {
             if (conn == null) return AccountStatus.notFound(username, "MySQL");
 
             try (java.sql.PreparedStatement ps = conn.prepareStatement(
-                    "SELECT uuid, username, auth_mode, password_usable, pin_hash, totp_secret, recovery_method, security_question_hash, backup_code_hashes, created_at, last_login, last_wrong_attempt, last_ip, last_world, last_x, last_y, last_z, wrong_attempts_total, login_count " +
+                    "SELECT uuid, username, auth_mode, password_usable, pin_hash, totp_secret, recovery_method, security_question_hash, backup_code_hashes, session_auto_login_enabled, created_at, last_login, last_wrong_attempt, last_ip, last_world, last_x, last_y, last_z, wrong_attempts_total, login_count " +
                             "FROM " + getAuthTableName() + " WHERE LOWER(username) = LOWER(?) LIMIT 1;"
             )) {
                 ps.setString(1, username);
@@ -2624,6 +2699,7 @@ public final class Aethelguard extends JavaPlugin {
                             stringOrDash(rs.getString("recovery_method")),
                             rs.getString("security_question_hash") != null && !rs.getString("security_question_hash").isBlank(),
                             countStoredBackupCodes(rs.getString("backup_code_hashes")),
+                            rs.getBoolean("session_auto_login_enabled"),
                             stringOrDash(rs.getString("created_at")),
                             stringOrDash(rs.getString("last_login")),
                             stringOrDash(rs.getString("last_wrong_attempt")),
@@ -2644,7 +2720,7 @@ public final class Aethelguard extends JavaPlugin {
 
     private AccountStatus buildAccountStatus(String username, UUID uuid, String storage, String authMode, boolean passwordUsable,
                                              boolean pinSet, boolean twoFactorEnabled, String recoveryMethod,
-                                             boolean securityQuestionSet, int backupCodeCount, String createdAt,
+                                             boolean securityQuestionSet, int backupCodeCount, boolean autoLoginEnabled, String createdAt,
                                              String lastLogin, String lastWrongAttempt, String lastIp,
                                              String lastWorld, String lastLocation, int totalWrongAttempts, int loginCount) {
         Player onlinePlayer = uuid == null ? getServer().getPlayerExact(username) : getServer().getPlayer(uuid);
@@ -2655,7 +2731,7 @@ public final class Aethelguard extends JavaPlugin {
         int currentPinAttempts = uuid == null ? 0 : wrongPinAttempts.getOrDefault(uuid, 0);
         boolean temporaryLockout = uuid != null && isTemporarilyAuthLocked(uuid);
         String temporaryLockoutRemaining = temporaryLockout ? formatDuration(getTemporaryAuthLockoutRemainingMillis(uuid)) : "-";
-        boolean activeSession = uuid != null && authSessions.containsKey(uuid);
+        boolean activeSession = uuid != null && hasActiveAuthSession(uuid);
 
         return new AccountStatus(
                 true,
@@ -2666,6 +2742,7 @@ public final class Aethelguard extends JavaPlugin {
                 authenticated,
                 waitingAuth,
                 activeSession,
+                autoLoginEnabled,
                 temporaryLockout,
                 temporaryLockoutRemaining,
                 stringOrDash(authMode).toUpperCase(Locale.ROOT),
@@ -4448,6 +4525,10 @@ public final class Aethelguard extends JavaPlugin {
 
     public void rememberAuthSession(Player player) {
         if (!getConfig().getBoolean("auth-settings.sessions.enabled", true)) return;
+        if (!isPlayerAutoLoginEnabled(player.getUniqueId())) {
+            authSessions.remove(player.getUniqueId());
+            return;
+        }
 
         String ipAddress = player.getAddress() == null
                 ? "UNKNOWN"
@@ -4475,6 +4556,55 @@ public final class Aethelguard extends JavaPlugin {
         return authSessions.remove(uuid) != null;
     }
 
+    public boolean hasActiveAuthSession(UUID uuid) {
+        removeExpiredAuthSessions();
+        return authSessions.containsKey(uuid);
+    }
+
+    public String getAuthSessionRemaining(UUID uuid) {
+        removeExpiredAuthSessions();
+        AuthSession session = authSessions.get(uuid);
+        return session == null ? "-" : formatDuration(Math.max(0L, session.expiresAt() - System.currentTimeMillis()));
+    }
+
+    public boolean isPlayerAutoLoginEnabled(UUID uuid) {
+        if (!getConfig().getBoolean("database.enabled", false)) {
+            File userFile = new File(getLocalUsersFolder(), uuid + ".yml");
+            if (!userFile.exists()) return true;
+            return YamlConfiguration.loadConfiguration(userFile)
+                    .getBoolean("sessions.auto-login-enabled", true);
+        }
+        String value = getAccountString(uuid, "sessions.auto-login-enabled", "session_auto_login_enabled");
+        return value == null || value.isBlank() || value.equalsIgnoreCase("true") || value.equals("1");
+    }
+
+    public boolean setPlayerAutoLoginEnabled(UUID uuid, boolean enabled) {
+        boolean updated;
+        if (!getConfig().getBoolean("database.enabled", false)) {
+            File userFile = new File(getLocalUsersFolder(), uuid + ".yml");
+            if (!userFile.exists()) return false;
+            FileConfiguration config = YamlConfiguration.loadConfiguration(userFile);
+            config.set("sessions.auto-login-enabled", enabled);
+            try {
+                config.save(userFile);
+                updated = true;
+            } catch (IOException ignored) {
+                updated = false;
+            }
+        } else {
+            updated = setAccountString(uuid, "sessions.auto-login-enabled",
+                    String.valueOf(enabled), "session_auto_login_enabled");
+        }
+        if (updated && !enabled) {
+            authSessions.remove(uuid);
+        }
+        return updated;
+    }
+
+    public boolean canPlayerControlAutoLogin() {
+        return getConfig().getBoolean("auth-settings.sessions.allow-player-control", true);
+    }
+
     public int clearAllAuthSessions() {
         int count = authSessions.size();
         authSessions.clear();
@@ -4488,6 +4618,10 @@ public final class Aethelguard extends JavaPlugin {
 
     public boolean consumeValidAuthSession(Player player) {
         if (!getConfig().getBoolean("auth-settings.sessions.enabled", true)) return false;
+        if (!isPlayerAutoLoginEnabled(player.getUniqueId())) {
+            authSessions.remove(player.getUniqueId());
+            return false;
+        }
 
         AuthSession session = authSessions.get(player.getUniqueId());
         if (session == null) return false;

@@ -236,6 +236,9 @@ sessions:
   duration-minutes: 10
   # true: auto-login only works from the same IP address.
   match-ip: true
+  # Allows players to enable/disable their own auto-login preference from Account Security.
+  # Disabling it also revokes the player's currently active session.
+  allow-player-control: true
 
 # ───────────────────── [ AUTH FLOW SETTINGS ] ───────────────────
 auth-flow:

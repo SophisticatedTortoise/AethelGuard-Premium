@@ -38,6 +38,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int PASSWORD_SIZE = 27;
     private static final int PIN_MANAGEMENT_SIZE = 45;
     private static final int RECOVERY_SIZE = 27;
+    private static final int SESSION_MANAGEMENT_SIZE = 27;
 
     private static final int PROFILE_SLOT = 4;
     private static final int PASSWORD_SLOT = 10;
@@ -88,6 +89,13 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int RECOVERY_BACK_SLOT = 20;
     private static final int RECOVERY_REFRESH_SLOT = 22;
     private static final int RECOVERY_CLOSE_SLOT = 24;
+    private static final int SESSION_STATUS_SLOT = 4;
+    private static final int SESSION_AUTO_LOGIN_SLOT = 10;
+    private static final int SESSION_ACTIVE_SLOT = 12;
+    private static final int SESSION_REVOKE_SLOT = 14;
+    private static final int SESSION_BACK_SLOT = 20;
+    private static final int SESSION_REFRESH_SLOT = 22;
+    private static final int SESSION_CLOSE_SLOT = 24;
     private static final int RECOVERY_METHOD_STATUS_SLOT = 1;
     private static final int RECOVERY_METHOD_QUESTION_SLOT = 3;
     private static final int RECOVERY_METHOD_INFO_SLOT = 4;
@@ -106,15 +114,18 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private final PlayerPasswordCommand playerPasswordCommand;
     private final PinCommand pinCommand;
     private final TwoFactorCommand twoFactorCommand;
+    private final PlayerGuiInventoryHandler inventoryHandler;
     private final Set<UUID> switchingScreens = new HashSet<>();
     private final Map<UUID, BukkitTask> refreshFeedbackTasks = new HashMap<>();
 
     public PlayerSettingsGui(Aethelguard plugin, PlayerPasswordCommand playerPasswordCommand,
-                             PinCommand pinCommand, TwoFactorCommand twoFactorCommand) {
+                             PinCommand pinCommand, TwoFactorCommand twoFactorCommand,
+                             PlayerGuiInventoryHandler inventoryHandler) {
         this.plugin = plugin;
         this.playerPasswordCommand = playerPasswordCommand;
         this.pinCommand = pinCommand;
         this.twoFactorCommand = twoFactorCommand;
+        this.inventoryHandler = inventoryHandler;
     }
 
     @Override
@@ -134,6 +145,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         refreshFeedbackTasks.clear();
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof SettingsHolder) {
+                inventoryHandler.restore(player);
                 switchingScreens.add(player.getUniqueId());
                 player.closeInventory();
             }
@@ -212,11 +224,12 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 material("items.session-material", Material.CLOCK),
                 "messages.player-settings-session-name",
                 List.of(line("messages.player-settings-session-system",
-                                Map.of("status", state(plugin.getConfig().getBoolean("sessions.enabled", true)))),
+                                Map.of("status", state(plugin.getConfig().getBoolean("auth-settings.sessions.enabled", true)))),
                         line("messages.player-settings-session-active",
                                 Map.of("status", state(status.activeSession()))),
-                        line("messages.player-settings-future-page",
-                                Map.of("version", "v0.1.9")))
+                        line("messages.player-settings-session-auto-login",
+                                Map.of("status", state(status.autoLoginEnabled()))),
+                        line("messages.session-gui-main-click", Map.of()))
         ));
         inventory.setItem(ACCOUNT_INFO_SLOT, item(
                 material("items.account-info-material", Material.BOOK),
@@ -542,6 +555,80 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         openInventory(player, inventory);
     }
 
+    private void openSessionManagement(Player player) {
+        if (!canOpen(player)) return;
+
+        AccountStatus status = plugin.getAccountStatus(player.getName());
+        if (!status.found()) {
+            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            return;
+        }
+
+        boolean systemEnabled = plugin.getConfig().getBoolean("auth-settings.sessions.enabled", true);
+        boolean playerControl = plugin.canPlayerControlAutoLogin();
+        long durationMinutes = Math.max(1L,
+                plugin.getConfig().getLong("auth-settings.sessions.duration-minutes", 10L));
+        boolean matchIp = plugin.getConfig().getBoolean("auth-settings.sessions.match-ip", true);
+        boolean activeSession = plugin.hasActiveAuthSession(player.getUniqueId());
+        String remainingTime = plugin.getAuthSessionRemaining(player.getUniqueId());
+
+        Inventory inventory = Bukkit.createInventory(
+                new SettingsHolder(player.getUniqueId(), Screen.SESSION),
+                SESSION_MANAGEMENT_SIZE,
+                message("messages.session-gui-title")
+        );
+        fill(inventory);
+        inventory.setItem(SESSION_STATUS_SLOT, item(
+                material("items.session-status-material", Material.CLOCK),
+                "messages.session-gui-status-name",
+                List.of(
+                        line("messages.session-gui-system-status", Map.of("status", state(systemEnabled))),
+                        line("messages.session-gui-duration", Map.of("minutes", String.valueOf(durationMinutes))),
+                        line("messages.session-gui-match-ip", Map.of("status", state(matchIp))),
+                        line("messages.session-gui-player-control", Map.of("status", state(playerControl)))
+                )
+        ));
+        inventory.setItem(SESSION_AUTO_LOGIN_SLOT, item(
+                material(status.autoLoginEnabled()
+                                ? "items.session-auto-login-enabled-material"
+                                : "items.session-auto-login-disabled-material",
+                        status.autoLoginEnabled() ? Material.LIME_DYE : Material.GRAY_DYE),
+                "messages.session-gui-auto-login-name",
+                List.of(
+                        line("messages.session-gui-auto-login-status",
+                                Map.of("status", state(status.autoLoginEnabled()))),
+                        line("messages.session-gui-auto-login-toggle-lore", Map.of())
+                )
+        ));
+        inventory.setItem(SESSION_ACTIVE_SLOT, item(
+                material(activeSession ? "items.session-active-material" : "items.session-inactive-material",
+                        activeSession ? Material.ENDER_EYE : Material.ENDER_PEARL),
+                "messages.session-gui-active-name",
+                List.of(
+                        line("messages.session-gui-active-status", Map.of("status", state(activeSession))),
+                        line("messages.session-gui-remaining", Map.of("time",
+                                activeSession ? remainingTime : "-"))
+                )
+        ));
+        inventory.setItem(SESSION_REVOKE_SLOT, item(
+                material("items.session-revoke-material", Material.REDSTONE),
+                "messages.session-gui-revoke-name",
+                List.of(line("messages.session-gui-revoke-lore", Map.of()))
+        ));
+        inventory.setItem(SESSION_BACK_SLOT, backItem());
+        inventory.setItem(SESSION_REFRESH_SLOT, item(
+                material("items.refresh-material", Material.SUNFLOWER),
+                "messages.player-settings-refresh-name",
+                List.of(line("messages.player-settings-refresh-lore", Map.of()))
+        ));
+        inventory.setItem(SESSION_CLOSE_SLOT, item(
+                material("items.close-material", Material.BARRIER),
+                "messages.player-settings-close-name",
+                List.of(line("messages.player-settings-close-lore", Map.of()))
+        ));
+        openInventory(player, inventory);
+    }
+
     private void openRecoveryMethodSelection(Player player) {
         if (!canOpen(player)) return;
         AccountStatus status = plugin.getAccountStatus(player.getName());
@@ -750,6 +837,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             return;
         }
         if (!plugin.isAuthenticated(player)) {
+            inventoryHandler.restore(player);
             switchingScreens.add(player.getUniqueId());
             player.closeInventory();
             plugin.sendMessage(player, "messages.player-settings-auth-required", true);
@@ -768,6 +856,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             case PIN -> handlePinClick(player, slot);
             case TWO_FACTOR -> handleTwoFactorClick(player, slot);
             case RECOVERY -> handleRecoveryClick(player, slot);
+            case SESSION -> handleSessionClick(player, slot);
             case RECOVERY_METHOD -> handleRecoveryMethodClick(player, slot);
             case RECOVERY_CONFIRM -> handleRecoveryConfirmationClick(player, slot, holder.context());
         }
@@ -786,6 +875,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         if (!(event.getInventory().getHolder() instanceof SettingsHolder)) return;
         if (switchingScreens.remove(player.getUniqueId())) return;
         cancelRefreshFeedback(player.getUniqueId());
+        inventoryHandler.restore(player);
         plugin.playConfiguredSound(player, "sounds.player-settings-close");
     }
 
@@ -807,11 +897,47 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == SESSION_SLOT) {
-            String version = switch (slot) {
-                case SESSION_SLOT -> "v0.1.9";
-                default -> "-";
-            };
-            plugin.sendMessage(player, "messages.player-settings-coming-soon", true, Map.of("version", version));
+            openSessionManagement(player);
+        }
+    }
+
+    private void handleSessionClick(Player player, int slot) {
+        if (slot == SESSION_BACK_SLOT) {
+            openMain(player);
+        } else if (slot == SESSION_CLOSE_SLOT) {
+            player.closeInventory();
+        } else if (slot == SESSION_REFRESH_SLOT) {
+            refreshWithFeedback(player, Screen.SESSION, () -> openSessionManagement(player));
+        } else if (slot == SESSION_AUTO_LOGIN_SLOT) {
+            if (!plugin.getConfig().getBoolean("auth-settings.sessions.enabled", true)) {
+                plugin.sendMessage(player, "messages.session-gui-system-disabled", true);
+                return;
+            }
+            if (!plugin.canPlayerControlAutoLogin()) {
+                plugin.sendMessage(player, "messages.session-gui-player-control-disabled", true);
+                return;
+            }
+            boolean enabled = !plugin.isPlayerAutoLoginEnabled(player.getUniqueId());
+            if (plugin.setPlayerAutoLoginEnabled(player.getUniqueId(), enabled)) {
+                if (enabled) {
+                    plugin.rememberAuthSession(player);
+                }
+                plugin.sendMessage(player, "messages.session-gui-auto-login-updated", true,
+                        Map.of("status", state(enabled)));
+                plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
+                openSessionManagement(player);
+            } else {
+                plugin.sendMessage(player, "messages.session-gui-auto-login-error", true);
+            }
+        } else if (slot == SESSION_REVOKE_SLOT) {
+            if (!plugin.hasActiveAuthSession(player.getUniqueId())) {
+                plugin.sendMessage(player, "messages.session-gui-no-active-session", true);
+                return;
+            }
+            plugin.clearAuthSession(player.getUniqueId());
+            plugin.sendMessage(player, "messages.session-gui-revoke-success", true);
+            plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
+            openSessionManagement(player);
         }
     }
 
@@ -831,6 +957,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == PASSWORD_CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == PASSWORD_CHANGE_SLOT) {
+            inventoryHandler.restore(player);
             switchingScreens.add(player.getUniqueId());
             player.closeInventory();
             playerPasswordCommand.startGuiPasswordChange(player, () -> {
@@ -863,6 +990,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 return;
             }
             switchingScreens.add(player.getUniqueId());
+            inventoryHandler.restore(player);
             player.closeInventory();
             pinCommand.startGuiPinCreate(player, () -> {
                 if (player.isOnline()) {
@@ -880,6 +1008,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 return;
             }
             switchingScreens.add(player.getUniqueId());
+            inventoryHandler.restore(player);
             player.closeInventory();
             pinCommand.startGuiPinChange(player, () -> {
                 if (player.isOnline()) {
@@ -899,6 +1028,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == TWO_FACTOR_ACTION_SLOT) {
             boolean enabled = plugin.hasTwoFactorEnabled(player.getUniqueId());
             switchingScreens.add(player.getUniqueId());
+            inventoryHandler.restore(player);
             player.closeInventory();
             Runnable returnToGui = () -> {
                 if (player.isOnline()) {
@@ -1045,6 +1175,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             if (player.isOnline()) openRecoveryManagement(player);
         };
         switchingScreens.add(player.getUniqueId());
+        inventoryHandler.restore(player);
         player.closeInventory();
         boolean started = plugin.getChatInputManager().start(player, recoveryInputOptions(
                 () -> {
@@ -1152,6 +1283,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             return;
         }
         switchingScreens.add(player.getUniqueId());
+        inventoryHandler.restore(player);
         player.closeInventory();
         int clearLines = Math.max(0,
                 plugin.getGuiConfig().getInt("player-settings.recovery-input.clear-chat-lines", 80));
@@ -1324,6 +1456,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             case TWO_FACTOR -> "two-factor";
             case RECOVERY -> "recovery-management";
             case RECOVERY_METHOD -> "recovery-method";
+            case SESSION -> "session-management";
             default -> null;
         };
     }
@@ -1337,7 +1470,14 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
     private void openInventory(Player player, Inventory inventory) {
         cancelRefreshFeedback(player.getUniqueId());
-        if (player.getOpenInventory().getTopInventory().getHolder() instanceof SettingsHolder) {
+        boolean switching = player.getOpenInventory().getTopInventory().getHolder() instanceof SettingsHolder;
+        if (!switching
+                && plugin.getGuiConfig().getBoolean("player-settings.inventory-hiding.enabled", true)
+                && !inventoryHandler.hide(player)) {
+            plugin.sendMessage(player, "messages.player-settings-inventory-hide-error", true);
+            return;
+        }
+        if (switching) {
             switchingScreens.add(player.getUniqueId());
         }
         player.openInventory(inventory);
@@ -1400,6 +1540,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         PIN,
         TWO_FACTOR,
         RECOVERY,
+        SESSION,
         RECOVERY_METHOD,
         RECOVERY_CONFIRM
     }

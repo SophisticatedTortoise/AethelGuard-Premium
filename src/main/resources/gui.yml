@@ -53,6 +53,10 @@ pin-gui:
 player-settings:
   # Enables the personal account security center opened with /accountsecurity.
   enabled: true
+  # Temporarily hides player inventory contents while an Account Security GUI is open.
+  # A crash-safe disk snapshot is restored when the GUI flow ends.
+  inventory-hiding:
+    enabled: true
   # Layout slots are template-controlled so accidental edits cannot break navigation.
   # Admins may safely change the item materials below.
   items:
@@ -94,6 +98,12 @@ player-settings:
     recovery-method-material: "TOTEM_OF_UNDYING"
     recovery-backup-codes-material: "PAPER"
     recovery-info-material: "SHIELD"
+    session-status-material: "CLOCK"
+    session-auto-login-enabled-material: "LIME_DYE"
+    session-auto-login-disabled-material: "GRAY_DYE"
+    session-active-material: "ENDER_EYE"
+    session-inactive-material: "ENDER_PEARL"
+    session-revoke-material: "REDSTONE"
     confirm-warning-material: "REDSTONE_TORCH"
     confirm-material: "LIME_DYE"
     cancel-material: "RED_DYE"
@@ -125,6 +135,10 @@ player-settings:
       recovery-method:
         enabled: false
         fill-material: "ORANGE_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
+      session-management:
+        enabled: false
+        fill-material: "CYAN_STAINED_GLASS_PANE"
         duration-seconds: 1.0
   password-input:
     # Number of blank lines sent before a sensitive chat input starts.

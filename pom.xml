@@ -6,7 +6,7 @@
 
     <groupId>me.aethelster</groupId>
     <artifactId>aethelguard</artifactId>
-    <version>v0.1.8.2-runic</version>
+    <version>v0.1.9-runic</version>
     <packaging>jar</packaging>
 
     <name>aethelguard</name>
@@ -56,12 +56,20 @@
                             <target>
                                 <mkdir dir="${project.basedir}/jars/main-jars" />
                                 <mkdir dir="${project.basedir}/jars/original-jars" />
+                                <mkdir dir="${project.basedir}/jars/changelogs" />
+                                <available file="${project.basedir}/changelogs/${project.build.finalName}.txt"
+                                           property="build.changelog.exists" />
+                                <fail unless="build.changelog.exists"
+                                      message="Missing build changelog: changelogs/${project.build.finalName}.txt" />
                                 <copy todir="${project.basedir}/jars/main-jars" overwrite="true">
                                     <fileset dir="${project.build.directory}" includes="${project.build.finalName}.jar" />
                                 </copy>
                                 <copy todir="${project.basedir}/jars/original-jars" overwrite="true">
                                     <fileset dir="${project.build.directory}" includes="original-*.jar" />
                                 </copy>
+                                <copy file="${project.basedir}/changelogs/${project.build.finalName}.txt"
+                                      tofile="${project.basedir}/jars/changelogs/${project.build.finalName}-changes.txt"
+                                      overwrite="true" />
                             </target>
                         </configuration>
                     </execution>
