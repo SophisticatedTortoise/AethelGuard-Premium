@@ -934,6 +934,24 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.items.confirm-warning-material", "REDSTONE_TORCH"),
                 Map.entry("player-settings.items.confirm-material", "LIME_DYE"),
                 Map.entry("player-settings.items.cancel-material", "RED_DYE"),
+                Map.entry("player-settings.refresh-feedback.main.enabled", true),
+                Map.entry("player-settings.refresh-feedback.main.fill-material", "LIME_STAINED_GLASS_PANE"),
+                Map.entry("player-settings.refresh-feedback.main.duration-seconds", 1.0),
+                Map.entry("player-settings.refresh-feedback.guis.account-menu.enabled", false),
+                Map.entry("player-settings.refresh-feedback.guis.account-menu.fill-material", "LIGHT_BLUE_STAINED_GLASS_PANE"),
+                Map.entry("player-settings.refresh-feedback.guis.account-menu.duration-seconds", 1.0),
+                Map.entry("player-settings.refresh-feedback.guis.pin-management.enabled", false),
+                Map.entry("player-settings.refresh-feedback.guis.pin-management.fill-material", "YELLOW_STAINED_GLASS_PANE"),
+                Map.entry("player-settings.refresh-feedback.guis.pin-management.duration-seconds", 1.0),
+                Map.entry("player-settings.refresh-feedback.guis.two-factor.enabled", false),
+                Map.entry("player-settings.refresh-feedback.guis.two-factor.fill-material", "PURPLE_STAINED_GLASS_PANE"),
+                Map.entry("player-settings.refresh-feedback.guis.two-factor.duration-seconds", 1.0),
+                Map.entry("player-settings.refresh-feedback.guis.recovery-management.enabled", false),
+                Map.entry("player-settings.refresh-feedback.guis.recovery-management.fill-material", "LIME_STAINED_GLASS_PANE"),
+                Map.entry("player-settings.refresh-feedback.guis.recovery-management.duration-seconds", 1.0),
+                Map.entry("player-settings.refresh-feedback.guis.recovery-method.enabled", false),
+                Map.entry("player-settings.refresh-feedback.guis.recovery-method.fill-material", "ORANGE_STAINED_GLASS_PANE"),
+                Map.entry("player-settings.refresh-feedback.guis.recovery-method.duration-seconds", 1.0),
                 Map.entry("player-settings.password-input.clear-chat-lines", 80),
                 Map.entry("player-settings.password-input.timeout-seconds", 60),
                 Map.entry("player-settings.password-input.hide-incoming-chat", true),
@@ -959,11 +977,39 @@ public final class Aethelguard extends JavaPlugin {
             }
         }
 
+        List<String> disabledRefreshFeedbackKeys = new ArrayList<>();
+        if (getGuiConfig().getBoolean("player-settings.refresh-feedback.main.enabled", true)) {
+            for (String path : List.of(
+                    "player-settings.refresh-feedback.guis.account-menu.enabled",
+                    "player-settings.refresh-feedback.guis.pin-management.enabled",
+                    "player-settings.refresh-feedback.guis.two-factor.enabled",
+                    "player-settings.refresh-feedback.guis.recovery-management.enabled",
+                    "player-settings.refresh-feedback.guis.recovery-method.enabled")) {
+                if (getGuiConfig().getBoolean(path, false)) {
+                    getGuiConfig().set(path, false);
+                    disabledRefreshFeedbackKeys.add(path);
+                    changed = true;
+                }
+            }
+        }
+
         if (changed) {
             saveGuiConfig();
+        }
+        if (!addedGuiKeys.isEmpty()) {
             logConfigInfo(
                     "GUI ayarlari kontrol edildi, eksik " + addedGuiKeys.size() + " ayar eklendi: " + String.join(", ", addedGuiKeys),
                     "GUI settings checked, added " + addedGuiKeys.size() + " missing setting(s): " + String.join(", ", addedGuiKeys)
+            );
+        }
+        if (!disabledRefreshFeedbackKeys.isEmpty()) {
+            Map<String, String> placeholders = Map.of(
+                    "count", String.valueOf(disabledRefreshFeedbackKeys.size()),
+                    "keys", String.join(", ", disabledRefreshFeedbackKeys)
+            );
+            logWarning(
+                    getLocalizedConsoleMessage("tr", "messages.console-refresh-feedback-child-toggles-disabled", placeholders),
+                    getLocalizedConsoleMessage("en", "messages.console-refresh-feedback-child-toggles-disabled", placeholders)
             );
         }
         syncConfigFileLayout("gui.yml", getGuiConfig(), this::reloadGuiConfig);

@@ -33,6 +33,9 @@ Oyuncunun auth ve hesap guvenligi ayarlarini komut ezberlemeden yonetebilmesi.
   akislari eklendi.
 - `v0.1.8.1` Config sync log controls: config layout duzeltme bildirimini ve
   tasinan key detaylarini ayri ayri acip kapatan console ayarlari eklendi.
+- `v0.1.8.2` Refresh feedback and PIN layout polish: yenileme tusu bulunan
+  account GUI'lerine gecici filler animasyonu ve PIN yonetim ekranina simetrik
+  alt kontrol sirasi eklendi.
 - `v0.1.9.0` Session/autologin controls: oyuncu tarafindan session davranisi kontrolu.
 - `v0.2.0.0-aegis` Identity UX release gate: bug-check, config, messages, console language ve build release.
 

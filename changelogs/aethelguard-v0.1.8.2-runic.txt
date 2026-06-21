@@ -1,0 +1,51 @@
+Aethelguard Premium v0.1.8.2-runic
+Internal version: v0.1.8.2
+Public release: v0.1.8.2-runic
+Release family: Small fix / UX polish
+Update track: v0.1 Identity UX
+Parent update: v0.1.8 Recovery GUI Controls
+Fix: Refresh Feedback and PIN Layout Polish
+Codename: Runic
+
+Summary
+- Added refresh feedback animations to every current account GUI with a refresh button.
+- Refreshing immediately reloads data, then temporarily replaces only background filler items.
+- Added a global main control with a lime filler and one-second default duration.
+- Added independent Account Menu, PIN Management, 2FA, Recovery Management and Recovery Method controls.
+- When the main control is enabled, any enabled child toggle is forced to false and reported through localized console output.
+- Repeated refresh clicks cancel the previous restore task and restart the feedback duration safely.
+- Closing or navigating away from a GUI prevents stale refresh tasks from modifying another screen.
+- Moved PIN Management lower controls to slots 28, 30, 32 and 34 for equal two-slot spacing.
+
+New GUI keys
+- player-settings.refresh-feedback.main.enabled
+- player-settings.refresh-feedback.main.fill-material
+- player-settings.refresh-feedback.main.duration-seconds
+- player-settings.refresh-feedback.guis.account-menu.enabled
+- player-settings.refresh-feedback.guis.account-menu.fill-material
+- player-settings.refresh-feedback.guis.account-menu.duration-seconds
+- player-settings.refresh-feedback.guis.pin-management.enabled
+- player-settings.refresh-feedback.guis.pin-management.fill-material
+- player-settings.refresh-feedback.guis.pin-management.duration-seconds
+- player-settings.refresh-feedback.guis.two-factor.enabled
+- player-settings.refresh-feedback.guis.two-factor.fill-material
+- player-settings.refresh-feedback.guis.two-factor.duration-seconds
+- player-settings.refresh-feedback.guis.recovery-management.enabled
+- player-settings.refresh-feedback.guis.recovery-management.fill-material
+- player-settings.refresh-feedback.guis.recovery-management.duration-seconds
+- player-settings.refresh-feedback.guis.recovery-method.enabled
+- player-settings.refresh-feedback.guis.recovery-method.fill-material
+- player-settings.refresh-feedback.guis.recovery-method.duration-seconds
+
+New message keys
+- messages.console-refresh-feedback-child-toggles-disabled
+- messages.player-settings-refresh-feedback-name
+- messages.player-settings-refresh-feedback-lore
+
+Validation
+- Maven test lifecycle and Java compilation completed successfully against Paper 1.21.11 API.
+- EN/TR language templates contain identical key and placeholder sets.
+- GUI template and migration defaults contain every refresh-feedback key.
+- PIN lower-row slots are unique and use equal two-slot spacing.
+- UTF-8 mojibake, static message-path and Git whitespace scans passed.
+- Full release build and JAR metadata verification completed.

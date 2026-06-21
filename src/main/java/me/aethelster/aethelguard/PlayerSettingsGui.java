@@ -20,8 +20,10 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -69,9 +71,9 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int PIN_CHANGE_SLOT = 14;
     private static final int PIN_MODE_SLOT_MANAGEMENT = 16;
     private static final int PIN_RESET_SLOT = 28;
-    private static final int PIN_INFO_SLOT = 31;
-    private static final int PIN_REFRESH_SLOT = 33;
-    private static final int PIN_BACK_SLOT = 35;
+    private static final int PIN_INFO_SLOT = 30;
+    private static final int PIN_REFRESH_SLOT = 32;
+    private static final int PIN_BACK_SLOT = 34;
     private static final int PIN_CLOSE_SLOT = 40;
     private static final int TWO_FACTOR_STATUS_SLOT = 1;
     private static final int TWO_FACTOR_ACTION_SLOT = 3;
@@ -105,6 +107,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private final PinCommand pinCommand;
     private final TwoFactorCommand twoFactorCommand;
     private final Set<UUID> switchingScreens = new HashSet<>();
+    private final Map<UUID, BukkitTask> refreshFeedbackTasks = new HashMap<>();
 
     public PlayerSettingsGui(Aethelguard plugin, PlayerPasswordCommand playerPasswordCommand,
                              PinCommand pinCommand, TwoFactorCommand twoFactorCommand) {
@@ -125,6 +128,10 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     }
 
     public void closeAll() {
+        for (BukkitTask task : refreshFeedbackTasks.values()) {
+            task.cancel();
+        }
+        refreshFeedbackTasks.clear();
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof SettingsHolder) {
                 switchingScreens.add(player.getUniqueId());
@@ -778,6 +785,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         if (!(event.getPlayer() instanceof Player player)) return;
         if (!(event.getInventory().getHolder() instanceof SettingsHolder)) return;
         if (switchingScreens.remove(player.getUniqueId())) return;
+        cancelRefreshFeedback(player.getUniqueId());
         plugin.playConfiguredSound(player, "sounds.player-settings-close");
     }
 
@@ -795,8 +803,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == ACCOUNT_INFO_SLOT) {
             openAccountInfo(player);
         } else if (slot == REFRESH_SLOT) {
-            plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
-            openMain(player);
+            refreshWithFeedback(player, Screen.MAIN, () -> openMain(player));
         } else if (slot == CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == SESSION_SLOT) {
@@ -840,8 +847,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == PIN_CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == PIN_REFRESH_SLOT) {
-            plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
-            openPinManagement(player);
+            refreshWithFeedback(player, Screen.PIN, () -> openPinManagement(player));
         } else if (slot == PIN_MODE_SLOT_MANAGEMENT) {
             openAuthMode(player);
         } else if (slot == PIN_RESET_SLOT) {
@@ -889,8 +895,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == TWO_FACTOR_CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == TWO_FACTOR_REFRESH_SLOT) {
-            plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
-            openTwoFactorManagement(player);
+            refreshWithFeedback(player, Screen.TWO_FACTOR, () -> openTwoFactorManagement(player));
         } else if (slot == TWO_FACTOR_ACTION_SLOT) {
             boolean enabled = plugin.hasTwoFactorEnabled(player.getUniqueId());
             switchingScreens.add(player.getUniqueId());
@@ -914,7 +919,9 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             openMain(player);
         } else if (slot == RECOVERY_CLOSE_SLOT) {
             player.closeInventory();
-        } else if (slot == RECOVERY_REFRESH_SLOT || slot == RECOVERY_STATUS_SLOT) {
+        } else if (slot == RECOVERY_REFRESH_SLOT) {
+            refreshWithFeedback(player, Screen.RECOVERY, () -> openRecoveryManagement(player));
+        } else if (slot == RECOVERY_STATUS_SLOT) {
             plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
             openRecoveryManagement(player);
         } else if (slot == RECOVERY_QUESTION_SLOT) {
@@ -945,8 +952,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == RECOVERY_METHOD_CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == RECOVERY_METHOD_REFRESH_SLOT) {
-            plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
-            openRecoveryMethodSelection(player);
+            refreshWithFeedback(player, Screen.RECOVERY_METHOD, () -> openRecoveryMethodSelection(player));
         } else if (slot == RECOVERY_METHOD_STATUS_SLOT) {
             openRecoveryMethodSelection(player);
         } else if (slot == RECOVERY_METHOD_QUESTION_SLOT) {
@@ -1241,7 +1247,96 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         }
     }
 
+    private void refreshWithFeedback(Player player, Screen screen, Runnable refreshAction) {
+        plugin.playConfiguredSound(player, "sounds.player-settings-refresh");
+        refreshAction.run();
+        showRefreshFeedback(player, screen);
+    }
+
+    private void showRefreshFeedback(Player player, Screen screen) {
+        String screenKey = refreshFeedbackScreenKey(screen);
+        if (screenKey == null) return;
+
+        boolean mainEnabled = plugin.getGuiConfig().getBoolean(
+                "player-settings.refresh-feedback.main.enabled", true);
+        String settingsPath = mainEnabled
+                ? "refresh-feedback.main"
+                : "refresh-feedback.guis." + screenKey;
+        if (!mainEnabled && !plugin.getGuiConfig().getBoolean(
+                "player-settings." + settingsPath + ".enabled", false)) {
+            return;
+        }
+
+        Inventory inventory = player.getOpenInventory().getTopInventory();
+        if (!(inventory.getHolder() instanceof SettingsHolder holder)
+                || holder.screen() != screen
+                || !holder.uuid().equals(player.getUniqueId())) {
+            return;
+        }
+
+        ItemStack filler = item(
+                material("items.filler-material", Material.BLACK_STAINED_GLASS_PANE),
+                "messages.player-settings-filler",
+                List.of()
+        );
+        Material feedbackMaterial = material(
+                settingsPath + ".fill-material", Material.LIME_STAINED_GLASS_PANE);
+        ItemStack feedback = item(
+                feedbackMaterial,
+                "messages.player-settings-refresh-feedback-name",
+                List.of(line("messages.player-settings-refresh-feedback-lore", Map.of()))
+        );
+        Map<Integer, ItemStack> originalFillers = new HashMap<>();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack current = inventory.getItem(slot);
+            if (current != null && current.isSimilar(filler)) {
+                originalFillers.put(slot, current.clone());
+                inventory.setItem(slot, feedback);
+            }
+        }
+        if (originalFillers.isEmpty()) return;
+
+        cancelRefreshFeedback(player.getUniqueId());
+        double configuredSeconds = plugin.getGuiConfig().getDouble(
+                "player-settings." + settingsPath + ".duration-seconds", 1.0);
+        double clampedSeconds = Math.max(0.1, Math.min(10.0, configuredSeconds));
+        long durationTicks = Math.max(1L, Math.round(clampedSeconds * 20.0));
+        BukkitTask task = plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            refreshFeedbackTasks.remove(player.getUniqueId());
+            if (!player.isOnline()
+                    || !player.getOpenInventory().getTopInventory().equals(inventory)) {
+                return;
+            }
+            for (Map.Entry<Integer, ItemStack> entry : originalFillers.entrySet()) {
+                ItemStack current = inventory.getItem(entry.getKey());
+                if (current != null && current.isSimilar(feedback)) {
+                    inventory.setItem(entry.getKey(), entry.getValue());
+                }
+            }
+        }, durationTicks);
+        refreshFeedbackTasks.put(player.getUniqueId(), task);
+    }
+
+    private String refreshFeedbackScreenKey(Screen screen) {
+        return switch (screen) {
+            case MAIN -> "account-menu";
+            case PIN -> "pin-management";
+            case TWO_FACTOR -> "two-factor";
+            case RECOVERY -> "recovery-management";
+            case RECOVERY_METHOD -> "recovery-method";
+            default -> null;
+        };
+    }
+
+    private void cancelRefreshFeedback(UUID uuid) {
+        BukkitTask task = refreshFeedbackTasks.remove(uuid);
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
     private void openInventory(Player player, Inventory inventory) {
+        cancelRefreshFeedback(player.getUniqueId());
         if (player.getOpenInventory().getTopInventory().getHolder() instanceof SettingsHolder) {
             switchingScreens.add(player.getUniqueId());
         }

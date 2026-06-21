@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.8.1-runic`
+- Version: `v0.1.8.2-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity UX
-- Small fix: `v0.1.8.1` Config Sync Log Controls
+- Small fix: `v0.1.8.2` Refresh Feedback and PIN Layout Polish
 - Codename: `Runic`
-- Release JAR: `aethelguard-v0.1.8.1-runic.jar`
+- Release JAR: `aethelguard-v0.1.8.2-runic.jar`
 
 ## Highlights
 
@@ -29,6 +29,7 @@
 - Compact 3x3 2FA management GUI with protected setup and disable code input flows.
 - 27-slot Recovery Management GUI with protected security-question input, recovery-method selection and backup-code regeneration controls.
 - Config layout correction logs can be disabled entirely or switched between concise counts and detailed moved-key lists.
+- Refresh buttons can briefly recolor GUI filler backgrounds globally or per screen so players can see that data was refreshed.
 - Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
 
 ## Premium Release Rules

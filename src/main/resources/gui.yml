@@ -97,6 +97,35 @@ player-settings:
     confirm-warning-material: "REDSTONE_TORCH"
     confirm-material: "LIME_DYE"
     cancel-material: "RED_DYE"
+  # Briefly replaces only background filler items after a refresh click.
+  # main.enabled has priority over every screen-specific toggle below.
+  refresh-feedback:
+    main:
+      enabled: true
+      fill-material: "LIME_STAINED_GLASS_PANE"
+      duration-seconds: 1.0
+    # Screen controls are used only while main.enabled is false.
+    guis:
+      account-menu:
+        enabled: false
+        fill-material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
+      pin-management:
+        enabled: false
+        fill-material: "YELLOW_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
+      two-factor:
+        enabled: false
+        fill-material: "PURPLE_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
+      recovery-management:
+        enabled: false
+        fill-material: "LIME_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
+      recovery-method:
+        enabled: false
+        fill-material: "ORANGE_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
   password-input:
     # Number of blank lines sent before a sensitive chat input starts.
     # This only hides the visible chat area; Minecraft clients do not expose old chat history to plugins.
