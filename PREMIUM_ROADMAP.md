@@ -40,6 +40,10 @@ Oyuncunun auth ve hesap guvenligi ayarlarini komut ezberlemeden yonetebilmesi.
   GUI'si, oyuncu tercihi, aktif session goruntuleme/iptal ve tum Account Security
   GUI'lerinde crash-safe inventory gizleme eklendi ve Runic release akisi tamamlandi.
   Oyun ici GUI ve restart-recovery senaryolarinin canli sunucuda manuel testi onerilir.
+- `v0.1.9.1` PIN-verified password creation: PIN-only hesaplarda Password Management
+  butonu Şifre Oluştur olarak değişir; PIN GUI açıksa mevcut keypad, kapalıysa
+  korumalı chat doğrulaması kullanılarak ilk şifre oluşturulur, mod PASSWORD yapılır
+  ve Runic fix release akışı tamamlanır.
 - `v0.2.0.0-aegis` Identity UX release gate: bug-check, config, messages, console language ve build release.
 
 ### v0.2.0.0-aegis - Command Center Update

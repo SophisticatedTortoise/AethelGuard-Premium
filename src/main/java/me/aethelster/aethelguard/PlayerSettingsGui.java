@@ -324,12 +324,23 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 )
         ));
         inventory.setItem(PASSWORD_CHANGE_SLOT, item(
-                material("items.password-change-material", Material.WRITABLE_BOOK),
-                "messages.password-gui-change-name",
-                List.of(
-                        line("messages.password-gui-change-lore", Map.of()),
-                        line("messages.password-gui-chat-lock-lore", Map.of())
-                )
+                material(status.passwordUsable()
+                                ? "items.password-change-material"
+                                : "items.password-create-material",
+                        status.passwordUsable() ? Material.WRITABLE_BOOK : Material.LIME_DYE),
+                status.passwordUsable()
+                        ? "messages.password-gui-change-name"
+                        : "messages.password-gui-create-name",
+                status.passwordUsable()
+                        ? List.of(
+                                line("messages.password-gui-change-lore", Map.of()),
+                                line("messages.password-gui-chat-lock-lore", Map.of()))
+                        : List.of(
+                                line("messages.password-gui-create-lore", Map.of()),
+                                line(plugin.isPinGuiEnabled()
+                                        ? "messages.password-gui-create-pin-gui-lore"
+                                        : "messages.password-gui-create-pin-chat-lore", Map.of()),
+                                line("messages.password-gui-chat-lock-lore", Map.of()))
         ));
         inventory.setItem(PASSWORD_HINT_SLOT, item(
                 material("items.password-hint-material", Material.LANTERN),
@@ -957,14 +968,20 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == PASSWORD_CLOSE_SLOT) {
             player.closeInventory();
         } else if (slot == PASSWORD_CHANGE_SLOT) {
+            boolean passwordUsable = plugin.isPasswordUsable(player.getUniqueId());
             inventoryHandler.restore(player);
             switchingScreens.add(player.getUniqueId());
             player.closeInventory();
-            playerPasswordCommand.startGuiPasswordChange(player, () -> {
+            Runnable returnToGui = () -> {
                 if (player.isOnline()) {
                     openPasswordManagement(player);
                 }
-            });
+            };
+            if (passwordUsable) {
+                playerPasswordCommand.startGuiPasswordChange(player, returnToGui);
+            } else {
+                playerPasswordCommand.startGuiPasswordCreate(player, returnToGui);
+            }
         }
     }
 

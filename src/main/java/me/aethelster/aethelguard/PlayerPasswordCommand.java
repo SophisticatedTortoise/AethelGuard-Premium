@@ -86,6 +86,34 @@ public class PlayerPasswordCommand implements CommandExecutor {
         flow.start();
     }
 
+    public void startGuiPasswordCreate(Player player, Runnable returnToGui) {
+        Runnable safeReturn = returnToGui == null ? () -> {
+        } : returnToGui;
+        if (!plugin.isAuthenticated(player)) {
+            plugin.sendMessage(player, "messages.change-password-auth-required", true);
+            safeReturn.run();
+            return;
+        }
+        if (plugin.isPasswordUsable(player.getUniqueId())) {
+            plugin.sendMessage(player, "messages.password-create-already-usable", true);
+            safeReturn.run();
+            return;
+        }
+        if (!plugin.isPinEnabled() || !plugin.hasUsablePin(player.getUniqueId())) {
+            plugin.sendMessage(player, "messages.password-create-pin-missing", true);
+            safeReturn.run();
+            return;
+        }
+        long remaining = plugin.getSecurityCooldownRemainingMillis(player, "changepassword");
+        if (remaining > 0L) {
+            plugin.sendMessage(player, "messages.security-cooldown-active", true,
+                    Map.of("time", plugin.formatDuration(remaining)));
+            safeReturn.run();
+            return;
+        }
+        new PasswordCreateFlow(player, safeReturn).start();
+    }
+
     public void changePassword(Player player, String currentPassword, String newPassword, Runnable afterSuccess) {
         changePassword(player, currentPassword, newPassword, afterSuccess, () -> {
         });
@@ -208,6 +236,160 @@ public class PlayerPasswordCommand implements CommandExecutor {
     private void sendIfOnline(Player player, String messagePath) {
         if (player.isOnline()) {
             plugin.sendMessage(player, messagePath, true);
+        }
+    }
+
+    private final class PasswordCreateFlow {
+        private final Player player;
+        private final Runnable returnToGui;
+        private String newPassword;
+        private int failedPinAttempts;
+        private boolean checkingPin;
+
+        private PasswordCreateFlow(Player player, Runnable returnToGui) {
+            this.player = player;
+            this.returnToGui = returnToGui;
+        }
+
+        private void start() {
+            if (plugin.isPinGuiEnabled()) {
+                boolean opened = plugin.openPinGuiForPasswordCreation(
+                        player, this::startNewPasswordInput, returnToGui);
+                if (!opened) {
+                    plugin.sendMessage(player, "messages.password-create-pin-gui-error", true);
+                    returnToGui.run();
+                }
+                return;
+            }
+            startPinChatInput();
+        }
+
+        private void startPinChatInput() {
+            plugin.getChatInputManager().start(player,
+                    options("messages.password-create-input-pin", this::readPin));
+        }
+
+        private void readPin(String input) {
+            if (checkingPin) return;
+            if (input.isBlank()) {
+                plugin.sendMessage(player, "messages.password-create-input-pin", true);
+                return;
+            }
+            checkingPin = true;
+            UUID uuid = player.getUniqueId();
+            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+                String hash = plugin.getPinHash(uuid);
+                boolean valid = plugin.isUsableBcryptHash(hash) && BCrypt.checkpw(input, hash);
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    checkingPin = false;
+                    if (!player.isOnline()) return;
+                    if (valid) {
+                        plugin.getChatInputManager().complete(player);
+                        startNewPasswordInput();
+                        return;
+                    }
+                    failedPinAttempts++;
+                    int maxAttempts = Math.min(99, plugin.getPinWrongMaxAttempts());
+                    if (failedPinAttempts >= maxAttempts) {
+                        plugin.getChatInputManager().complete(player);
+                        plugin.sendMessage(player, "messages.password-create-pin-attempts-exhausted", true);
+                        returnToGui.run();
+                        return;
+                    }
+                    plugin.sendMessage(player, "messages.password-create-pin-invalid", true,
+                            Map.of("remaining", String.valueOf(maxAttempts - failedPinAttempts)));
+                    plugin.sendMessage(player, "messages.password-create-input-pin", true);
+                });
+            });
+        }
+
+        private void startNewPasswordInput() {
+            plugin.getChatInputManager().start(player,
+                    options("messages.password-create-input-new", this::readNewPassword));
+        }
+
+        private void readNewPassword(String input) {
+            if (input.isBlank()) {
+                plugin.sendMessage(player, "messages.password-create-input-new", true);
+                return;
+            }
+            Aethelguard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(input, player.getName());
+            if (!passwordPolicy.valid()) {
+                plugin.sendMessage(player, passwordPolicy.messagePath(), true, passwordPolicy.placeholders());
+                plugin.sendMessage(player, "messages.password-create-input-new", true);
+                return;
+            }
+            newPassword = input;
+            plugin.getChatInputManager().complete(player);
+            plugin.getChatInputManager().start(player,
+                    options("messages.password-create-input-confirm", this::readConfirmation));
+        }
+
+        private void readConfirmation(String input) {
+            if (!newPassword.equals(input)) {
+                plugin.sendMessage(player, "messages.passwords-dont-match", true);
+                newPassword = null;
+                plugin.getChatInputManager().complete(player);
+                startNewPasswordInput();
+                return;
+            }
+            plugin.getChatInputManager().complete(player);
+            createPassword();
+        }
+
+        private void createPassword() {
+            UUID uuid = player.getUniqueId();
+            String password = newPassword;
+            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+                boolean updated = plugin.updateAccountPassword(uuid, BCrypt.hashpw(password, BCrypt.gensalt()));
+                boolean modeUpdated = updated && plugin.setAuthMode(uuid, "PASSWORD");
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    if (!player.isOnline()) return;
+                    if (!updated) {
+                        plugin.sendMessage(player, "messages.password-create-error", true);
+                        returnToGui.run();
+                        return;
+                    }
+                    plugin.markSecurityCooldown(player, "changepassword");
+                    plugin.sendMessage(player, modeUpdated
+                            ? "messages.password-create-success"
+                            : "messages.password-create-success-mode-warning", true);
+                    plugin.playConfiguredSound(player, "sounds.password-management-success");
+                    if (plugin.getConfig().getBoolean("console-logging.log-auth-state-changes", true)) {
+                        plugin.logInfo(
+                                player.getName() + " PIN dogrulamasiyla sifre olusturdu.",
+                                player.getName() + " created a password after PIN verification."
+                        );
+                    }
+                    returnToGui.run();
+                });
+            });
+        }
+
+        private ChatInputManager.ChatInputOptions options(
+                String promptPath, java.util.function.Consumer<String> onInput) {
+            return new ChatInputManager.ChatInputOptions(
+                    () -> plugin.sendMessage(player, promptPath, true),
+                    cancelWords(),
+                    Math.max(0, plugin.getGuiConfig().getInt("player-settings.password-input.clear-chat-lines", 80)),
+                    Math.max(0, plugin.getGuiConfig().getInt("player-settings.password-input.timeout-seconds", 60)),
+                    plugin.getGuiConfig().getBoolean("player-settings.password-input.hide-incoming-chat", true),
+                    plugin.getGuiConfig().getBoolean("player-settings.password-input.block-commands", true),
+                    "messages.password-create-input-timeout",
+                    "messages.chat-input-command-blocked",
+                    onInput,
+                    returnToGui,
+                    returnToGui
+            );
+        }
+
+        private Set<String> cancelWords() {
+            Set<String> words = new java.util.HashSet<>(
+                    plugin.getGuiConfig().getStringList("player-settings.password-input.cancel-words"));
+            if (words.isEmpty()) {
+                words.addAll(Set.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"));
+            }
+            return words;
         }
     }
 

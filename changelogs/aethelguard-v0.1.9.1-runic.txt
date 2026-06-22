@@ -1,0 +1,48 @@
+Aethelguard Premium v0.1.9.1-runic
+Internal version: v0.1.9.1
+Public release: v0.1.9.1-runic
+Release family: Bug fix for v0.1.9-runic
+Update track: v0.1 Identity UX
+Bug fix: PIN-verified Password Creation
+Codename: Runic
+
+Summary
+- PIN-only accounts now see Create Password instead of Change Password in Password Management.
+- Creating the first password requires verification of the account's current PIN.
+- When PIN GUI is enabled, verification uses the existing themed 5x9 keypad without changing its slot layout.
+- When PIN GUI is disabled, verification falls back to protected chat input.
+- Authenticated PIN verification has its own timeout and attempt counter and never kicks the player.
+- Closing, cancelling, timing out or exhausting attempts safely returns to Password Management.
+- Account Security inventory hiding remains active while the authenticated verification keypad is open.
+- After verification, the new password is checked against policy, confirmed twice, stored as usable and the auth mode is changed to PASSWORD.
+
+New GUI keys
+- gui.yml: player-settings.items.password-create-material (default: LIME_DYE)
+
+New message keys
+- messages.pin-gui-title-password-create
+- messages.password-gui-create-name
+- messages.password-gui-create-lore
+- messages.password-gui-create-pin-gui-lore
+- messages.password-gui-create-pin-chat-lore
+- messages.password-create-input-pin
+- messages.password-create-input-new
+- messages.password-create-input-confirm
+- messages.password-create-input-timeout
+- messages.password-create-pin-invalid
+- messages.password-create-pin-attempts-exhausted
+- messages.password-create-pin-timeout
+- messages.password-create-pin-missing
+- messages.password-create-pin-gui-error
+- messages.password-create-already-usable
+- messages.password-create-success
+- messages.password-create-success-mode-warning
+- messages.password-create-error
+
+Validation
+- Maven test lifecycle and Java compilation completed successfully against Paper 1.21.11 API.
+- EN/TR language templates contain identical 543-key sets.
+- GUI template and migration defaults contain the password-create material key.
+- Static message-reference and Git whitespace checks passed.
+- Full release build, local JAR/changelog archive and JAR metadata verification completed.
+- Manual in-game keypad, protected-chat fallback, cancel, timeout and mode-switch tests are recommended.

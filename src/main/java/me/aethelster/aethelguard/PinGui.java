@@ -59,14 +59,17 @@ public class PinGui implements Listener {
 
     private final Aethelguard plugin;
     private final PinCommand pinCommand;
+    private final PlayerGuiInventoryHandler inventoryHandler;
     private final Map<UUID, Session> sessions = new HashMap<>();
     private final Map<UUID, BukkitTask> updateTasks = new HashMap<>();
     private final Map<UUID, Integer> closeAttempts = new HashMap<>();
     private final Set<UUID> intentionalClose = new java.util.HashSet<>();
 
-    public PinGui(Aethelguard plugin, PinCommand pinCommand) {
+    public PinGui(Aethelguard plugin, PinCommand pinCommand,
+                  PlayerGuiInventoryHandler inventoryHandler) {
         this.plugin = plugin;
         this.pinCommand = pinCommand;
+        this.inventoryHandler = inventoryHandler;
     }
 
     public boolean openForCurrentState(Player player) {
@@ -98,6 +101,18 @@ public class PinGui implements Listener {
 
     public void openPreview(Player player, String themeName) {
         open(player, Mode.PREVIEW, themeName);
+    }
+
+    public boolean openPasswordCreationVerification(Player player, Runnable onSuccess, Runnable onCancel) {
+        if (!plugin.isPinGuiEnabled() || !plugin.isPinEnabled()) return false;
+        if (!plugin.isAuthenticated(player) || !plugin.hasUsablePin(player.getUniqueId())) return false;
+        if (plugin.getGuiConfig().getBoolean("player-settings.inventory-hiding.enabled", true)
+                && !inventoryHandler.hide(player)) return false;
+        long timeoutSeconds = Math.max(10L, Math.min(300L,
+                plugin.getGuiConfig().getLong("player-settings.password-input.timeout-seconds", 60L)));
+        open(player, Mode.VERIFY_PASSWORD_CREATE, null, onSuccess, onCancel,
+                System.currentTimeMillis() + timeoutSeconds * 1000L);
+        return true;
     }
 
     public boolean showError(Player player) {
@@ -133,8 +148,27 @@ public class PinGui implements Listener {
         player.closeInventory();
     }
 
+    public void closePasswordCreationVerifications() {
+        for (Map.Entry<UUID, Session> entry : List.copyOf(sessions.entrySet())) {
+            if (entry.getValue().mode() != Mode.VERIFY_PASSWORD_CREATE) continue;
+            Player player = plugin.getServer().getPlayer(entry.getKey());
+            closeSession(entry.getKey());
+            closeAttempts.remove(entry.getKey());
+            if (player != null && player.isOnline()) {
+                intentionalClose.add(entry.getKey());
+                inventoryHandler.restore(player);
+                player.closeInventory();
+            }
+        }
+    }
+
     private void open(Player player, Mode mode, String themeOverride) {
-        Session session = new Session(mode, themeOverride, createDigitSlots());
+        open(player, mode, themeOverride, null, null, 0L);
+    }
+
+    private void open(Player player, Mode mode, String themeOverride,
+                      Runnable onSuccess, Runnable onCancel, long deadline) {
+        Session session = new Session(mode, themeOverride, createDigitSlots(), onSuccess, onCancel, deadline);
         sessions.put(player.getUniqueId(), session);
         Inventory inventory = Bukkit.createInventory(new PinGuiHolder(player.getUniqueId()), SIZE,
                 plugin.getRawStringMessage(titlePath(mode), false));
@@ -150,6 +184,7 @@ public class PinGui implements Listener {
             case LOGIN -> "messages.pin-gui-title-login";
             case SETUP -> "messages.pin-gui-title-setup";
             case PREVIEW -> "messages.pin-gui-title-preview";
+            case VERIFY_PASSWORD_CREATE -> "messages.pin-gui-title-password-create";
         };
     }
 
@@ -218,13 +253,17 @@ public class PinGui implements Listener {
         inventory.setItem(ATTEMPT_COLON_SLOT, headItem(theme.colon(), "messages.pin-gui-colon", Map.of()));
 
         int maxAttempts = Math.min(99, plugin.getPinWrongMaxAttempts());
-        int usedAttempts = session.mode() == Mode.LOGIN
-                ? plugin.getWrongPinAttempts().getOrDefault(player.getUniqueId(), 0)
-                : 0;
+        int usedAttempts = switch (session.mode()) {
+            case LOGIN -> plugin.getWrongPinAttempts().getOrDefault(player.getUniqueId(), 0);
+            case VERIFY_PASSWORD_CREATE -> session.failedAttempts();
+            default -> 0;
+        };
         int attempts = Math.max(0, Math.min(99, maxAttempts - usedAttempts));
         renderLeftNumber(inventory, theme, attempts, ATTEMPT_VALUE_START_SLOT, 2, "messages.pin-gui-attempt-value");
 
-        int seconds = (int) Math.max(0, Math.min(999, plugin.getAuthTimeoutRemainingSeconds(player)));
+        int seconds = session.mode() == Mode.VERIFY_PASSWORD_CREATE
+                ? session.remainingSeconds()
+                : (int) Math.max(0, Math.min(999, plugin.getAuthTimeoutRemainingSeconds(player)));
         renderRightNumber(inventory, theme, seconds, TIME_VALUE_END_SLOT, 3, "messages.pin-gui-time-value");
     }
 
@@ -253,13 +292,27 @@ public class PinGui implements Listener {
         }
 
         updateTasks.put(uuid, Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (!player.isOnline() || plugin.isAuthenticated(player) || !sessions.containsKey(uuid)) {
+            Session session = sessions.get(uuid);
+            if (!player.isOnline() || session == null) {
+                closeSession(uuid);
+                return;
+            }
+            if (session.mode() == Mode.VERIFY_PASSWORD_CREATE) {
+                if (!plugin.isAuthenticated(player)) {
+                    cancelPasswordCreationVerification(player, session, false, true);
+                    return;
+                }
+                if (session.remainingSeconds() <= 0) {
+                    cancelPasswordCreationVerification(player, session, true, true);
+                    return;
+                }
+            } else if (plugin.isAuthenticated(player)) {
                 closeSession(uuid);
                 return;
             }
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof PinGuiHolder holder
                     && holder.uuid().equals(uuid)) {
-                render(player.getOpenInventory().getTopInventory(), sessions.get(uuid), player);
+                render(player.getOpenInventory().getTopInventory(), session, player);
             }
         }, 20L, plugin.getPinGuiInt("behavior.update-interval-ticks", 20, 5, 200)));
     }
@@ -358,6 +411,10 @@ public class PinGui implements Listener {
             return;
         }
         if (slot == EXIT_SLOT) {
+            if (session.mode() == Mode.VERIFY_PASSWORD_CREATE) {
+                cancelPasswordCreationVerification(player, session, false, true);
+                return;
+            }
             if (session.mode() == Mode.PREVIEW) {
                 intentionalClose.add(player.getUniqueId());
                 closeSession(player.getUniqueId());
@@ -397,6 +454,13 @@ public class PinGui implements Listener {
         UUID uuid = player.getUniqueId();
         if (intentionalClose.remove(uuid)) return;
         Session session = sessions.get(uuid);
+        if (session != null && session.mode() == Mode.VERIFY_PASSWORD_CREATE) {
+            closeSession(uuid);
+            closeAttempts.remove(uuid);
+            inventoryHandler.restore(player);
+            runLaterIfOnline(player, session.onCancel());
+            return;
+        }
         if ((session != null && session.mode() == Mode.PREVIEW)
                 || plugin.isAuthenticated(player)
                 || !plugin.getUnauthenticatedPlayers().contains(uuid)) {
@@ -443,7 +507,7 @@ public class PinGui implements Listener {
         }
 
         String pin = session.input();
-        if (session.mode() != Mode.LOGIN) {
+        if (session.mode() == Mode.SETUP) {
             Aethelguard.PinPolicyResult policy = plugin.validatePinPolicy(pin);
             if (!policy.valid()) {
                 plugin.sendMessage(player, policy.messagePath(), true, policy.placeholders());
@@ -459,6 +523,11 @@ public class PinGui implements Listener {
             return;
         }
 
+        if (session.mode() == Mode.VERIFY_PASSWORD_CREATE) {
+            verifyPasswordCreationPin(player, inventory, session, pin);
+            return;
+        }
+
         session.setSubmitting(true);
         render(inventory, session, player);
         plugin.playConfiguredSound(player, "auth-settings.sounds.pin-gui-confirm");
@@ -468,6 +537,67 @@ public class PinGui implements Listener {
         } else {
             pinCommand.submitSetPin(player, pin, true);
         }
+    }
+
+    private void verifyPasswordCreationPin(Player player, Inventory inventory, Session session, String pin) {
+        session.setSubmitting(true);
+        render(inventory, session, player);
+        plugin.playConfiguredSound(player, "auth-settings.sounds.pin-gui-confirm");
+        UUID uuid = player.getUniqueId();
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            String hash = plugin.getPinHash(uuid);
+            boolean valid = plugin.isUsableBcryptHash(hash) && org.mindrot.jbcrypt.BCrypt.checkpw(pin, hash);
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                Session current = sessions.get(uuid);
+                if (current != session || !player.isOnline()) return;
+                if (valid) {
+                    Runnable success = session.onSuccess();
+                    intentionalClose.add(uuid);
+                    closeSession(uuid);
+                    closeAttempts.remove(uuid);
+                    inventoryHandler.restore(player);
+                    player.closeInventory();
+                    plugin.playConfiguredSound(player, "auth-settings.sounds.pin-gui-success");
+                    runLaterIfOnline(player, success);
+                    return;
+                }
+
+                session.incrementFailedAttempts();
+                int maxAttempts = Math.min(99, plugin.getPinWrongMaxAttempts());
+                if (session.failedAttempts() >= maxAttempts) {
+                    plugin.sendMessage(player, "messages.password-create-pin-attempts-exhausted", true);
+                    cancelPasswordCreationVerification(player, session, false, true);
+                    return;
+                }
+                plugin.sendMessage(player, "messages.password-create-pin-invalid", true,
+                        Map.of("remaining", String.valueOf(maxAttempts - session.failedAttempts())));
+                plugin.playConfiguredSound(player, "auth-settings.sounds.pin-gui-wrong");
+                showError(player);
+            });
+        });
+    }
+
+    private void cancelPasswordCreationVerification(Player player, Session session,
+                                                    boolean timedOut, boolean closeInventory) {
+        UUID uuid = player.getUniqueId();
+        if (sessions.get(uuid) != session) return;
+        Runnable cancel = session.onCancel();
+        if (closeInventory) intentionalClose.add(uuid);
+        closeSession(uuid);
+        closeAttempts.remove(uuid);
+        inventoryHandler.restore(player);
+        if (closeInventory) player.closeInventory();
+        if (timedOut) {
+            plugin.sendMessage(player, "messages.password-create-pin-timeout", true);
+        }
+        runLaterIfOnline(player, cancel);
+    }
+
+    private void runLaterIfOnline(Player player, Runnable action) {
+        if (action == null) return;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) action.run();
+        });
     }
 
     private void kickFromGui(Player player) {
@@ -485,21 +615,30 @@ public class PinGui implements Listener {
     private enum Mode {
         LOGIN,
         SETUP,
-        PREVIEW
+        PREVIEW,
+        VERIFY_PASSWORD_CREATE
     }
 
     private static final class Session {
         private final Mode mode;
         private final String themeOverride;
         private final Map<Integer, Integer> digitSlots;
+        private final Runnable onSuccess;
+        private final Runnable onCancel;
+        private final long deadline;
         private final StringBuilder input = new StringBuilder();
         private boolean submitting;
         private long errorUntil;
+        private int failedAttempts;
 
-        private Session(Mode mode, String themeOverride, Map<Integer, Integer> digitSlots) {
+        private Session(Mode mode, String themeOverride, Map<Integer, Integer> digitSlots,
+                        Runnable onSuccess, Runnable onCancel, long deadline) {
             this.mode = mode;
             this.themeOverride = themeOverride;
             this.digitSlots = digitSlots;
+            this.onSuccess = onSuccess;
+            this.onCancel = onCancel;
+            this.deadline = deadline;
         }
 
         private Mode mode() {
@@ -512,6 +651,28 @@ public class PinGui implements Listener {
 
         private Map<Integer, Integer> digitSlots() {
             return digitSlots;
+        }
+
+        private Runnable onSuccess() {
+            return onSuccess;
+        }
+
+        private Runnable onCancel() {
+            return onCancel;
+        }
+
+        private int remainingSeconds() {
+            if (deadline <= 0L) return 0;
+            return (int) Math.max(0L, Math.min(999L,
+                    (long) Math.ceil((deadline - System.currentTimeMillis()) / 1000.0)));
+        }
+
+        private int failedAttempts() {
+            return failedAttempts;
+        }
+
+        private void incrementFailedAttempts() {
+            failedAttempts++;
         }
 
         private String input() {

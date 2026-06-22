@@ -81,6 +81,7 @@ player-settings:
     password-status-material: "NAME_TAG"
     password-security-material: "SHIELD"
     password-change-material: "WRITABLE_BOOK"
+    password-create-material: "LIME_DYE"
     password-hint-material: "LANTERN"
     pin-status-material: "TRIPWIRE_HOOK"
     pin-create-material: "LIME_DYE"

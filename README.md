@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.1.9-runic`
+- Version: `v0.1.9.1-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.1` Identity UX
-- Current update: `v0.1.9` Session / Auto Login Controls
+- Small fix: `v0.1.9.1` PIN-verified Password Creation
 - Codename: `Runic`
-- Release JAR: `aethelguard-v0.1.9-runic.jar`
+- Release JAR: `aethelguard-v0.1.9.1-runic.jar`
 
 ## Highlights
 
@@ -32,6 +32,7 @@
 - Refresh buttons can briefly recolor GUI filler backgrounds globally or per screen so players can see that data was refreshed.
 - Session / Auto Login Management provides a 27-slot player GUI for preference changes, remaining-time display and session revocation.
 - Account Security GUIs temporarily hide player inventory contents with crash-safe disk snapshots and safe restoration.
+- PIN-only accounts can securely create their first password after keypad or protected-chat PIN verification.
 - Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
 
 ## Premium Release Rules

@@ -587,9 +587,9 @@ public final class Aethelguard extends JavaPlugin {
         PinCommand pinCommand = new PinCommand(this);
         PlayerPasswordCommand playerPasswordCommand = new PlayerPasswordCommand(this);
         TwoFactorCommand twoFactorCommand = new TwoFactorCommand(this);
-        pinGui = new PinGui(this, pinCommand);
-        chatInputManager = new ChatInputManager(this);
         playerGuiInventoryHandler = new PlayerGuiInventoryHandler(this);
+        pinGui = new PinGui(this, pinCommand, playerGuiInventoryHandler);
+        chatInputManager = new ChatInputManager(this);
         playerSettingsGui = new PlayerSettingsGui(
                 this, playerPasswordCommand, pinCommand, twoFactorCommand, playerGuiInventoryHandler);
 
@@ -637,6 +637,9 @@ public final class Aethelguard extends JavaPlugin {
         if (playerSettingsGui != null) {
             playerSettingsGui.closeAll();
         }
+        if (pinGui != null) {
+            pinGui.closePasswordCreationVerifications();
+        }
         if (playerGuiInventoryHandler != null) {
             playerGuiInventoryHandler.restoreAll();
         }
@@ -657,6 +660,9 @@ public final class Aethelguard extends JavaPlugin {
             backupConfigAndMessagesBeforeReload();
             if (playerSettingsGui != null) {
                 playerSettingsGui.closeAll();
+            }
+            if (pinGui != null) {
+                pinGui.closePasswordCreationVerifications();
             }
             if (chatInputManager != null) {
                 chatInputManager.cancelAll();
@@ -925,6 +931,7 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.items.password-status-material", "NAME_TAG"),
                 Map.entry("player-settings.items.password-security-material", "SHIELD"),
                 Map.entry("player-settings.items.password-change-material", "WRITABLE_BOOK"),
+                Map.entry("player-settings.items.password-create-material", "LIME_DYE"),
                 Map.entry("player-settings.items.password-hint-material", "LANTERN"),
                 Map.entry("player-settings.items.pin-status-material", "TRIPWIRE_HOOK"),
                 Map.entry("player-settings.items.pin-create-material", "LIME_DYE"),
@@ -4925,6 +4932,11 @@ public final class Aethelguard extends JavaPlugin {
 
     public boolean showPinGuiError(Player player) {
         return pinGui != null && pinGui.showError(player);
+    }
+
+    public boolean openPinGuiForPasswordCreation(Player player, Runnable onSuccess, Runnable onCancel) {
+        return pinGui != null
+                && pinGui.openPasswordCreationVerification(player, onSuccess, onCancel);
     }
 
     public void openPinGuiPreview(Player player, String theme) {
