@@ -35,9 +35,11 @@ import java.util.UUID;
 public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private final Aethelguard plugin;
+    private final AdminControlCenterGui controlCenterGui;
 
-    public AdminCommand(Aethelguard plugin) {
+    public AdminCommand(Aethelguard plugin, AdminControlCenterGui controlCenterGui) {
         this.plugin = plugin;
+        this.controlCenterGui = controlCenterGui;
     }
 
     @Override
@@ -48,11 +50,24 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length == 0) {
-            plugin.sendMessage(sender, "messages.admin-usage", true);
+            if (sender instanceof Player player) {
+                controlCenterGui.open(player);
+            } else {
+                plugin.sendMessage(sender, "messages.admin-usage", true);
+            }
             return true;
         }
 
         String subCommand = args[0].toLowerCase(Locale.ROOT);
+
+        if (subCommand.equals("admin")) {
+            if (!(sender instanceof Player player)) {
+                plugin.sendMessage(sender, "messages.only-players", true);
+                return true;
+            }
+            controlCenterGui.open(player);
+            return true;
+        }
 
         if (subCommand.equals("reload")) {
             if (plugin.reloadPluginSettings()) {
@@ -621,6 +636,24 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 }
             }
         }
+        org.bukkit.configuration.ConfigurationSection adminControlCenterItems =
+                plugin.getGuiConfig().getConfigurationSection("admin-control-center.items");
+        if (adminControlCenterItems != null) {
+            for (String key : adminControlCenterItems.getKeys(false)) {
+                String path = "admin-control-center.items." + key;
+                String materialName = plugin.getGuiConfig().getString(path, "");
+                if (!isValidItemMaterial(materialName)) {
+                    warnings.add(configWarning("invalid-gui-material",
+                            Map.of("path", path, "material", String.valueOf(materialName))));
+                }
+            }
+        }
+        String refreshFeedbackPath = "admin-control-center.refresh-feedback.fill-material";
+        String refreshFeedbackMaterial = plugin.getGuiConfig().getString(refreshFeedbackPath, "");
+        if (!isValidItemMaterial(refreshFeedbackMaterial)) {
+            warnings.add(configWarning("invalid-gui-material",
+                    Map.of("path", refreshFeedbackPath, "material", String.valueOf(refreshFeedbackMaterial))));
+        }
         return warnings;
     }
 
@@ -1066,6 +1099,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         if (args.length == 1) {
             return CommandCompletions.filter(args[0], List.of(
+                    "admin",
                     "reload",
                     "status",
                     "ipinfo",

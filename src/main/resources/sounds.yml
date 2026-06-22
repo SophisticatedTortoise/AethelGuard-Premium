@@ -154,6 +154,39 @@ sounds:
     repeat-times: 1
     repeat-interval-ticks: 1
 
+  # Admin Control Center sounds.
+  admin-control-center-open:
+    enabled: true
+    sound: "block.ender_chest.open"
+    volume: 0.7
+    pitch: 1.0
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  admin-control-center-click:
+    enabled: true
+    sound: "ui.button.click"
+    volume: 0.6
+    pitch: 1.1
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  admin-control-center-refresh:
+    enabled: true
+    sound: "block.note_block.pling"
+    volume: 0.7
+    pitch: 1.5
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
+  admin-control-center-close:
+    enabled: true
+    sound: "block.ender_chest.close"
+    volume: 0.7
+    pitch: 1.0
+    repeat-times: 1
+    repeat-interval-ticks: 1
+
   # Played after a successful player password change.
   password-management-success:
     enabled: true

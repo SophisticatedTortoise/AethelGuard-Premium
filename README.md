@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.2-aegis`
+- Version: `v0.2.1-runic`
 - Category family: `Aegis` for category releases only
-- Completed track: `v0.1` Identity UX
-- Category release: `v0.2.0.0` Identity UX release gate
-- Codename: `Aegis`
-- Release JAR: `aethelguard-v0.2-aegis.jar`
+- Update track: `v0.2` Command Center
+- Current feature: `v0.2.1` Admin Control Center GUI Shell
+- Codename: `Runic`
+- Release JAR: `aethelguard-v0.2.1-runic.jar`
 
 ## Highlights
 
@@ -33,6 +33,8 @@
 - Session / Auto Login Management provides a 27-slot player GUI for preference changes, remaining-time display and session revocation.
 - Account Security GUIs temporarily hide player inventory contents with crash-safe disk snapshots and safe restoration.
 - PIN-only accounts can securely create their first password after keypad or protected-chat PIN verification.
+- Staff can open a 5x9 Admin Control Center shell with `/aethelguard` or `/aethelguard admin`.
+- Admin Control Center feature tiles show their planned Command Center versions until their implementation stages arrive.
 - Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
 
 ## Premium Release Rules

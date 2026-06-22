@@ -128,6 +128,7 @@ public final class Aethelguard extends JavaPlugin {
     private File soundsFile = null;
     private PinGui pinGui;
     private PlayerSettingsGui playerSettingsGui;
+    private AdminControlCenterGui adminControlCenterGui;
     private PlayerGuiInventoryHandler playerGuiInventoryHandler;
     private ChatInputManager chatInputManager;
     private AuthListener authListener;
@@ -583,7 +584,6 @@ public final class Aethelguard extends JavaPlugin {
         reconnectDatabase();
 
         AuthCommand authCommand = new AuthCommand(this);
-        AdminCommand adminCommand = new AdminCommand(this);
         PinCommand pinCommand = new PinCommand(this);
         PlayerPasswordCommand playerPasswordCommand = new PlayerPasswordCommand(this);
         TwoFactorCommand twoFactorCommand = new TwoFactorCommand(this);
@@ -592,6 +592,8 @@ public final class Aethelguard extends JavaPlugin {
         chatInputManager = new ChatInputManager(this);
         playerSettingsGui = new PlayerSettingsGui(
                 this, playerPasswordCommand, pinCommand, twoFactorCommand, playerGuiInventoryHandler);
+        adminControlCenterGui = new AdminControlCenterGui(this, playerGuiInventoryHandler);
+        AdminCommand adminCommand = new AdminCommand(this, adminControlCenterGui);
 
         getCommand("register").setExecutor(authCommand);
         getCommand("login").setExecutor(authCommand);
@@ -622,6 +624,7 @@ public final class Aethelguard extends JavaPlugin {
         getServer().getPluginManager().registerEvents(pinGui, this);
         getServer().getPluginManager().registerEvents(playerGuiInventoryHandler, this);
         getServer().getPluginManager().registerEvents(playerSettingsGui, this);
+        getServer().getPluginManager().registerEvents(adminControlCenterGui, this);
 
         reauthOnlinePlayersAfterReload();
 
@@ -636,6 +639,9 @@ public final class Aethelguard extends JavaPlugin {
         }
         if (playerSettingsGui != null) {
             playerSettingsGui.closeAll();
+        }
+        if (adminControlCenterGui != null) {
+            adminControlCenterGui.closeAll();
         }
         if (pinGui != null) {
             pinGui.closePasswordCreationVerifications();
@@ -660,6 +666,9 @@ public final class Aethelguard extends JavaPlugin {
             backupConfigAndMessagesBeforeReload();
             if (playerSettingsGui != null) {
                 playerSettingsGui.closeAll();
+            }
+            if (adminControlCenterGui != null) {
+                adminControlCenterGui.closeAll();
             }
             if (pinGui != null) {
                 pinGui.closePasswordCreationVerifications();
@@ -993,7 +1002,25 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("player-settings.recovery-input.timeout-seconds", 60),
                 Map.entry("player-settings.recovery-input.hide-incoming-chat", true),
                 Map.entry("player-settings.recovery-input.block-commands", true),
-                Map.entry("player-settings.recovery-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri"))
+                Map.entry("player-settings.recovery-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri")),
+                Map.entry("admin-control-center.enabled", true),
+                Map.entry("admin-control-center.inventory-hiding.enabled", true),
+                Map.entry("admin-control-center.items.filler-material", "BLACK_STAINED_GLASS_PANE"),
+                Map.entry("admin-control-center.items.player-search-material", "COMPASS"),
+                Map.entry("admin-control-center.items.player-profile-material", "PLAYER_HEAD"),
+                Map.entry("admin-control-center.items.sessions-material", "CLOCK"),
+                Map.entry("admin-control-center.items.credentials-material", "NAME_TAG"),
+                Map.entry("admin-control-center.items.center-material", "SHIELD"),
+                Map.entry("admin-control-center.items.linked-accounts-material", "RECOVERY_COMPASS"),
+                Map.entry("admin-control-center.items.diagnostics-material", "COMPARATOR"),
+                Map.entry("admin-control-center.items.notifications-material", "BELL"),
+                Map.entry("admin-control-center.items.settings-material", "REPEATER"),
+                Map.entry("admin-control-center.items.back-material", "ARROW"),
+                Map.entry("admin-control-center.items.refresh-material", "SUNFLOWER"),
+                Map.entry("admin-control-center.items.close-material", "BARRIER"),
+                Map.entry("admin-control-center.refresh-feedback.enabled", true),
+                Map.entry("admin-control-center.refresh-feedback.fill-material", "LIME_STAINED_GLASS_PANE"),
+                Map.entry("admin-control-center.refresh-feedback.duration-seconds", 1.0)
         );
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {
@@ -1244,6 +1271,30 @@ public final class Aethelguard extends JavaPlugin {
                 Map.entry("sounds.player-settings-close.pitch", 1.0),
                 Map.entry("sounds.player-settings-close.repeat-times", 1),
                 Map.entry("sounds.player-settings-close.repeat-interval-ticks", 1),
+                Map.entry("sounds.admin-control-center-open.enabled", true),
+                Map.entry("sounds.admin-control-center-open.sound", "block.ender_chest.open"),
+                Map.entry("sounds.admin-control-center-open.volume", 0.7),
+                Map.entry("sounds.admin-control-center-open.pitch", 1.0),
+                Map.entry("sounds.admin-control-center-open.repeat-times", 1),
+                Map.entry("sounds.admin-control-center-open.repeat-interval-ticks", 1),
+                Map.entry("sounds.admin-control-center-click.enabled", true),
+                Map.entry("sounds.admin-control-center-click.sound", "ui.button.click"),
+                Map.entry("sounds.admin-control-center-click.volume", 0.6),
+                Map.entry("sounds.admin-control-center-click.pitch", 1.1),
+                Map.entry("sounds.admin-control-center-click.repeat-times", 1),
+                Map.entry("sounds.admin-control-center-click.repeat-interval-ticks", 1),
+                Map.entry("sounds.admin-control-center-refresh.enabled", true),
+                Map.entry("sounds.admin-control-center-refresh.sound", "block.note_block.pling"),
+                Map.entry("sounds.admin-control-center-refresh.volume", 0.7),
+                Map.entry("sounds.admin-control-center-refresh.pitch", 1.5),
+                Map.entry("sounds.admin-control-center-refresh.repeat-times", 1),
+                Map.entry("sounds.admin-control-center-refresh.repeat-interval-ticks", 1),
+                Map.entry("sounds.admin-control-center-close.enabled", true),
+                Map.entry("sounds.admin-control-center-close.sound", "block.ender_chest.close"),
+                Map.entry("sounds.admin-control-center-close.volume", 0.7),
+                Map.entry("sounds.admin-control-center-close.pitch", 1.0),
+                Map.entry("sounds.admin-control-center-close.repeat-times", 1),
+                Map.entry("sounds.admin-control-center-close.repeat-interval-ticks", 1),
                 Map.entry("sounds.password-management-success.enabled", true),
                 Map.entry("sounds.password-management-success.sound", "entity.player.levelup"),
                 Map.entry("sounds.password-management-success.volume", 0.8),

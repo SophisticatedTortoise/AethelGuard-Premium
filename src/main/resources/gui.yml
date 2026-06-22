@@ -162,6 +162,7 @@ player-settings:
       - "geri dön"
       - "geri don"
       - "geri"
+
   two-factor-input:
     # Number of blank lines sent before a protected authenticator-code input starts.
     clear-chat-lines: 80
@@ -202,3 +203,31 @@ player-settings:
       - "geri dön"
       - "geri don"
       - "geri"
+
+# ─────────────────── [ ADMIN CONTROL CENTER GUI ] ──────────────
+admin-control-center:
+  # Enables the 5x9 staff-facing control center opened with /aethelguard or /aethelguard admin.
+  enabled: true
+  # Temporarily hides the staff member's inventory while the control center is open.
+  inventory-hiding:
+    enabled: true
+  # Slot positions are template-controlled; these safe visual materials may be customized.
+  items:
+    filler-material: "BLACK_STAINED_GLASS_PANE"
+    player-search-material: "COMPASS"
+    player-profile-material: "PLAYER_HEAD"
+    sessions-material: "CLOCK"
+    credentials-material: "NAME_TAG"
+    center-material: "SHIELD"
+    linked-accounts-material: "RECOVERY_COMPASS"
+    diagnostics-material: "COMPARATOR"
+    notifications-material: "BELL"
+    settings-material: "REPEATER"
+    back-material: "ARROW"
+    refresh-material: "SUNFLOWER"
+    close-material: "BARRIER"
+  # Briefly recolors only filler items when the refresh button is pressed.
+  refresh-feedback:
+    enabled: true
+    fill-material: "LIME_STAINED_GLASS_PANE"
+    duration-seconds: 1.0

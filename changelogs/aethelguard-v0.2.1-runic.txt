@@ -1,0 +1,41 @@
+AethelGuard Premium v0.2.1-runic
+Internal version: v0.2.1.0
+Public release: v0.2.1-runic
+Release family: Intermediate update
+Update track: v0.2 Command Center
+Feature: Admin Control Center GUI Shell
+Codename: Runic
+
+Summary
+- Adds a symmetric 5x9 Admin Control Center GUI shell for staff with the aethelguard.admin permission.
+- Opens the panel with /aethelguard or /aethelguard admin while keeping console usage output intact.
+- Adds hardcoded safe slot placement for player search, player security profile, sessions, credential/security resets, IP/linked accounts, diagnostics, notifications and panel settings.
+- Future feature tiles report their planned v0.2 development version without implementing player search early.
+- Adds live center information for plugin version, online player count and active auth session count without querying account storage on the server thread.
+- Adds back, refresh and close controls with configurable materials and sounds.
+- Adds temporary filler recoloring after refresh so staff can see that current panel information was reloaded.
+- Uses the crash-safe GUI inventory snapshot handler to hide and restore staff inventory contents.
+- Prevents unauthenticated players and non-admin players from opening the panel.
+
+New GUI keys
+- gui.yml: admin-control-center.enabled
+- gui.yml: admin-control-center.inventory-hiding.enabled
+- gui.yml: admin-control-center.items.*-material
+- gui.yml: admin-control-center.refresh-feedback.enabled
+- gui.yml: admin-control-center.refresh-feedback.fill-material
+- gui.yml: admin-control-center.refresh-feedback.duration-seconds
+
+New sound keys
+- sounds.yml: sounds.admin-control-center-open.*
+- sounds.yml: sounds.admin-control-center-click.*
+- sounds.yml: sounds.admin-control-center-refresh.*
+- sounds.yml: sounds.admin-control-center-close.*
+
+Validation
+- Maven test lifecycle and Java 21 compilation completed successfully against the configured Paper 1.21.x API.
+- EN/TR language templates contain identical 578-key sets.
+- All eight embedded YAML templates load without duplicate keys.
+- GUI and sound templates contain the same Admin Control Center defaults as config migration validation.
+- Static message-reference and Git whitespace checks passed.
+- Full release build, local JAR/changelog archive, versioned backup and packaged plugin metadata verification completed.
+- Manual in-game layout, inventory hiding/restoration, refresh feedback, close and command tests are recommended before release.
