@@ -1,0 +1,21 @@
+AethelGuard Premium v0.2-aegis
+Internal version: v0.2.0.0
+Public release: v0.2-aegis
+Release family: Category release
+Completed update track: v0.1 Identity UX
+Codename: Aegis
+
+Summary
+- Promotes the completed v0.1 Identity UX feature line to its checked Aegis category release.
+- Includes password, PIN, authentication preference, player security GUI, password management, PIN management, 2FA management, recovery management, refresh feedback, session/autologin management and PIN-verified first-password creation.
+- Keeps the tested v0.1.9.1 runtime behavior unchanged; this category release contains no new authentication-flow behavior.
+- Normalizes active Premium Markdown product names to AethelGuard PascalCase and converts Turkish documentation text to native UTF-8.
+- Marks the Identity UX release gate complete and prepares the v0.2 Command Center development line.
+
+Validation
+- The user confirmed the latest v0.1.9.1 in-game build checks passed.
+- Maven test lifecycle and Java compilation completed successfully against the configured Paper 1.21.x API.
+- EN/TR message templates contain identical key sets.
+- Config, GUI, sounds, console-language and security-question templates passed YAML loading checks.
+- Static message-reference, product metadata, Git whitespace and packaged plugin version checks passed.
+- Full release build, local JAR/changelog archive and versioned backup completed.

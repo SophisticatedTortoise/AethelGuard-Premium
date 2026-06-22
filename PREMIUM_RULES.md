@@ -1,178 +1,178 @@
-# Aethelguard Premium Rules
+# AethelGuard Premium Rules
 
-Bu dosya sadece **Aethelguard Premium** projesi icindir. Free surumun metadata, release,
-config, build veya GitHub akisi bu dosyadaki kurallardan etkilenmeyecek.
+Bu dosya sadece **AethelGuard Premium** projesi içindir. Free sürümün metadata, release,
+config, build veya GitHub akışı bu dosyadaki kurallardan etkilenmeyecek.
 
 ## Product And Release Naming
 
-- `sentinel` release adi Premium tarafinda emekliye ayrildi.
-- Proje/urun adi **Aethelguard** olarak kalacak.
-- **Aegis** proje adi degil, Premium tarafindaki ana/kategori update release adidir.
-- **Aegis** sadece kategori update release'lerinde kullanilir; ara update ve kucuk
-  fix release'leri Aegis adini almaz.
-- Her checklenmis ve yayinlanmaya hazir kategori release'i **Aegis** adi ile
-  adlandirilir. Kategori release'lerinde son iki segment zaten `.0.0` oldugu icin
-  public tag/dosya adinda yazilmaz. Ornek dosya/tag mantigi:
+- `sentinel` release adı Premium tarafında emekliye ayrıldı.
+- Proje/ürün adı **AethelGuard** olarak kalacak.
+- **Aegis** proje adı değil, Premium tarafındaki ana/kategori update release adıdır.
+- **Aegis** sadece kategori update release'lerinde kullanılır; ara update ve küçük
+  fix release'leri Aegis adını almaz.
+- Her checklenmiş ve yayınlanmaya hazır kategori release'i **Aegis** adı ile
+  adlandırılır. Kategori release'lerinde son iki segment zaten `.0.0` olduğu için
+  public tag/dosya adında yazılmaz. Örnek dosya/tag mantığı:
   `aethelguard-v0.1-aegis.jar` ve `v0.1-aegis`.
-- Her latest release bir kategori guncellemesi olacak ve o kategoriye ozel update ismi
-  tasiyacak. Ornek: `Security Update`, `Access Control Update`, `Identity Core Update`.
-- Ara guncellemeler Free surumdeki `-dev` tagiyle yayinlanmayacak.
-- Premium tarafinda tum ara update ve kucuk fix release'leri tek sabit codename
-  kullanir: **Runic**.
-- Yeni ara update'lerde ayri ayri codename uretilmeyecek; kullanici degistirmedikce
-  onceki ve sonraki tum ara release public adlari `runic` ile hizalanacak.
-- Ara update dosya/tag formati `aethelguard-vX.X.X-runic.jar` ve
-  `vX.X.X-runic` seklindedir. Dorduncu segment `0` ise public isimden dusurulur.
-  Ornek: ic surum `v0.1.1.0` ise public isim `v0.1.1-runic` olur.
-- Kucuk fix release'lerinde dorduncu segment `0` olmadigi icin public isimde kalir.
-  Ornek: `aethelguard-v0.1.1.1-runic.jar`.
-- Ara guncelleme isimleri bir sonraki ara guncellemeden odunc alinmayacak. Kucuk fixler
-  mevcut ara guncellemenin alt kirilimi olarak ilerleyecek.
+- Her latest release bir kategori güncellemesi olacak ve o kategoriye özel update ismi
+  taşıyacak. Örnek: `Security Update`, `Access Control Update`, `Identity Core Update`.
+- Ara güncellemeler Free sürümdeki `-dev` tagiyle yayınlanmayacak.
+- Premium tarafında tüm ara update ve küçük fix release'leri tek sabit codename
+  kullanır: **Runic**.
+- Yeni ara update'lerde ayrı ayrı codename üretilmeyecek; kullanıcı değiştirmedikçe
+  önceki ve sonraki tüm ara release public adları `runic` ile hizalanacak.
+- Ara update dosya/tag formatı `aethelguard-vX.X.X-runic.jar` ve
+  `vX.X.X-runic` şeklindedir. Dördüncü segment `0` ise public isimden düşürülür.
+  Örnek: iç sürüm `v0.1.1.0` ise public isim `v0.1.1-runic` olur.
+- Küçük fix release'lerinde dördüncü segment `0` olmadığı için public isimde kalır.
+  Örnek: `aethelguard-v0.1.1.1-runic.jar`.
+- Ara güncelleme isimleri bir sonraki ara güncellemeden ödünç alınmayacak. Küçük fixler
+  mevcut ara güncellemenin alt kırılımı olarak ilerleyecek.
 
 ## Versioning Rules
 
-- Premium surum semasi `vX.X.X.X` seklindedir.
+- Premium sürüm şeması `vX.X.X.X` şeklindedir.
 - Birinci `X` milestone'u temsil eder.
-- Premium icin ilk milestone, Web Panel oncesindeki 10 buyuk **Aegis** kategori
-  update'inin tamamlanmasidir. Bu temel sistemler bitene kadar `v0.X.X.X`
+- Premium için ilk milestone, Web Panel öncesindeki 10 büyük **Aegis** kategori
+  update'inin tamamlanmasıdır. Bu temel sistemler bitene kadar `v0.X.X.X`
   ailesinde ilerlenir.
-- `v1.0.0.0`, Web Panel'e baslama esigidir; Web Panel'in kendisi degildir.
-- `v1.0.0.0` sonrasi Web Panel kullanici ile ayrica detayli konusulup roadmap'e
-  yeni bir donem olarak eklenecektir.
-- Ikinci `X` kategori update'ini temsil eder. Ornek: `v0.1.0.0`, `v0.2.0.0`.
-- Ucuncu `X` kategori icindeki ara update'i temsil eder.
-- Dorduncu `X` mevcut ara update sonrasi gelen ekstra fikirleri, kucuk duzeltmeleri
+- `v1.0.0.0`, Web Panel'e başlama eşiğidir; Web Panel'in kendisi değildir.
+- `v1.0.0.0` sonrası Web Panel kullanıcı ile ayrıca detaylı konuşulup roadmap'e
+  yeni bir dönem olarak eklenecektir.
+- İkinci `X` kategori update'ini temsil eder. Örnek: `v0.1.0.0`, `v0.2.0.0`.
+- Üçüncü `X` kategori içindeki ara update'i temsil eder.
+- Dördüncü `X` mevcut ara update sonrası gelen ekstra fikirleri, küçük düzeltmeleri
   veya bug fixleri temsil eder.
-- Public release tag, changelog ve jar adinda sondaki segment `0` ise yazilmaz.
-- Kategori release public formati: `v0.K-aegis` ve
+- Public release tag, changelog ve jar adında sondaki segment `0` ise yazılmaz.
+- Kategori release public formatı: `v0.K-aegis` ve
   `aethelguard-v0.K-aegis.jar`.
-- Ara update public formati: `v0.K.A-runic` ve
+- Ara update public formatı: `v0.K.A-runic` ve
   `aethelguard-v0.K.A-runic.jar`.
-- Kucuk fix public formati: `v0.K.A.F-runic` ve
+- Küçük fix public formatı: `v0.K.A.F-runic` ve
   `aethelguard-v0.K.A.F-runic.jar`.
-- Her buyuk kategori guncellemesi 10 buyuk gelisimden olusacak.
-- Bir kategori update'i icindeki 10 buyuk gelisim `v0.K.1.0`, `v0.K.2.0`,
-  `v0.K.3.0` ... `v0.K.9.0` ve siradaki kategoriye gecis olarak `v0.(K+1).0.0`
-  mantigiyla planlanacak.
-- Ara guncelleme sonrasi gelen kucuk duzeltmeler `v0.K.A.1`, `v0.K.A.2` benzeri
-  alt kirilimlarla yayinlanacak ve asla siradaki ara guncellemenin ismini kullanmayacak.
-- Build alinacagi zaman surum mutlaka degisecek.
-- Ayni surum adiyla ikinci build alinmayacak ve mevcut build dosyasinin uzerine
-  yazilmayacak.
-- Her surum icin build bir kere alinacak; build yeri, dosya adi ve changelog duzeni
-  build oncesinde netlestirilecek.
+- Her büyük kategori güncellemesi 10 büyük gelişimden oluşacak.
+- Bir kategori update'i içindeki 10 büyük gelişim `v0.K.1.0`, `v0.K.2.0`,
+  `v0.K.3.0` ... `v0.K.9.0` ve sıradaki kategoriye geçiş olarak `v0.(K+1).0.0`
+  mantığıyla planlanacak.
+- Ara güncelleme sonrası gelen küçük düzeltmeler `v0.K.A.1`, `v0.K.A.2` benzeri
+  alt kırılımlarla yayınlanacak ve asla sıradaki ara güncellemenin ismini kullanmayacak.
+- Build alınacağı zaman sürüm mutlaka değişecek.
+- Aynı sürüm adıyla ikinci build alınmayacak ve mevcut build dosyasının üzerine
+  yazılmayacak.
+- Her sürüm için build bir kere alınacak; build yeri, dosya adı ve changelog düzeni
+  build öncesinde netleştirilecek.
 
 ## Release Gate
 
-Bir ara veya latest release yayinlanmadan once su kontroller tamamlanacak:
+Bir ara veya latest release yayınlanmadan önce şu kontroller tamamlanacak:
 
 - Bug-check.
-- Config kontrolu.
-- Messages kontrolu.
-- Console languages kontrolu.
-- Build changelog dosyasinin olusturulmasi veya guncellenmesi.
+- Config kontrolü.
+- Messages kontrolü.
+- Console languages kontrolü.
+- Build changelog dosyasının oluşturulması veya güncellenmesi.
 
 ## Build Changelog Archive
 
-- Free surumdeki yerel build changelog duzeni Premium icin de zorunludur.
-- Her surumun kaynak changelog'u build oncesinde
-  `changelogs/aethelguard-<public-version>.txt` yolunda hazirlanir.
-- Changelog yalnizca bir onceki yayinlanan build'den mevcut build'e eklenen
-  ozellikleri, duzeltmeleri, yeni config/message key'lerini ve o build'in
-  dogrulamalarini icerir; eski surumlerin birikimli ozellik listesi yazilmaz.
-- Basarili package build'i kaynak changelog'un birebir kopyasini JAR arsivindeki
+- Free sürümdeki yerel build changelog düzeni Premium için de zorunludur.
+- Her sürümün kaynak changelog'u build öncesinde
+  `changelogs/aethelguard-<public-version>.txt` yolunda hazırlanır.
+- Changelog yalnızca bir önceki yayınlanan build'den mevcut build'e eklenen
+  özellikleri, düzeltmeleri, yeni config/message key'lerini ve o build'in
+  doğrulamalarını içerir; eski sürümlerin birikimli özellik listesi yazılmaz.
+- Başarılı package build'i kaynak changelog'un birebir kopyasını JAR arşivindeki
   `jars/changelogs/aethelguard-<public-version>-changes.txt` yoluna koyar.
-- Kaynak changelog yoksa package build'i tamamlanmis sayilmaz ve build akisi
-  durdurulur; changelog sonradan hatirlanmak uzere atlanamaz.
-- Backup alinirken ayni `-changes.txt` dosyasi da ilgili version backup klasorunde
-  JAR'in yanina kopyalanir.
-- Eski JAR changelog'lari silinmez veya yeni build'in icerigiyle ezilmez.
-- Bu kural ilk kez `v0.1.9-runic` build'inde ve sonraki tum Premium build'lerde
-  uygulanir.
+- Kaynak changelog yoksa package build'i tamamlanmış sayılmaz ve build akışı
+  durdurulur; changelog sonradan hatırlanmak üzere atlanamaz.
+- Backup alınırken aynı `-changes.txt` dosyası da ilgili version backup klasöründe
+  JAR'in yanına kopyalanır.
+- Eski JAR changelog'lari silinmez veya yeni build'in içeriğiyle ezilmez.
+- Bu kural ilk kez `v0.1.9-runic` build'inde ve sonraki tüm Premium build'lerde
+  uygulanır.
 
 ## Feature Workflow
 
-- Her ana kategori guncellemesine kodlamadan once sema cikarilacak.
-- Bu semada 10 buyuk gelisimin hangi sirayla, hangi surumde ve ne kapsamla eklenecegi
-  yazilacak.
-- GUI iceren her update'e kodlamadan once, GUI'nin oyun icinde nasil gorunecegini
-  gosteren tam bir envanter sablonu hazirlanip kullaniciya sunulacak.
-- GUI sablonunda envanter boyutu, satir ve sutunlar, kullanilacak slotlar, butonlar,
-  durum gostergeleri, bosluklar ve oyuncunun gorecegi temel yazi yerlesimleri acikca
-  gosterilecek.
-- Kullanici GUI sablonunu onaylamadan ilgili GUI'nin kodlamasina baslanmayacak.
-- Onaylanan GUI sablonunda daha sonra yapilacak belirgin yerlesim veya gorunum
-  degisiklikleri de kodlanmadan once kullaniciya gosterilecek.
-- Yeni bir ozellik eklendigi anda kod denetimi yapilacak.
-- Kodda eklenebilecek config key tespit edilirse kullanicidan ayrica onay beklenmeden
-  ilgili config dosyasina eklenecek.
-- Her ara release'in kodlamasi tamamlandiktan sonra ve push/release oncesinde, o ara
-  release boyunca eklenen tum config key'leri aciklamalariyla birlikte kullaniciya
+- Her ana kategori güncellemesine kodlamadan önce şema çıkarılacak.
+- Bu semada 10 büyük gelişimin hangi sırayla, hangi sürümde ve ne kapsamla ekleneceği
+  yazılacak.
+- GUI içeren her update'e kodlamadan önce, GUI'nin oyun içinde nasıl görüneceğini
+  gösteren tam bir envanter şablonu hazırlanıp kullanıcıya sunulacak.
+- GUI şablonunda envanter boyutu, satır ve sütunlar, kullanılacak slotlar, butonlar,
+  durum göstergeleri, boşluklar ve oyuncunun göreceği temel yazı yerleşimleri açıkça
+  gösterilecek.
+- Kullanıcı GUI şablonunu onaylamadan ilgili GUI'nin kodlamasına başlanmayacak.
+- Onaylanan GUI şablonunda daha sonra yapılacak belirgin yerleşim veya görünüm
+  değişiklikleri de kodlanmadan önce kullanıcıya gösterilecek.
+- Yeni bir özellik eklendiği anda kod denetimi yapılacak.
+- Kodda eklenebilecek config key tespit edilirse kullanıcıdan ayrıca onay beklenmeden
+  ilgili config dosyasına eklenecek.
+- Her ara release'in kodlaması tamamlandıktan sonra ve push/release öncesinde, o ara
+  release boyunca eklenen tüm config key'leri açıklamalarıyla birlikte kullanıcıya
   raporlanacak.
 
 ## Customization Philosophy
 
-- Temel motto: Her admin farkli dusunur; Aethelguard Premium, oyun ici onemli
-  davranislari farkli sunucu tarzlarina uyacak kadar ozellestirilebilir yapacak.
-- Oyun ici oyuncu deneyimini etkileyen mesajlar, GUI davranislari, captcha zorlugu,
-  auth sureleri, recovery davranislari ve benzeri admin tercihleri config ile
-  yonetilebilir olmali.
-- Cok detayli, riskli veya belirli bir template'e gore hazirlanmis kisimlar
-  varsayilan olarak admine acilmayacak. Bu kisimlari ozellestirilebilir yapmak,
-  yanlis config ile plugin akisini veya gorunumunu bozabilecekse korunacak.
-- GUI layout, slot sablonu, texture sablonu ve benzeri hassas alanlar ancak ayri bir
-  advanced customization mantigi ve guclu validation ile dusunulecek.
-- Console tarafi Aethelguard Premium'un marka ve gelistirici kimligini tasir.
-  Console prefix, marka hissi, teknik imza ve reklam niteligindeki kimlik alanlari
-  admine tamamen ozellestirilebilir yapilmayacak.
-- Oyun icinde bunun tersi bir hassasiyet vardir: Plugin Aethelguard olsa bile,
-  sunucu admininin oyuncularina kendi sunucu deneyimini sunabilmesi icin oyuncu
-  tarafinda plugin adinin gereksiz gorunmesi tercih edilmeyecek.
-- Config'e yeni key eklenirken bu denge korunacak: adminin oyun ici kontrolu artacak,
-  fakat Aethelguard Premium'un console/teknik marka kimligi ve kirilmasi kolay
-  template yapilari korunacak.
+- Temel motto: Her admin farklı düşünür; AethelGuard Premium, oyun içi önemli
+  davranışları farklı sunucu tarzlarına uyacak kadar özelleştirilebilir yapacak.
+- Oyun içi oyuncu deneyimini etkileyen mesajlar, GUI davranışları, captcha zorluğu,
+  auth süreleri, recovery davranışları ve benzeri admin tercihleri config ile
+  yönetilebilir olmalı.
+- Çok detaylı, riskli veya belirli bir template'e göre hazırlanmış kısımlar
+  varsayılan olarak admine açılmayacak. Bu kısımları özelleştirilebilir yapmak,
+  yanlış config ile plugin akışını veya görünümünü bozabilecekse korunacak.
+- GUI layout, slot şablonu, texture şablonu ve benzeri hassas alanlar ancak ayrı bir
+  advanced customization mantığı ve güçlü validation ile düşünülecek.
+- Console tarafı AethelGuard Premium'un marka ve geliştirici kimliğini taşır.
+  Console prefix, marka hissi, teknik imza ve reklam niteliğindeki kimlik alanları
+  admine tamamen özelleştirilebilir yapılmayacak.
+- Oyun içinde bunun tersi bir hassasiyet vardır: Plugin AethelGuard olsa bile,
+  sunucu admininin oyuncularına kendi sunucu deneyimini sunabilmesi için oyuncu
+  tarafında plugin adının gereksiz görünmesi tercih edilmeyecek.
+- Config'e yeni key eklenirken bu denge korunacak: adminin oyun içi kontrolü artacak,
+  fakat AethelGuard Premium'un console/teknik marka kimliği ve kırılması kolay
+  template yapıları korunacak.
 
 ## Console Style
 
-- Console uyarilari yesil renkte olacak.
-- Console'daki diger tum yazilar mor renkte olacak.
-- Prefix icin ayrica guzel ve ayirt edici bir renk secilecek.
+- Console uyarıları yeşil renkte olacak.
+- Console'daki diğer tüm yazılar mor renkte olacak.
+- Prefix için ayrıca güzel ve ayırt edici bir renk seçilecek.
 
 ## GitHub Flow
 
-- Free repository veya free surum akisi, kullanici ozellikle free thread'inden yazmadikca
-  degistirilmeyecek.
-- Premium akisi sadece gizli Premium repository'ye gider:
+- Free repository veya free sürüm akışı, kullanıcı özellikle free thread'inden yazmadıkça
+  değiştirilmeyecek.
+- Premium akışı sadece gizli Premium repository'ye gider:
   `Aethelster/Aethelguard-Premium`.
-- Premium build, commit, push, tag veya release islemlerinde Free repository'ye
+- Premium build, commit, push, tag veya release işlemlerinde Free repository'ye
   kesinlikle dokunulmayacak.
-- GitHub islemlerinde her zaman uygulama icindeki GitHub eklentisi/connector
-  kullanilacak.
-- Her yeni ozellikten sonra surum artisi yapilacak.
-- Surum artisi ve gerekli kontrollerden sonra gizli Premium GitHub repository'sine
-  push atilacak.
-- Her build alininca ayni release akisi icinde ilgili surum GitHub Releases olarak
+- GitHub işlemlerinde her zaman uygulama içindeki GitHub eklentisi/connector
+  kullanılacak.
+- Her yeni özellikten sonra sürüm artışı yapılacak.
+- Sürüm artışı ve gerekli kontrollerden sonra gizli Premium GitHub repository'sine
+  push atılacak.
+- Her build alınınca aynı release akışı içinde ilgili sürüm GitHub Releases olarak
   eklenecek.
-- Her build alininca jar otomatik olarak backup klasorune kopyalanacak.
-- Build alinip push/release atilmadan birakilmayacak.
+- Her build alınınca jar otomatik olarak backup klasörüne kopyalanacak.
+- Build alınıp push/release atılmadan bırakılmayacak.
 
 ## Standing Notes
 
-- Bir update'in kodlamasi ve zorunlu kontrolleri tamamlandiginda surum artisi,
-  changelog, tek build, backup, Premium GitHub commit/push ve GitHub Release akisi
-  ayrica komut veya onay beklenmeden otomatik tamamlanacak.
-- Yalnizca kullanici acikca "build/push yapma", "lokalde birak" veya benzeri bir
-  durdurma talimati verirse otomatik release akisi uygulanmayacak.
-- Kullanici "build ve push" veya benzeri net bir release talebi verdiginde, bu talep
-  release gate kontrolleri, version/changelog hazirligi, build, commit, push ve
-  GitHub Release olusturma akisini birlikte kapsar.
-- Kullanici "build" derse de bu, Premium kurallarinda tek basina jar uretmek degil;
+- Bir update'in kodlaması ve zorunlu kontrolleri tamamlandığında sürüm artışı,
+  changelog, tek build, backup, Premium GitHub commit/push ve GitHub Release akışı
+  ayrıca komut veya onay beklenmeden otomatik tamamlanacak.
+- Yalnızca kullanıcı açıkça "build/push yapma", "lokalde bırak" veya benzeri bir
+  durdurma talimatı verirse otomatik release akışı uygulanmayacak.
+- Kullanıcı "build ve push" veya benzeri net bir release talebi verdiğinde, bu talep
+  release gate kontrolleri, version/changelog hazırlığı, build, commit, push ve
+  GitHub Release oluşturma akışını birlikte kapsar.
+- Kullanıcı "build" derse de bu, Premium kurallarında tek başına jar üretmek değil;
   release gate kontrolleri, otomatik backup, Premium GitHub push ve GitHub Release
-  akisini kapsayan tam build/release talebidir.
-- Kullanici build talebi verdiginde backup, commit, push ve GitHub Release icin
-  ayrica onay sorulmayacak; kullanici bu konuda Premium repo icin tam yetki vermistir.
-- Her build yalnizca bir kere alinacak. Sonraki build gerekirse mevcut versiyonun
-  ustune yazilmayacak; `vX.X.X.X` kurallarina gore yeni alt kirilim veya yeni ara
-  surum adi kullanilacak.
-- Build backup'i otomatik alinacak; kullanicidan backup onayi beklenmeyecek.
-- Her build icin changelog `.txt` otomatik olusturulacak veya guncellenecek.
+  akışını kapsayan tam build/release talebidir.
+- Kullanıcı build talebi verdiğinde backup, commit, push ve GitHub Release için
+  ayrıca onay sorulmayacak; kullanıcı bu konuda Premium repo için tam yetki vermiştir.
+- Her build yalnızca bir kere alınacak. Sonraki build gerekirse mevcut versiyonun
+  üstüne yazılmayacak; `vX.X.X.X` kurallarına göre yeni alt kırılım veya yeni ara
+  sürüm adı kullanılacak.
+- Build backup'i otomatik alınacak; kullanıcıdan backup onayı beklenmeyecek.
+- Her build için changelog `.txt` otomatik oluşturulacak veya güncellenecek.

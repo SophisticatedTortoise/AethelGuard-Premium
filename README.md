@@ -1,15 +1,15 @@
-# Aethelguard Premium
+# AethelGuard Premium
 
-**Aethelguard Premium** is the private Premium line of Aethelguard, focused on a stronger auth core, cleaner administration, safer configuration handling, and future web-panel readiness.
+**AethelGuard Premium** is the private Premium line of AethelGuard, focused on a stronger auth core, cleaner administration, safer configuration handling, and future web-panel readiness.
 
 ## Current Premium Build
 
-- Version: `v0.1.9.1-runic`
+- Version: `v0.2-aegis`
 - Category family: `Aegis` for category releases only
-- Update track: `v0.1` Identity UX
-- Small fix: `v0.1.9.1` PIN-verified Password Creation
-- Codename: `Runic`
-- Release JAR: `aethelguard-v0.1.9.1-runic.jar`
+- Completed track: `v0.1` Identity UX
+- Category release: `v0.2.0.0` Identity UX release gate
+- Codename: `Aegis`
+- Release JAR: `aethelguard-v0.2-aegis.jar`
 
 ## Highlights
 
