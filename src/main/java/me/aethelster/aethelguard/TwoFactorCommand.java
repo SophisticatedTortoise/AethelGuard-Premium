@@ -12,9 +12,9 @@ import java.util.function.Consumer;
 
 public class TwoFactorCommand implements CommandExecutor {
 
-    private final Aethelguard plugin;
+    private final AethelGuard plugin;
 
-    public TwoFactorCommand(Aethelguard plugin) {
+    public TwoFactorCommand(AethelGuard plugin) {
         this.plugin = plugin;
     }
 

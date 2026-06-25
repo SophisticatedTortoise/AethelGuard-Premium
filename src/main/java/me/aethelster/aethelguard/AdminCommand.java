@@ -34,10 +34,10 @@ import java.util.UUID;
 
 public class AdminCommand implements CommandExecutor, TabCompleter {
 
-    private final Aethelguard plugin;
+    private final AethelGuard plugin;
     private final AdminControlCenterGui controlCenterGui;
 
-    public AdminCommand(Aethelguard plugin, AdminControlCenterGui controlCenterGui) {
+    public AdminCommand(AethelGuard plugin, AdminControlCenterGui controlCenterGui) {
         this.plugin = plugin;
         this.controlCenterGui = controlCenterGui;
     }
@@ -238,7 +238,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
 
-            Aethelguard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(args[2], status.username());
+            AethelGuard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(args[2], status.username());
             if (!passwordPolicy.valid()) {
                 plugin.sendMessage(sender, passwordPolicy.messagePath(), true, passwordPolicy.placeholders());
                 return true;
@@ -269,7 +269,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
 
-            Aethelguard.PinPolicyResult pinPolicy = plugin.validatePinPolicy(args[2]);
+            AethelGuard.PinPolicyResult pinPolicy = plugin.validatePinPolicy(args[2]);
             if (!pinPolicy.valid()) {
                 plugin.sendMessage(sender, pinPolicy.messagePath(), true, pinPolicy.placeholders());
                 return true;
@@ -545,7 +545,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
     private List<String> buildDiagnosticsDumpLines() {
         List<String> lines = new ArrayList<>();
-        lines.add("Aethelguard Diagnostics");
+        lines.add("AethelGuard Diagnostics");
         lines.add("Generated at: " + plugin.formatDate(new Date()));
         lines.add("");
         lines.add("[Overview]");
@@ -648,11 +648,15 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 }
             }
         }
-        String refreshFeedbackPath = "admin-control-center.refresh-feedback.fill-material";
-        String refreshFeedbackMaterial = plugin.getGuiConfig().getString(refreshFeedbackPath, "");
-        if (!isValidItemMaterial(refreshFeedbackMaterial)) {
-            warnings.add(configWarning("invalid-gui-material",
-                    Map.of("path", refreshFeedbackPath, "material", String.valueOf(refreshFeedbackMaterial))));
+        for (String feedbackPath : List.of(
+                "player-settings.error-feedback.fill-material",
+                "admin-control-center.refresh-feedback.fill-material",
+                "admin-control-center.error-feedback.fill-material")) {
+            String feedbackMaterial = plugin.getGuiConfig().getString(feedbackPath, "");
+            if (!isValidItemMaterial(feedbackMaterial)) {
+                warnings.add(configWarning("invalid-gui-material",
+                        Map.of("path", feedbackPath, "material", String.valueOf(feedbackMaterial))));
+            }
         }
         return warnings;
     }
@@ -974,7 +978,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         int registrationLimit = plugin.getConfig().getInt("auth-settings.registration.ip-limit.max-accounts", 2);
         int suspiciousLimit = plugin.getConfig().getInt("adaptive-security.suspicious-ip-extra-captcha.reasons.max-accounts-per-ip", 3);
-        List<Aethelguard.AccountIpEntry> accounts = plugin.getAccountsByIp(ip);
+        List<AethelGuard.AccountIpEntry> accounts = plugin.getAccountsByIp(ip);
 
         for (String path : List.of(
                 "messages.admin-ipinfo-line",
@@ -1002,7 +1006,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        List<Aethelguard.AccountIpEntry> accounts = plugin.getAccountsByIp(ip);
+        List<AethelGuard.AccountIpEntry> accounts = plugin.getAccountsByIp(ip);
         plugin.sendMessage(sender, "messages.admin-accounts-header", true, Map.of(
                 "ip", ip,
                 "count", String.valueOf(accounts.size())
@@ -1013,7 +1017,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        for (Aethelguard.AccountIpEntry account : accounts) {
+        for (AethelGuard.AccountIpEntry account : accounts) {
             plugin.sendMessage(sender, "messages.admin-accounts-entry", false, Map.of(
                     "player", account.username(),
                     "uuid", account.uuid(),

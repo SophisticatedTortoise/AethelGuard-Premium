@@ -21,9 +21,9 @@ import java.util.UUID;
 
 public class PlayerPasswordCommand implements CommandExecutor {
 
-    private final Aethelguard plugin;
+    private final AethelGuard plugin;
 
-    public PlayerPasswordCommand(Aethelguard plugin) {
+    public PlayerPasswordCommand(AethelGuard plugin) {
         this.plugin = plugin;
     }
 
@@ -56,7 +56,7 @@ public class PlayerPasswordCommand implements CommandExecutor {
             return true;
         }
 
-        Aethelguard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(args[1], player.getName());
+        AethelGuard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(args[1], player.getName());
         if (!passwordPolicy.valid()) {
             plugin.sendMessage(player, passwordPolicy.messagePath(), true, passwordPolicy.placeholders());
             return true;
@@ -313,7 +313,7 @@ public class PlayerPasswordCommand implements CommandExecutor {
                 plugin.sendMessage(player, "messages.password-create-input-new", true);
                 return;
             }
-            Aethelguard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(input, player.getName());
+            AethelGuard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(input, player.getName());
             if (!passwordPolicy.valid()) {
                 plugin.sendMessage(player, passwordPolicy.messagePath(), true, passwordPolicy.placeholders());
                 plugin.sendMessage(player, "messages.password-create-input-new", true);
@@ -424,7 +424,7 @@ public class PlayerPasswordCommand implements CommandExecutor {
                 return;
             }
 
-            Aethelguard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(input, player.getName());
+            AethelGuard.PasswordPolicyResult passwordPolicy = plugin.validatePasswordPolicy(input, player.getName());
             if (!passwordPolicy.valid()) {
                 plugin.sendMessage(player, passwordPolicy.messagePath(), true, passwordPolicy.placeholders());
                 plugin.sendMessage(player, "messages.password-gui-input-new", true);

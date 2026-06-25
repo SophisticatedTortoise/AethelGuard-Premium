@@ -1,4 +1,4 @@
-Aethelguard Premium v0.1.9-runic
+AethelGuard Premium v0.1.9-runic
 Internal version: v0.1.9.0
 Public release: v0.1.9-runic
 Release family: Intermediate update

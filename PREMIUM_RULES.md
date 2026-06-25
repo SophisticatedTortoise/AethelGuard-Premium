@@ -13,7 +13,7 @@ config, build veya GitHub akışı bu dosyadaki kurallardan etkilenmeyecek.
 - Her checklenmiş ve yayınlanmaya hazır kategori release'i **Aegis** adı ile
   adlandırılır. Kategori release'lerinde son iki segment zaten `.0.0` olduğu için
   public tag/dosya adında yazılmaz. Örnek dosya/tag mantığı:
-  `aethelguard-v0.1-aegis.jar` ve `v0.1-aegis`.
+  `AethelGuard-v0.1-aegis.jar` ve `v0.1-aegis`.
 - Her latest release bir kategori güncellemesi olacak ve o kategoriye özel update ismi
   taşıyacak. Örnek: `Security Update`, `Access Control Update`, `Identity Core Update`.
 - Ara güncellemeler Free sürümdeki `-dev` tagiyle yayınlanmayacak.
@@ -21,11 +21,11 @@ config, build veya GitHub akışı bu dosyadaki kurallardan etkilenmeyecek.
   kullanır: **Runic**.
 - Yeni ara update'lerde ayrı ayrı codename üretilmeyecek; kullanıcı değiştirmedikçe
   önceki ve sonraki tüm ara release public adları `runic` ile hizalanacak.
-- Ara update dosya/tag formatı `aethelguard-vX.X.X-runic.jar` ve
+- Ara update dosya/tag formatı `AethelGuard-vX.X.X-runic.jar` ve
   `vX.X.X-runic` şeklindedir. Dördüncü segment `0` ise public isimden düşürülür.
   Örnek: iç sürüm `v0.1.1.0` ise public isim `v0.1.1-runic` olur.
 - Küçük fix release'lerinde dördüncü segment `0` olmadığı için public isimde kalır.
-  Örnek: `aethelguard-v0.1.1.1-runic.jar`.
+  Örnek: `AethelGuard-v0.1.1.1-runic.jar`.
 - Ara güncelleme isimleri bir sonraki ara güncellemeden ödünç alınmayacak. Küçük fixler
   mevcut ara güncellemenin alt kırılımı olarak ilerleyecek.
 
@@ -45,11 +45,11 @@ config, build veya GitHub akışı bu dosyadaki kurallardan etkilenmeyecek.
   veya bug fixleri temsil eder.
 - Public release tag, changelog ve jar adında sondaki segment `0` ise yazılmaz.
 - Kategori release public formatı: `v0.K-aegis` ve
-  `aethelguard-v0.K-aegis.jar`.
+  `AethelGuard-v0.K-aegis.jar`.
 - Ara update public formatı: `v0.K.A-runic` ve
-  `aethelguard-v0.K.A-runic.jar`.
+  `AethelGuard-v0.K.A-runic.jar`.
 - Küçük fix public formatı: `v0.K.A.F-runic` ve
-  `aethelguard-v0.K.A.F-runic.jar`.
+  `AethelGuard-v0.K.A.F-runic.jar`.
 - Her büyük kategori güncellemesi 10 büyük gelişimden oluşacak.
 - Bir kategori update'i içindeki 10 büyük gelişim `v0.K.1.0`, `v0.K.2.0`,
   `v0.K.3.0` ... `v0.K.9.0` ve sıradaki kategoriye geçiş olarak `v0.(K+1).0.0`
@@ -143,7 +143,7 @@ Bir ara veya latest release yayınlanmadan önce şu kontroller tamamlanacak:
 - Free repository veya free sürüm akışı, kullanıcı özellikle free thread'inden yazmadıkça
   değiştirilmeyecek.
 - Premium akışı sadece gizli Premium repository'ye gider:
-  `Aethelster/Aethelguard-Premium`.
+  `Aethelster/AethelGuard-Premium`.
 - Premium build, commit, push, tag veya release işlemlerinde Free repository'ye
   kesinlikle dokunulmayacak.
 - GitHub işlemlerinde her zaman uygulama içindeki GitHub eklentisi/connector

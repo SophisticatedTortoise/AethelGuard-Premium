@@ -1,0 +1,14 @@
+AethelGuard Premium v0.2.1.1-runic
+
+Bugfix / GUI polish
+
+- Removed the redundant Back button from the root Admin Control Center panel.
+- Rebalanced the root Admin Control Center bottom controls to use Refresh and Close only.
+- Added GUI error feedback settings for Account Security GUIs.
+- Added GUI error feedback settings for the Admin Control Center.
+- GUI click warnings can now temporarily replace background filler items.
+- MESSAGE mode uses the exact message that would normally be sent to chat as the filler item name.
+- CUSTOM mode lets server owners provide a fixed filler item title from gui.yml.
+- Added optional chat suppression while a GUI feedback message is visible.
+- Added migration defaults so missing gui.yml feedback keys are restored safely.
+- Added diagnostics validation for the new feedback material keys.

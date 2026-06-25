@@ -33,15 +33,14 @@ public final class AdminControlCenterGui implements Listener {
     private static final int DIAGNOSTICS_SLOT = 30;
     private static final int NOTIFICATIONS_SLOT = 32;
     private static final int SETTINGS_SLOT = 34;
-    private static final int BACK_SLOT = 38;
-    private static final int REFRESH_SLOT = 40;
-    private static final int CLOSE_SLOT = 42;
+    private static final int REFRESH_SLOT = 39;
+    private static final int CLOSE_SLOT = 41;
 
-    private final Aethelguard plugin;
+    private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;
     private final Map<UUID, BukkitTask> refreshTasks = new HashMap<>();
 
-    public AdminControlCenterGui(Aethelguard plugin, PlayerGuiInventoryHandler inventoryHandler) {
+    public AdminControlCenterGui(AethelGuard plugin, PlayerGuiInventoryHandler inventoryHandler) {
         this.plugin = plugin;
         this.inventoryHandler = inventoryHandler;
     }
@@ -115,10 +114,10 @@ public final class AdminControlCenterGui implements Listener {
             case CREDENTIALS_SLOT -> comingSoon(player, "v0.2.5–v0.2.6-runic");
             case LINKED_ACCOUNTS_SLOT -> comingSoon(player, "v0.2.8-runic");
             case DIAGNOSTICS_SLOT, NOTIFICATIONS_SLOT -> comingSoon(player, "v0.2.9-runic");
-            case SETTINGS_SLOT -> plugin.sendMessage(
-                    player, "messages.admin-control-center-settings-info", true);
+            case SETTINGS_SLOT -> sendGuiMessage(player,
+                    "messages.admin-control-center-settings-info", true);
             case REFRESH_SLOT -> refresh(player, event.getView().getTopInventory());
-            case BACK_SLOT, CLOSE_SLOT -> player.closeInventory();
+            case CLOSE_SLOT -> player.closeInventory();
             default -> { }
         }
     }
@@ -195,11 +194,6 @@ public final class AdminControlCenterGui implements Listener {
                 "messages.admin-control-center-settings-name",
                 List.of(line("messages.admin-control-center-settings-lore", Map.of()))
         ));
-        inventory.setItem(BACK_SLOT, item(
-                material("back-material", Material.ARROW),
-                "messages.admin-control-center-back-name",
-                List.of(line("messages.admin-control-center-back-lore", Map.of()))
-        ));
         inventory.setItem(REFRESH_SLOT, item(
                 material("refresh-material", Material.SUNFLOWER),
                 "messages.admin-control-center-refresh-name",
@@ -251,8 +245,77 @@ public final class AdminControlCenterGui implements Listener {
     }
 
     private void comingSoon(Player player, String version) {
-        plugin.sendMessage(player, "messages.admin-control-center-coming-soon", true,
+        sendGuiMessage(player, "messages.admin-control-center-coming-soon", true,
                 Map.of("version", version));
+    }
+
+    private void sendGuiMessage(Player player, String messagePath, boolean addPrefix) {
+        sendGuiMessage(player, messagePath, addPrefix, Map.of());
+    }
+
+    private void sendGuiMessage(Player player, String messagePath, boolean addPrefix,
+                                Map<String, String> placeholders) {
+        boolean shown = showErrorFeedback(player, messagePath, placeholders);
+        if (!shown || !plugin.getGuiConfig().getBoolean(
+                "admin-control-center.error-feedback.suppress-chat-when-shown", true)) {
+            plugin.sendMessage(player, messagePath, addPrefix, placeholders);
+        }
+    }
+
+    private boolean showErrorFeedback(Player player, String messagePath, Map<String, String> placeholders) {
+        if (!plugin.getGuiConfig().getBoolean("admin-control-center.error-feedback.enabled", true)) {
+            return false;
+        }
+        Inventory inventory = player.getOpenInventory().getTopInventory();
+        if (!(inventory.getHolder() instanceof AdminHolder holder)
+                || !holder.uuid().equals(player.getUniqueId())) {
+            return false;
+        }
+
+        ItemStack filler = fillerItem();
+        ItemStack feedback = customNamedItem(
+                feedbackMaterial("admin-control-center.error-feedback.fill-material",
+                        Material.RED_STAINED_GLASS_PANE),
+                errorFeedbackName(messagePath, placeholders),
+                List.of()
+        );
+        Map<Integer, ItemStack> original = new HashMap<>();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack current = inventory.getItem(slot);
+            if (current != null && current.isSimilar(filler)) {
+                original.put(slot, current.clone());
+                inventory.setItem(slot, feedback);
+            }
+        }
+        if (original.isEmpty()) return false;
+
+        cancelRefresh(player.getUniqueId());
+        double seconds = Math.max(0.1, Math.min(10.0, plugin.getGuiConfig().getDouble(
+                "admin-control-center.error-feedback.duration-seconds", 2.0)));
+        long ticks = Math.max(1L, Math.round(seconds * 20.0));
+        BukkitTask task = plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            refreshTasks.remove(player.getUniqueId());
+            if (!player.isOnline() || !player.getOpenInventory().getTopInventory().equals(inventory)) return;
+            for (Map.Entry<Integer, ItemStack> entry : original.entrySet()) {
+                ItemStack current = inventory.getItem(entry.getKey());
+                if (current != null && current.isSimilar(feedback)) {
+                    inventory.setItem(entry.getKey(), entry.getValue());
+                }
+            }
+        }, ticks);
+        refreshTasks.put(player.getUniqueId(), task);
+        return true;
+    }
+
+    private Component errorFeedbackName(String messagePath, Map<String, String> placeholders) {
+        String mode = plugin.getGuiConfig().getString(
+                "admin-control-center.error-feedback.mode", "MESSAGE");
+        if (mode != null && mode.equalsIgnoreCase("CUSTOM")) {
+            return component(plugin.getGuiConfig().getString(
+                    "admin-control-center.error-feedback.custom-title",
+                    "<red>Action unavailable"), Map.of());
+        }
+        return line(messagePath, placeholders);
     }
 
     private void fill(Inventory inventory) {
@@ -293,15 +356,32 @@ public final class AdminControlCenterGui implements Listener {
     }
 
     private Material feedbackMaterial() {
+        return feedbackMaterial("admin-control-center.refresh-feedback.fill-material",
+                Material.LIME_STAINED_GLASS_PANE);
+    }
+
+    private Material feedbackMaterial(String path, Material fallback) {
         String configured = plugin.getGuiConfig().getString(
-                "admin-control-center.refresh-feedback.fill-material", "LIME_STAINED_GLASS_PANE");
-        if (configured == null || configured.isBlank()) return Material.LIME_STAINED_GLASS_PANE;
+                path, fallback.name());
+        if (configured == null || configured.isBlank()) return fallback;
         try {
             Material material = Material.valueOf(configured.toUpperCase(java.util.Locale.ROOT));
-            return material.isItem() ? material : Material.LIME_STAINED_GLASS_PANE;
+            return material.isItem() ? material : fallback;
         } catch (IllegalArgumentException ignored) {
-            return Material.LIME_STAINED_GLASS_PANE;
+            return fallback;
         }
+    }
+
+    private ItemStack customNamedItem(Material material, Component name, List<Component> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(name);
+            meta.lore(lore);
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     private Component message(String path) {

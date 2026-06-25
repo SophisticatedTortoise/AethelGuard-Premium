@@ -1,4 +1,4 @@
-Aethelguard Premium v0.1.1.1-runic
+AethelGuard Premium v0.1.1.1-runic
 Internal version: v0.1.1.1
 Public release: v0.1.1.1-runic
 Release type: Bug fix for v0.1.1-runic

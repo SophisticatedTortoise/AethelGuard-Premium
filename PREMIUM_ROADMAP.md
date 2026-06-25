@@ -54,6 +54,9 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
 - `v0.2.1.0` Admin GUI shell: kodlama tamamlandı; 5x9 Admin Control Center,
   güvenli inventory gizleme, yenileme geri bildirimi ve gelecek sürüm göstergeleri
   eklendi ve Runic release akışı tamamlandı. Manuel oyun içi test önerilir.
+- `v0.2.1.1` GUI feedback bugfix: Admin Control Center kök panelindeki fazla geri tuşu
+  kaldırıldı; GUI click uyarılarının arka plan filler itemlerinde görünmesi ve isteğe
+  bağlı chat bastırma ayarları eklendi.
 - `v0.2.2.0` Player search flow: oyuncu arama ve hedef oyuncu seçimi.
 - `v0.2.3.0` Player auth status view: login, PIN, 2FA, recovery ve session durumları.
 - `v0.2.4.0` Session admin actions: session silme ve oyuncuyu unlogin yapma.

@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.2.1-runic`
+- Version: `v0.2.1.1-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.2` Command Center
-- Current feature: `v0.2.1` Admin Control Center GUI Shell
+- Current feature: `v0.2.1.1` Admin Control Center GUI feedback polish
 - Codename: `Runic`
-- Release JAR: `aethelguard-v0.2.1-runic.jar`
+- Release JAR: `AethelGuard-v0.2.1.1-runic.jar`
 
 ## Highlights
 
@@ -35,6 +35,7 @@
 - PIN-only accounts can securely create their first password after keypad or protected-chat PIN verification.
 - Staff can open a 5x9 Admin Control Center shell with `/aethelguard` or `/aethelguard admin`.
 - Admin Control Center feature tiles show their planned Command Center versions until their implementation stages arrive.
+- GUI click warnings can now be shown directly on background filler items, with optional chat suppression while visible.
 - Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
 
 ## Premium Release Rules
@@ -46,7 +47,7 @@ Premium releases follow `vX.X.X.X` versioning.
 - Third `X`: ara update.
 - Fourth `X`: small fixes or extra ideas after the current ara update.
 
-Checked category releases use the **Aegis** family and omit the trailing `.0.0` in release names, for example `aethelguard-v0.1-aegis.jar`. Ara updates do not use the old `-dev` tag and instead carry a codename such as `aethelguard-v0.1.1-runic.jar`. If the final version segment is `0`, it is omitted from the public tag, file name, and changelog name.
+Checked category releases use the **Aegis** family and omit the trailing `.0.0` in release names, for example `AethelGuard-v0.1-aegis.jar`. Ara updates do not use the old `-dev` tag and instead carry a codename such as `AethelGuard-v0.1.1-runic.jar`. If the final version segment is `0`, it is omitted from the public tag, file name, and changelog name.
 
 Builds are taken only after bug-check, config check, messages check, console language/style check, version update, and changelog preparation.
 Each package build also archives that build's non-cumulative change list under `jars/changelogs` beside the local JAR archive structure.
@@ -56,7 +57,7 @@ Each package build also archives that build's non-cumulative change list under `
 1. Download the release JAR from the private GitHub Releases page.
 2. Put the JAR into the server `plugins` folder.
 3. Start the server once.
-4. Configure `plugins/Aethelguard/config.yml`, `gui.yml`, `sounds.yml`, message files, and security question files.
+4. Configure `plugins/AethelGuard/config.yml`, `gui.yml`, `sounds.yml`, message files, and security question files.
 5. Use `/aethelguard reload` after safe runtime config edits.
 
 Some database and core auth changes may still require a full server restart.

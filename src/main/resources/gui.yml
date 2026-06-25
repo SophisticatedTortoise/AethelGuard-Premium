@@ -141,6 +141,16 @@ player-settings:
         enabled: false
         fill-material: "CYAN_STAINED_GLASS_PANE"
         duration-seconds: 1.0
+  # Briefly replaces background filler items when a GUI click produces a warning/error message.
+  # mode MESSAGE uses the exact message that would normally be sent to chat.
+  # mode CUSTOM uses custom-title instead.
+  error-feedback:
+    enabled: true
+    suppress-chat-when-shown: true
+    fill-material: "RED_STAINED_GLASS_PANE"
+    duration-seconds: 2.0
+    mode: "MESSAGE"
+    custom-title: "<red>Action unavailable"
   password-input:
     # Number of blank lines sent before a sensitive chat input starts.
     # This only hides the visible chat area; Minecraft clients do not expose old chat history to plugins.
@@ -231,3 +241,13 @@ admin-control-center:
     enabled: true
     fill-material: "LIME_STAINED_GLASS_PANE"
     duration-seconds: 1.0
+  # Briefly replaces background filler items when a Control Center click produces a warning/info message.
+  # mode MESSAGE uses the exact message that would normally be sent to chat.
+  # mode CUSTOM uses custom-title instead.
+  error-feedback:
+    enabled: true
+    suppress-chat-when-shown: true
+    fill-material: "RED_STAINED_GLASS_PANE"
+    duration-seconds: 2.0
+    mode: "MESSAGE"
+    custom-title: "<red>Action unavailable"

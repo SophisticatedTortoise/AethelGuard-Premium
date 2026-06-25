@@ -1,4 +1,4 @@
-Aethelguard Premium v0.1.1-runic
+AethelGuard Premium v0.1.1-runic
 Internal version: v0.1.1.0
 Public release: v0.1.1-runic
 Release family: Ara update codename
@@ -7,8 +7,8 @@ Ara update: Advanced PIN Core
 
 Naming Fix
 - Corrected Premium public release naming rules.
-- Category update releases use Aegis, for example aethelguard-v0.1-aegis.jar.
-- Ara update releases do not use Aegis; they use a codename, for example aethelguard-v0.1.1-runic.jar.
+- Category update releases use Aegis, for example AethelGuard-v0.1-aegis.jar.
+- Ara update releases do not use Aegis; they use a codename, for example AethelGuard-v0.1.1-runic.jar.
 - Public names omit the final version segment when it is 0.
 
 Summary

@@ -19,10 +19,10 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 public final class ChatInputManager implements Listener {
-    private final Aethelguard plugin;
+    private final AethelGuard plugin;
     private final Map<UUID, ChatInputSession> sessions = new HashMap<>();
 
-    public ChatInputManager(Aethelguard plugin) {
+    public ChatInputManager(AethelGuard plugin) {
         this.plugin = plugin;
     }
 

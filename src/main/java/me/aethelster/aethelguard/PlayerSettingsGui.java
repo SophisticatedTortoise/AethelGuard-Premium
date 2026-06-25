@@ -110,7 +110,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int CONFIRM_BACK_SLOT = 6;
     private static final int CONFIRM_CLOSE_SLOT = 8;
 
-    private final Aethelguard plugin;
+    private final AethelGuard plugin;
     private final PlayerPasswordCommand playerPasswordCommand;
     private final PinCommand pinCommand;
     private final TwoFactorCommand twoFactorCommand;
@@ -118,7 +118,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private final Set<UUID> switchingScreens = new HashSet<>();
     private final Map<UUID, BukkitTask> refreshFeedbackTasks = new HashMap<>();
 
-    public PlayerSettingsGui(Aethelguard plugin, PlayerPasswordCommand playerPasswordCommand,
+    public PlayerSettingsGui(AethelGuard plugin, PlayerPasswordCommand playerPasswordCommand,
                              PinCommand pinCommand, TwoFactorCommand twoFactorCommand,
                              PlayerGuiInventoryHandler inventoryHandler) {
         this.plugin = plugin;
@@ -157,7 +157,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -255,7 +255,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -296,7 +296,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -365,7 +365,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -444,7 +444,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -499,7 +499,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -571,7 +571,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -644,7 +644,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         if (!canOpen(player)) return;
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -748,7 +748,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
 
@@ -794,11 +794,11 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
     private boolean canOpen(Player player) {
         if (!plugin.getGuiConfig().getBoolean("player-settings.enabled", true)) {
-            plugin.sendMessage(player, "messages.player-settings-disabled", true);
+            sendGuiMessage(player, "messages.player-settings-disabled", true);
             return false;
         }
         if (!plugin.isAuthenticated(player)) {
-            plugin.sendMessage(player, "messages.player-settings-auth-required", true);
+            sendGuiMessage(player, "messages.player-settings-auth-required", true);
             return false;
         }
         return true;
@@ -806,20 +806,20 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
 
     private void selectAuthMode(Player player, String mode) {
         if (!plugin.isPlayerAuthModeChangeAllowed()) {
-            plugin.sendMessage(player, "messages.auth-mode-change-disabled", true);
+            sendGuiMessage(player, "messages.auth-mode-change-disabled", true);
             return;
         }
         if (mode.equals("PIN")) {
             if (!plugin.isPinEnabled()) {
-                plugin.sendMessage(player, "messages.pin-disabled", true);
+                sendGuiMessage(player, "messages.pin-disabled", true);
                 return;
             }
             if (!plugin.hasUsablePin(player.getUniqueId())) {
-                plugin.sendMessage(player, "messages.auth-mode-pin-missing", true);
+                sendGuiMessage(player, "messages.auth-mode-pin-missing", true);
                 return;
             }
         } else if (!plugin.isPasswordUsable(player.getUniqueId())) {
-            plugin.sendMessage(player, "messages.auth-mode-password-missing", true);
+            sendGuiMessage(player, "messages.auth-mode-password-missing", true);
             return;
         }
 
@@ -832,7 +832,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
             openMain(player);
         } else {
-            plugin.sendMessage(player, "messages.auth-mode-error", true);
+            sendGuiMessage(player, "messages.auth-mode-error", true);
         }
     }
 
@@ -851,7 +851,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             inventoryHandler.restore(player);
             switchingScreens.add(player.getUniqueId());
             player.closeInventory();
-            plugin.sendMessage(player, "messages.player-settings-auth-required", true);
+            sendGuiMessage(player, "messages.player-settings-auth-required", true);
             return;
         }
 
@@ -921,11 +921,11 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             refreshWithFeedback(player, Screen.SESSION, () -> openSessionManagement(player));
         } else if (slot == SESSION_AUTO_LOGIN_SLOT) {
             if (!plugin.getConfig().getBoolean("auth-settings.sessions.enabled", true)) {
-                plugin.sendMessage(player, "messages.session-gui-system-disabled", true);
+                sendGuiMessage(player, "messages.session-gui-system-disabled", true);
                 return;
             }
             if (!plugin.canPlayerControlAutoLogin()) {
-                plugin.sendMessage(player, "messages.session-gui-player-control-disabled", true);
+                sendGuiMessage(player, "messages.session-gui-player-control-disabled", true);
                 return;
             }
             boolean enabled = !plugin.isPlayerAutoLoginEnabled(player.getUniqueId());
@@ -938,11 +938,11 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
                 openSessionManagement(player);
             } else {
-                plugin.sendMessage(player, "messages.session-gui-auto-login-error", true);
+                sendGuiMessage(player, "messages.session-gui-auto-login-error", true);
             }
         } else if (slot == SESSION_REVOKE_SLOT) {
             if (!plugin.hasActiveAuthSession(player.getUniqueId())) {
-                plugin.sendMessage(player, "messages.session-gui-no-active-session", true);
+                sendGuiMessage(player, "messages.session-gui-no-active-session", true);
                 return;
             }
             plugin.clearAuthSession(player.getUniqueId());
@@ -995,15 +995,15 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == PIN_MODE_SLOT_MANAGEMENT) {
             openAuthMode(player);
         } else if (slot == PIN_RESET_SLOT) {
-            plugin.sendMessage(player, "messages.pin-management-reset-unavailable", true);
+            sendGuiMessage(player, "messages.pin-management-reset-unavailable", true);
         } else if (slot == PIN_CREATE_SLOT) {
             AccountStatus status = plugin.getAccountStatus(player.getName());
             if (!status.found()) {
-                plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+                sendGuiMessage(player, "messages.player-settings-account-not-found", true);
                 return;
             }
             if (status.pinSet()) {
-                plugin.sendMessage(player, "messages.pin-already-set", true);
+                sendGuiMessage(player, "messages.pin-already-set", true);
                 return;
             }
             switchingScreens.add(player.getUniqueId());
@@ -1017,11 +1017,11 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         } else if (slot == PIN_CHANGE_SLOT) {
             AccountStatus status = plugin.getAccountStatus(player.getName());
             if (!status.found()) {
-                plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+                sendGuiMessage(player, "messages.player-settings-account-not-found", true);
                 return;
             }
             if (!status.pinSet()) {
-                plugin.sendMessage(player, "messages.pin-not-set", true);
+                sendGuiMessage(player, "messages.pin-not-set", true);
                 return;
             }
             switchingScreens.add(player.getUniqueId());
@@ -1113,7 +1113,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         if (!recoveryFeatureEnabled(player, null, "messages.recovery-gui-system-disabled")) return;
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             return;
         }
         boolean question = method.equals("question");
@@ -1121,13 +1121,13 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 question ? "recovery.security-questions.enabled" : "recovery.backup-codes.enabled", true);
         boolean available = featureEnabled && (question ? status.securityQuestionSet() : status.backupCodeCount() > 0);
         if (!available) {
-            plugin.sendMessage(player, question
+            sendGuiMessage(player, question
                     ? "messages.recovery-gui-method-question-unavailable"
                     : "messages.recovery-gui-method-backup-unavailable", true);
             return;
         }
         if (status.recoveryMethod().equalsIgnoreCase(method)) {
-            plugin.sendMessage(player, "messages.recovery-gui-method-already-selected", true,
+            sendGuiMessage(player, "messages.recovery-gui-method-already-selected", true,
                     Map.of("method", method));
             return;
         }
@@ -1181,12 +1181,12 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             return;
         }
         if (plugin.getChatInputManager().hasSession(player)) {
-            plugin.sendMessage(player, "messages.chat-input-already-active", true);
+            sendGuiMessage(player, "messages.chat-input-already-active", true);
             openRecoveryManagement(player);
             return;
         }
 
-        Aethelguard.SecurityQuestion question = plugin.createPendingSecurityQuestion(player);
+        AethelGuard.SecurityQuestion question = plugin.createPendingSecurityQuestion(player);
         Runnable returnToGui = () -> {
             plugin.clearPendingSecurityQuestion(player.getUniqueId());
             if (player.isOnline()) openRecoveryManagement(player);
@@ -1196,25 +1196,25 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         player.closeInventory();
         boolean started = plugin.getChatInputManager().start(player, recoveryInputOptions(
                 () -> {
-                    plugin.sendMessage(player, "messages.recovery-gui-question-input-question", true,
+                    sendGuiMessage(player, "messages.recovery-gui-question-input-question", true,
                             Map.of("question", question.text()));
-                    plugin.sendMessage(player, "messages.recovery-gui-question-input-prompt", true);
-                    plugin.sendMessage(player, "messages.recovery-gui-input-controls", true);
+                    sendGuiMessage(player, "messages.recovery-gui-question-input-prompt", true);
+                    sendGuiMessage(player, "messages.recovery-gui-input-controls", true);
                 },
                 input -> {
                     if (input.isBlank() || input.length() > 256) {
-                        plugin.sendMessage(player, "messages.recovery-gui-question-input-invalid", true);
-                        plugin.sendMessage(player, "messages.recovery-gui-question-input-prompt", true);
+                        sendGuiMessage(player, "messages.recovery-gui-question-input-invalid", true);
+                        sendGuiMessage(player, "messages.recovery-gui-question-input-prompt", true);
                         return;
                     }
                     if (!plugin.confirmSecurityQuestion(player, input)) {
-                        plugin.sendMessage(player, "messages.recovery-gui-question-save-error", true);
-                        plugin.sendMessage(player, "messages.recovery-gui-question-input-prompt", true);
+                        sendGuiMessage(player, "messages.recovery-gui-question-save-error", true);
+                        sendGuiMessage(player, "messages.recovery-gui-question-input-prompt", true);
                         return;
                     }
                     plugin.markSecurityCooldown(player, "security-question-change");
                     plugin.getChatInputManager().complete(player);
-                    plugin.sendMessage(player, "messages.security-question-saved", true);
+                    sendGuiMessage(player, "messages.security-question-saved", true);
                     plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
                     if (player.isOnline()) openRecoveryManagement(player);
                 },
@@ -1251,7 +1251,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private void applyRecoveryMethod(Player player, String method) {
         AccountStatus status = plugin.getAccountStatus(player.getName());
         if (!status.found()) {
-            plugin.sendMessage(player, "messages.player-settings-account-not-found", true);
+            sendGuiMessage(player, "messages.player-settings-account-not-found", true);
             openRecoveryManagement(player);
             return;
         }
@@ -1262,14 +1262,14 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                         : "recovery.backup-codes.enabled", true)
                 && (question ? status.securityQuestionSet() : status.backupCodeCount() > 0);
         if (!available) {
-            plugin.sendMessage(player, question
+            sendGuiMessage(player, question
                     ? "messages.recovery-gui-method-question-unavailable"
                     : "messages.recovery-gui-method-backup-unavailable", true);
             openRecoveryMethodSelection(player);
             return;
         }
         if (status.recoveryMethod().equalsIgnoreCase(method)) {
-            plugin.sendMessage(player, "messages.recovery-gui-method-already-selected", true,
+            sendGuiMessage(player, "messages.recovery-gui-method-already-selected", true,
                     Map.of("method", method));
             openRecoveryMethodSelection(player);
             return;
@@ -1286,7 +1286,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
             openRecoveryManagement(player);
         } else {
-            plugin.sendMessage(player, "messages.recovery-method-error", true);
+            sendGuiMessage(player, "messages.recovery-method-error", true);
             openRecoveryMethodSelection(player);
         }
     }
@@ -1309,29 +1309,111 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         }
         List<String> codes = plugin.generateBackupCodes(player);
         if (codes.isEmpty()) {
-            plugin.sendMessage(player, "messages.backup-codes-error", true);
+            sendGuiMessage(player, "messages.backup-codes-error", true);
             if (player.isOnline()) openRecoveryManagement(player);
             return;
         }
         plugin.markSecurityCooldown(player, "backup-code-generate");
-        plugin.sendMessage(player, "messages.backup-codes-generated", true,
+        sendGuiMessage(player, "messages.backup-codes-generated", true,
                 Map.of("codes", String.join(", ", codes)));
-        plugin.sendMessage(player, "messages.recovery-gui-backup-generated-help", true);
+        sendGuiMessage(player, "messages.recovery-gui-backup-generated-help", true);
         plugin.playConfiguredSound(player, "sounds.player-settings-confirm");
     }
 
     private boolean recoveryFeatureEnabled(Player player, String featurePath, String disabledMessagePath) {
         if (!plugin.getConfig().getBoolean("recovery.enabled", true)
                 || (featurePath != null && !plugin.getConfig().getBoolean(featurePath, true))) {
-            plugin.sendMessage(player, disabledMessagePath, true);
+            sendGuiMessage(player, disabledMessagePath, true);
             return false;
         }
         return true;
     }
 
     private void sendSecurityCooldown(Player player, long remaining) {
-        plugin.sendMessage(player, "messages.security-cooldown-active", true,
+        sendGuiMessage(player, "messages.security-cooldown-active", true,
                 Map.of("time", plugin.formatDuration(remaining)));
+    }
+
+    private void sendGuiMessage(Player player, String messagePath, boolean addPrefix) {
+        sendGuiMessage(player, messagePath, addPrefix, Map.of());
+    }
+
+    private void sendGuiMessage(Player player, String messagePath, boolean addPrefix,
+                                Map<String, String> placeholders) {
+        boolean shown = showErrorFeedback(player, messagePath, placeholders);
+        if (shown) {
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) {
+                    showErrorFeedback(player, messagePath, placeholders);
+                }
+            });
+        }
+        if (!shown || !plugin.getGuiConfig().getBoolean(
+                "player-settings.error-feedback.suppress-chat-when-shown", true)) {
+            plugin.sendMessage(player, messagePath, addPrefix, placeholders);
+        }
+    }
+
+    private boolean showErrorFeedback(Player player, String messagePath, Map<String, String> placeholders) {
+        if (!plugin.getGuiConfig().getBoolean("player-settings.error-feedback.enabled", true)) {
+            return false;
+        }
+        Inventory inventory = player.getOpenInventory().getTopInventory();
+        if (!(inventory.getHolder() instanceof SettingsHolder holder)
+                || !holder.uuid().equals(player.getUniqueId())) {
+            return false;
+        }
+
+        ItemStack filler = item(
+                material("items.filler-material", Material.BLACK_STAINED_GLASS_PANE),
+                "messages.player-settings-filler",
+                List.of()
+        );
+        ItemStack feedback = customNamedItem(
+                material("error-feedback.fill-material", Material.RED_STAINED_GLASS_PANE),
+                errorFeedbackName(messagePath, placeholders),
+                List.of()
+        );
+        Map<Integer, ItemStack> originalFillers = new HashMap<>();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack current = inventory.getItem(slot);
+            if (current != null && current.isSimilar(filler)) {
+                originalFillers.put(slot, current.clone());
+                inventory.setItem(slot, feedback);
+            }
+        }
+        if (originalFillers.isEmpty()) return false;
+
+        cancelRefreshFeedback(player.getUniqueId());
+        double configuredSeconds = plugin.getGuiConfig().getDouble(
+                "player-settings.error-feedback.duration-seconds", 2.0);
+        double clampedSeconds = Math.max(0.1, Math.min(10.0, configuredSeconds));
+        long durationTicks = Math.max(1L, Math.round(clampedSeconds * 20.0));
+        BukkitTask task = plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            refreshFeedbackTasks.remove(player.getUniqueId());
+            if (!player.isOnline()
+                    || !player.getOpenInventory().getTopInventory().equals(inventory)) {
+                return;
+            }
+            for (Map.Entry<Integer, ItemStack> entry : originalFillers.entrySet()) {
+                ItemStack current = inventory.getItem(entry.getKey());
+                if (current != null && current.isSimilar(feedback)) {
+                    inventory.setItem(entry.getKey(), entry.getValue());
+                }
+            }
+        }, durationTicks);
+        refreshFeedbackTasks.put(player.getUniqueId(), task);
+        return true;
+    }
+
+    private Component errorFeedbackName(String messagePath, Map<String, String> placeholders) {
+        String mode = plugin.getGuiConfig().getString("player-settings.error-feedback.mode", "MESSAGE");
+        if (mode != null && mode.equalsIgnoreCase("CUSTOM")) {
+            return component(plugin.getGuiConfig().getString(
+                    "player-settings.error-feedback.custom-title",
+                    "<red>Action unavailable"), Map.of());
+        }
+        return line(messagePath, placeholders);
     }
 
     private ItemStack profileItem(Player player, AccountStatus status) {
@@ -1374,6 +1456,18 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             applyMeta(meta, namePath, lore);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private ItemStack customNamedItem(Material material, Component name, List<Component> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(name);
+            meta.lore(lore);
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             item.setItemMeta(meta);
         }
         return item;
@@ -1491,7 +1585,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         if (!switching
                 && plugin.getGuiConfig().getBoolean("player-settings.inventory-hiding.enabled", true)
                 && !inventoryHandler.hide(player)) {
-            plugin.sendMessage(player, "messages.player-settings-inventory-hide-error", true);
+            sendGuiMessage(player, "messages.player-settings-inventory-hide-error", true);
             return;
         }
         if (switching) {

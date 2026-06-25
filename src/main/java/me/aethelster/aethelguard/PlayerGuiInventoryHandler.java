@@ -25,11 +25,11 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class PlayerGuiInventoryHandler implements Listener {
-    private final Aethelguard plugin;
+    private final AethelGuard plugin;
     private final Map<UUID, Snapshot> activeSnapshots = new HashMap<>();
     private final File snapshotFolder;
 
-    public PlayerGuiInventoryHandler(Aethelguard plugin) {
+    public PlayerGuiInventoryHandler(AethelGuard plugin) {
         this.plugin = plugin;
         this.snapshotFolder = new File(plugin.getDataFolder(), "gui-inventory-snapshots");
     }
