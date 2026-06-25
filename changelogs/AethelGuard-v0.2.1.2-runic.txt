@@ -1,0 +1,15 @@
+AethelGuard Premium v0.2.1.2-runic
+
+Bugfix / GUI layout polish
+
+- Added the Premium GUI layout standard to PREMIUM_RULES.md.
+- Main GUIs now use a bottom control row with Refresh and Close controls.
+- Sub GUIs now use a bottom control row with Back, Refresh when useful, and Close controls.
+- Added a full filler breathing row between content and navigation controls.
+- Expanded the Admin Control Center to 6x9 so Refresh and Close sit on the bottom row.
+- Reworked Account Security sub GUI sizes to 5x9 where needed.
+- Rebalanced Password Management into a cleaner symmetric layout.
+- Added Refresh and Close controls to Account Info.
+- Added Refresh and Close controls to Auth Mode.
+- Expanded Recovery Method and Recovery Confirmation away from 3x3 Dropper layouts so they can follow the bottom-control-row standard.
+- Added refresh-feedback child config defaults for Auth Mode, Account Info, and Password Management.

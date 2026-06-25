@@ -13,7 +13,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
@@ -33,12 +32,16 @@ import java.util.UUID;
 
 public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int MAIN_SIZE = 54;
-    private static final int AUTH_MODE_SIZE = 9;
-    private static final int ACCOUNT_INFO_SIZE = 27;
-    private static final int PASSWORD_SIZE = 27;
+    private static final int SUB_SIZE = 45;
+    private static final int AUTH_MODE_SIZE = SUB_SIZE;
+    private static final int ACCOUNT_INFO_SIZE = SUB_SIZE;
+    private static final int PASSWORD_SIZE = SUB_SIZE;
     private static final int PIN_MANAGEMENT_SIZE = 45;
-    private static final int RECOVERY_SIZE = 27;
-    private static final int SESSION_MANAGEMENT_SIZE = 27;
+    private static final int TWO_FACTOR_SIZE = SUB_SIZE;
+    private static final int RECOVERY_SIZE = SUB_SIZE;
+    private static final int SESSION_MANAGEMENT_SIZE = SUB_SIZE;
+    private static final int RECOVERY_METHOD_SIZE = SUB_SIZE;
+    private static final int CONFIRM_SIZE = SUB_SIZE;
 
     private static final int PROFILE_SLOT = 4;
     private static final int PASSWORD_SLOT = 10;
@@ -53,62 +56,67 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private static final int REFRESH_SLOT = 48;
     private static final int CLOSE_SLOT = 50;
 
-    private static final int PASSWORD_MODE_SLOT = 2;
-    private static final int AUTH_BACK_SLOT = 4;
-    private static final int PIN_MODE_SLOT = 6;
+    private static final int PASSWORD_MODE_SLOT = 20;
+    private static final int AUTH_BACK_SLOT = 38;
+    private static final int AUTH_REFRESH_SLOT = 40;
+    private static final int AUTH_CLOSE_SLOT = 42;
+    private static final int PIN_MODE_SLOT = 24;
     private static final int INFO_PROFILE_SLOT = 4;
-    private static final int INFO_SECURITY_SLOT = 11;
-    private static final int INFO_ACTIVITY_SLOT = 13;
-    private static final int INFO_STORAGE_SLOT = 15;
-    private static final int INFO_BACK_SLOT = 22;
-    private static final int PASSWORD_STATUS_SLOT = 10;
-    private static final int PASSWORD_SECURITY_SLOT = 12;
-    private static final int PASSWORD_CHANGE_SLOT = 13;
-    private static final int PASSWORD_HINT_SLOT = 14;
-    private static final int PASSWORD_BACK_SLOT = 21;
-    private static final int PASSWORD_CLOSE_SLOT = 23;
+    private static final int INFO_SECURITY_SLOT = 20;
+    private static final int INFO_ACTIVITY_SLOT = 22;
+    private static final int INFO_STORAGE_SLOT = 24;
+    private static final int INFO_BACK_SLOT = 38;
+    private static final int INFO_REFRESH_SLOT = 40;
+    private static final int INFO_CLOSE_SLOT = 42;
+    private static final int PASSWORD_STATUS_SLOT = 11;
+    private static final int PASSWORD_SECURITY_SLOT = 13;
+    private static final int PASSWORD_CHANGE_SLOT = 22;
+    private static final int PASSWORD_HINT_SLOT = 15;
+    private static final int PASSWORD_BACK_SLOT = 38;
+    private static final int PASSWORD_REFRESH_SLOT = 40;
+    private static final int PASSWORD_CLOSE_SLOT = 42;
     private static final int PIN_STATUS_SLOT = 10;
     private static final int PIN_CREATE_SLOT = 12;
     private static final int PIN_CHANGE_SLOT = 14;
     private static final int PIN_MODE_SLOT_MANAGEMENT = 16;
-    private static final int PIN_RESET_SLOT = 28;
-    private static final int PIN_INFO_SLOT = 30;
-    private static final int PIN_REFRESH_SLOT = 32;
-    private static final int PIN_BACK_SLOT = 34;
-    private static final int PIN_CLOSE_SLOT = 40;
-    private static final int TWO_FACTOR_STATUS_SLOT = 1;
-    private static final int TWO_FACTOR_ACTION_SLOT = 3;
-    private static final int TWO_FACTOR_INFO_SLOT = 4;
-    private static final int TWO_FACTOR_REFRESH_SLOT = 5;
-    private static final int TWO_FACTOR_BACK_SLOT = 6;
-    private static final int TWO_FACTOR_CLOSE_SLOT = 8;
-    private static final int RECOVERY_STATUS_SLOT = 4;
-    private static final int RECOVERY_QUESTION_SLOT = 11;
-    private static final int RECOVERY_METHOD_SLOT = 13;
-    private static final int RECOVERY_BACKUP_CODES_SLOT = 15;
-    private static final int RECOVERY_BACK_SLOT = 20;
-    private static final int RECOVERY_REFRESH_SLOT = 22;
-    private static final int RECOVERY_CLOSE_SLOT = 24;
-    private static final int SESSION_STATUS_SLOT = 4;
-    private static final int SESSION_AUTO_LOGIN_SLOT = 10;
-    private static final int SESSION_ACTIVE_SLOT = 12;
-    private static final int SESSION_REVOKE_SLOT = 14;
-    private static final int SESSION_BACK_SLOT = 20;
-    private static final int SESSION_REFRESH_SLOT = 22;
-    private static final int SESSION_CLOSE_SLOT = 24;
-    private static final int RECOVERY_METHOD_STATUS_SLOT = 1;
-    private static final int RECOVERY_METHOD_QUESTION_SLOT = 3;
-    private static final int RECOVERY_METHOD_INFO_SLOT = 4;
-    private static final int RECOVERY_METHOD_BACKUP_SLOT = 5;
-    private static final int RECOVERY_METHOD_BACK_SLOT = 6;
-    private static final int RECOVERY_METHOD_REFRESH_SLOT = 7;
-    private static final int RECOVERY_METHOD_CLOSE_SLOT = 8;
-    private static final int CONFIRM_WARNING_SLOT = 1;
-    private static final int CONFIRM_CANCEL_SLOT = 3;
-    private static final int CONFIRM_INFO_SLOT = 4;
-    private static final int CONFIRM_ACCEPT_SLOT = 5;
-    private static final int CONFIRM_BACK_SLOT = 6;
-    private static final int CONFIRM_CLOSE_SLOT = 8;
+    private static final int PIN_RESET_SLOT = 21;
+    private static final int PIN_INFO_SLOT = 23;
+    private static final int PIN_BACK_SLOT = 38;
+    private static final int PIN_REFRESH_SLOT = 40;
+    private static final int PIN_CLOSE_SLOT = 42;
+    private static final int TWO_FACTOR_STATUS_SLOT = 20;
+    private static final int TWO_FACTOR_ACTION_SLOT = 22;
+    private static final int TWO_FACTOR_INFO_SLOT = 24;
+    private static final int TWO_FACTOR_BACK_SLOT = 38;
+    private static final int TWO_FACTOR_REFRESH_SLOT = 40;
+    private static final int TWO_FACTOR_CLOSE_SLOT = 42;
+    private static final int RECOVERY_STATUS_SLOT = 13;
+    private static final int RECOVERY_QUESTION_SLOT = 20;
+    private static final int RECOVERY_METHOD_SLOT = 22;
+    private static final int RECOVERY_BACKUP_CODES_SLOT = 24;
+    private static final int RECOVERY_BACK_SLOT = 38;
+    private static final int RECOVERY_REFRESH_SLOT = 40;
+    private static final int RECOVERY_CLOSE_SLOT = 42;
+    private static final int SESSION_STATUS_SLOT = 13;
+    private static final int SESSION_AUTO_LOGIN_SLOT = 20;
+    private static final int SESSION_ACTIVE_SLOT = 22;
+    private static final int SESSION_REVOKE_SLOT = 24;
+    private static final int SESSION_BACK_SLOT = 38;
+    private static final int SESSION_REFRESH_SLOT = 40;
+    private static final int SESSION_CLOSE_SLOT = 42;
+    private static final int RECOVERY_METHOD_STATUS_SLOT = 12;
+    private static final int RECOVERY_METHOD_QUESTION_SLOT = 20;
+    private static final int RECOVERY_METHOD_INFO_SLOT = 14;
+    private static final int RECOVERY_METHOD_BACKUP_SLOT = 24;
+    private static final int RECOVERY_METHOD_BACK_SLOT = 38;
+    private static final int RECOVERY_METHOD_REFRESH_SLOT = 40;
+    private static final int RECOVERY_METHOD_CLOSE_SLOT = 42;
+    private static final int CONFIRM_WARNING_SLOT = 11;
+    private static final int CONFIRM_CANCEL_SLOT = 20;
+    private static final int CONFIRM_INFO_SLOT = 22;
+    private static final int CONFIRM_ACCEPT_SLOT = 24;
+    private static final int CONFIRM_BACK_SLOT = 38;
+    private static final int CONFIRM_CLOSE_SLOT = 42;
 
     private final AethelGuard plugin;
     private final PlayerPasswordCommand playerPasswordCommand;
@@ -278,6 +286,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                                 Map.of("status", current(status.authMode().equalsIgnoreCase("PASSWORD")))))
         ));
         inventory.setItem(AUTH_BACK_SLOT, backItem());
+        inventory.setItem(AUTH_REFRESH_SLOT, refreshItem());
+        inventory.setItem(AUTH_CLOSE_SLOT, closeItem());
         inventory.setItem(PIN_MODE_SLOT, item(
                 material(pinAvailable ? "items.available-material" : "items.unavailable-material",
                         pinAvailable ? Material.LIME_DYE : Material.RED_DYE),
@@ -351,11 +361,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 )
         ));
         inventory.setItem(PASSWORD_BACK_SLOT, backItem());
-        inventory.setItem(PASSWORD_CLOSE_SLOT, item(
-                material("items.close-material", Material.BARRIER),
-                "messages.player-settings-close-name",
-                List.of(line("messages.player-settings-close-lore", Map.of()))
-        ));
+        inventory.setItem(PASSWORD_REFRESH_SLOT, refreshItem());
+        inventory.setItem(PASSWORD_CLOSE_SLOT, closeItem());
 
         openInventory(player, inventory);
     }
@@ -424,17 +431,9 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                         line("messages.pin-management-info-lore-two", Map.of())
                 )
         ));
-        inventory.setItem(PIN_REFRESH_SLOT, item(
-                material("items.refresh-material", Material.SUNFLOWER),
-                "messages.player-settings-refresh-name",
-                List.of(line("messages.player-settings-refresh-lore", Map.of()))
-        ));
         inventory.setItem(PIN_BACK_SLOT, backItem());
-        inventory.setItem(PIN_CLOSE_SLOT, item(
-                material("items.close-material", Material.BARRIER),
-                "messages.player-settings-close-name",
-                List.of(line("messages.player-settings-close-lore", Map.of()))
-        ));
+        inventory.setItem(PIN_REFRESH_SLOT, refreshItem());
+        inventory.setItem(PIN_CLOSE_SLOT, closeItem());
 
         openInventory(player, inventory);
     }
@@ -452,7 +451,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         boolean enabled = status.twoFactorEnabled();
         Inventory inventory = Bukkit.createInventory(
                 new SettingsHolder(player.getUniqueId(), Screen.TWO_FACTOR),
-                InventoryType.DROPPER,
+                TWO_FACTOR_SIZE,
                 message("messages.two-factor-gui-title")
         );
         fill(inventory);
@@ -479,17 +478,9 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                         line("messages.two-factor-gui-security-lore-two", Map.of())
                 )
         ));
-        inventory.setItem(TWO_FACTOR_REFRESH_SLOT, item(
-                material("items.refresh-material", Material.SUNFLOWER),
-                "messages.player-settings-refresh-name",
-                List.of(line("messages.player-settings-refresh-lore", Map.of()))
-        ));
         inventory.setItem(TWO_FACTOR_BACK_SLOT, backItem());
-        inventory.setItem(TWO_FACTOR_CLOSE_SLOT, item(
-                material("items.close-material", Material.BARRIER),
-                "messages.player-settings-close-name",
-                List.of(line("messages.player-settings-close-lore", Map.of()))
-        ));
+        inventory.setItem(TWO_FACTOR_REFRESH_SLOT, refreshItem());
+        inventory.setItem(TWO_FACTOR_CLOSE_SLOT, closeItem());
 
         openInventory(player, inventory);
     }
@@ -553,16 +544,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 )
         ));
         inventory.setItem(RECOVERY_BACK_SLOT, backItem());
-        inventory.setItem(RECOVERY_REFRESH_SLOT, item(
-                material("items.refresh-material", Material.SUNFLOWER),
-                "messages.player-settings-refresh-name",
-                List.of(line("messages.player-settings-refresh-lore", Map.of()))
-        ));
-        inventory.setItem(RECOVERY_CLOSE_SLOT, item(
-                material("items.close-material", Material.BARRIER),
-                "messages.player-settings-close-name",
-                List.of(line("messages.player-settings-close-lore", Map.of()))
-        ));
+        inventory.setItem(RECOVERY_REFRESH_SLOT, refreshItem());
+        inventory.setItem(RECOVERY_CLOSE_SLOT, closeItem());
         openInventory(player, inventory);
     }
 
@@ -627,16 +610,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 List.of(line("messages.session-gui-revoke-lore", Map.of()))
         ));
         inventory.setItem(SESSION_BACK_SLOT, backItem());
-        inventory.setItem(SESSION_REFRESH_SLOT, item(
-                material("items.refresh-material", Material.SUNFLOWER),
-                "messages.player-settings-refresh-name",
-                List.of(line("messages.player-settings-refresh-lore", Map.of()))
-        ));
-        inventory.setItem(SESSION_CLOSE_SLOT, item(
-                material("items.close-material", Material.BARRIER),
-                "messages.player-settings-close-name",
-                List.of(line("messages.player-settings-close-lore", Map.of()))
-        ));
+        inventory.setItem(SESSION_REFRESH_SLOT, refreshItem());
+        inventory.setItem(SESSION_CLOSE_SLOT, closeItem());
         openInventory(player, inventory);
     }
 
@@ -657,7 +632,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 && status.backupCodeCount() > 0;
         Inventory inventory = Bukkit.createInventory(
                 new SettingsHolder(player.getUniqueId(), Screen.RECOVERY_METHOD),
-                InventoryType.DROPPER,
+                RECOVERY_METHOD_SIZE,
                 message("messages.recovery-gui-method-title")
         );
         fill(inventory);
@@ -693,16 +668,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 )
         ));
         inventory.setItem(RECOVERY_METHOD_BACK_SLOT, recoveryBackItem());
-        inventory.setItem(RECOVERY_METHOD_REFRESH_SLOT, item(
-                material("items.refresh-material", Material.SUNFLOWER),
-                "messages.player-settings-refresh-name",
-                List.of(line("messages.player-settings-refresh-lore", Map.of()))
-        ));
-        inventory.setItem(RECOVERY_METHOD_CLOSE_SLOT, item(
-                material("items.close-material", Material.BARRIER),
-                "messages.player-settings-close-name",
-                List.of(line("messages.player-settings-close-lore", Map.of()))
-        ));
+        inventory.setItem(RECOVERY_METHOD_REFRESH_SLOT, refreshItem());
+        inventory.setItem(RECOVERY_METHOD_CLOSE_SLOT, closeItem());
         openInventory(player, inventory);
     }
 
@@ -710,7 +677,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         if (!canOpen(player)) return;
         Inventory inventory = Bukkit.createInventory(
                 new SettingsHolder(player.getUniqueId(), Screen.RECOVERY_CONFIRM, action.name()),
-                InventoryType.DROPPER,
+                CONFIRM_SIZE,
                 message("messages.recovery-gui-confirm-title")
         );
         fill(inventory);
@@ -735,11 +702,7 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 List.of(line("messages.recovery-gui-confirm-accept-lore", Map.of()))
         ));
         inventory.setItem(CONFIRM_BACK_SLOT, recoveryBackItem());
-        inventory.setItem(CONFIRM_CLOSE_SLOT, item(
-                material("items.close-material", Material.BARRIER),
-                "messages.player-settings-close-name",
-                List.of(line("messages.player-settings-close-lore", Map.of()))
-        ));
+        inventory.setItem(CONFIRM_CLOSE_SLOT, closeItem());
         openInventory(player, inventory);
     }
 
@@ -789,6 +752,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
                 )
         ));
         inventory.setItem(INFO_BACK_SLOT, backItem());
+        inventory.setItem(INFO_REFRESH_SLOT, refreshItem());
+        inventory.setItem(INFO_CLOSE_SLOT, closeItem());
         openInventory(player, inventory);
     }
 
@@ -862,6 +827,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             case AUTH_MODE -> handleAuthModeClick(player, slot);
             case ACCOUNT_INFO -> {
                 if (slot == INFO_BACK_SLOT) openMain(player);
+                else if (slot == INFO_REFRESH_SLOT) refreshWithFeedback(player, Screen.ACCOUNT_INFO, () -> openAccountInfo(player));
+                else if (slot == INFO_CLOSE_SLOT) player.closeInventory();
             }
             case PASSWORD -> handlePasswordClick(player, slot);
             case PIN -> handlePinClick(player, slot);
@@ -955,6 +922,10 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private void handleAuthModeClick(Player player, int slot) {
         if (slot == AUTH_BACK_SLOT) {
             openMain(player);
+        } else if (slot == AUTH_CLOSE_SLOT) {
+            player.closeInventory();
+        } else if (slot == AUTH_REFRESH_SLOT) {
+            refreshWithFeedback(player, Screen.AUTH_MODE, () -> openAuthMode(player));
         } else if (slot == PASSWORD_MODE_SLOT) {
             selectAuthMode(player, "PASSWORD");
         } else if (slot == PIN_MODE_SLOT) {
@@ -967,6 +938,8 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
             openMain(player);
         } else if (slot == PASSWORD_CLOSE_SLOT) {
             player.closeInventory();
+        } else if (slot == PASSWORD_REFRESH_SLOT) {
+            refreshWithFeedback(player, Screen.PASSWORD, () -> openPasswordManagement(player));
         } else if (slot == PASSWORD_CHANGE_SLOT) {
             boolean passwordUsable = plugin.isPasswordUsable(player.getUniqueId());
             inventoryHandler.restore(player);
@@ -1443,6 +1416,22 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
         );
     }
 
+    private ItemStack refreshItem() {
+        return item(
+                material("items.refresh-material", Material.SUNFLOWER),
+                "messages.player-settings-refresh-name",
+                List.of(line("messages.player-settings-refresh-lore", Map.of()))
+        );
+    }
+
+    private ItemStack closeItem() {
+        return item(
+                material("items.close-material", Material.BARRIER),
+                "messages.player-settings-close-name",
+                List.of(line("messages.player-settings-close-lore", Map.of()))
+        );
+    }
+
     private ItemStack recoveryBackItem() {
         return item(
                 material("items.back-material", Material.ARROW),
@@ -1563,6 +1552,9 @@ public final class PlayerSettingsGui implements CommandExecutor, Listener {
     private String refreshFeedbackScreenKey(Screen screen) {
         return switch (screen) {
             case MAIN -> "account-menu";
+            case AUTH_MODE -> "auth-mode";
+            case ACCOUNT_INFO -> "account-info";
+            case PASSWORD -> "password-management";
             case PIN -> "pin-management";
             case TWO_FACTOR -> "two-factor";
             case RECOVERY -> "recovery-management";

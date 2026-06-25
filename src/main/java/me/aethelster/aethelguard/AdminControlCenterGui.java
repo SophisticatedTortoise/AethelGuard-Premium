@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class AdminControlCenterGui implements Listener {
-    private static final int SIZE = 45;
+    private static final int SIZE = 54;
     private static final int PLAYER_SEARCH_SLOT = 10;
     private static final int PLAYER_PROFILE_SLOT = 12;
     private static final int SESSIONS_SLOT = 14;
@@ -33,8 +33,8 @@ public final class AdminControlCenterGui implements Listener {
     private static final int DIAGNOSTICS_SLOT = 30;
     private static final int NOTIFICATIONS_SLOT = 32;
     private static final int SETTINGS_SLOT = 34;
-    private static final int REFRESH_SLOT = 39;
-    private static final int CLOSE_SLOT = 41;
+    private static final int REFRESH_SLOT = 48;
+    private static final int CLOSE_SLOT = 50;
 
     private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;

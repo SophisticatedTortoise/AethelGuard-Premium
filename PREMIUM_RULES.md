@@ -103,6 +103,16 @@ Bir ara veya latest release yayınlanmadan önce şu kontroller tamamlanacak:
 - Kullanıcı GUI şablonunu onaylamadan ilgili GUI'nin kodlamasına başlanmayacak.
 - Onaylanan GUI şablonunda daha sonra yapılacak belirgin yerleşim veya görünüm
   değişiklikleri de kodlanmadan önce kullanıcıya gösterilecek.
+- Premium GUI layout standardı:
+  - Ana GUI'ler mümkün olduğunda 6x9 tasarlanacak; en alt satır kontrol satırı olacak.
+  - Ana GUI kontrol satırında yenileme ve çıkış tuşları bulunacak.
+  - Alt GUI'ler mümkün olduğunda 5x9 tasarlanacak; en alt satır kontrol satırı olacak.
+  - Alt GUI kontrol satırında geri ve çıkış tuşları zorunlu olacak; ekran verisi
+    yenilenebiliyorsa yenileme tuşu da aynı satırda yer alacak.
+  - İçerik satırları ile kontrol satırı arasında en az bir tam filler/boş nefes satırı
+    bırakılacak.
+  - Var olan veya yeni GUI'lerde ana navigasyon tuşları içerik slotlarının arasına
+    sıkıştırılmayacak; simetri bozuluyorsa layout yeniden düzenlenecek.
 - Yeni bir özellik eklendiği anda kod denetimi yapılacak.
 - Kodda eklenebilecek config key tespit edilirse kullanıcıdan ayrıca onay beklenmeden
   ilgili config dosyasına eklenecek.

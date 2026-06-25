@@ -4,12 +4,12 @@
 
 ## Current Premium Build
 
-- Version: `v0.2.1.1-runic`
+- Version: `v0.2.1.2-runic`
 - Category family: `Aegis` for category releases only
 - Update track: `v0.2` Command Center
-- Current feature: `v0.2.1.1` Admin Control Center GUI feedback polish
+- Current feature: `v0.2.1.2` Premium GUI layout standard polish
 - Codename: `Runic`
-- Release JAR: `AethelGuard-v0.2.1.1-runic.jar`
+- Release JAR: `AethelGuard-v0.2.1.2-runic.jar`
 
 ## Highlights
 
@@ -36,6 +36,7 @@
 - Staff can open a 5x9 Admin Control Center shell with `/aethelguard` or `/aethelguard admin`.
 - Admin Control Center feature tiles show their planned Command Center versions until their implementation stages arrive.
 - GUI click warnings can now be shown directly on background filler items, with optional chat suppression while visible.
+- Main and sub GUI navigation now follows the Premium bottom-control-row layout standard with a filler breathing row.
 - Console style follows Premium rules: warning logs are green, normal logs are purple, and the prefix has its own accent color.
 
 ## Premium Release Rules

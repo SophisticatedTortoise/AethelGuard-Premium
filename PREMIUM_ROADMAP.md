@@ -57,6 +57,9 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
 - `v0.2.1.1` GUI feedback bugfix: Admin Control Center kök panelindeki fazla geri tuşu
   kaldırıldı; GUI click uyarılarının arka plan filler itemlerinde görünmesi ve isteğe
   bağlı chat bastırma ayarları eklendi.
+- `v0.2.1.2` GUI layout bugfix: Premium GUI layout standardı kurallara eklendi;
+  Admin Control Center 6x9 nefes satırına taşındı, Account Security alt GUI'leri
+  5x9 alt kontrol satırı düzenine oturtuldu ve şifre yönetimi simetrik hale getirildi.
 - `v0.2.2.0` Player search flow: oyuncu arama ve hedef oyuncu seçimi.
 - `v0.2.3.0` Player auth status view: login, PIN, 2FA, recovery ve session durumları.
 - `v0.2.4.0` Session admin actions: session silme ve oyuncuyu unlogin yapma.

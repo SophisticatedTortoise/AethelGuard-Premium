@@ -121,6 +121,18 @@ player-settings:
         enabled: false
         fill-material: "LIGHT_BLUE_STAINED_GLASS_PANE"
         duration-seconds: 1.0
+      auth-mode:
+        enabled: false
+        fill-material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
+      account-info:
+        enabled: false
+        fill-material: "WHITE_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
+      password-management:
+        enabled: false
+        fill-material: "YELLOW_STAINED_GLASS_PANE"
+        duration-seconds: 1.0
       pin-management:
         enabled: false
         fill-material: "YELLOW_STAINED_GLASS_PANE"
