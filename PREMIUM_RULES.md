@@ -74,6 +74,14 @@ Bir ara veya latest release yayınlanmadan önce şu kontroller tamamlanacak:
 
 ## Build Changelog Archive
 
+- Ortak Free/Premium release ve changelog standardı için `RELEASE_CHANGELOG_RULES.md`
+  kaynak kabul edilir.
+- Yeni build changelog'ları Markdown formatında hazırlanır:
+  `changelogs/<finalName>.md`.
+- Package build sonrası arşiv kopyası `jars/changelogs/<finalName>-changelog.md`
+  yolunda bulunur.
+- Bu bölümdeki eski `.txt` örnekleri yalnızca legacy release geçmişi için geçerlidir;
+  yeni buildlerde `.md` standardı uygulanır.
 - Free sürümdeki yerel build changelog düzeni Premium için de zorunludur.
 - Her sürümün kaynak changelog'u build öncesinde
   `changelogs/aethelguard-<public-version>.txt` yolunda hazırlanır.
