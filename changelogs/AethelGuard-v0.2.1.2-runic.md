@@ -1,4 +1,4 @@
-# AethelGuard Premium v0.2.1.2-runic — Premium GUI Layout Standard Polish
+## AethelGuard Premium v0.2.1.2-runic
 
 This Premium Runic update focuses on making the current GUI experience feel cleaner, calmer, and more consistent. It introduces the shared bottom-control-row layout rule and applies it to the existing Account Security and Admin Control Center screens. ✨
 
