@@ -39,13 +39,27 @@ public final class AdminControlCenterGui implements Listener {
     private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;
     private final Map<UUID, BukkitTask> refreshTasks = new HashMap<>();
+    private final java.util.Set<UUID> handoffs = new java.util.HashSet<>();
+    private PlayerSearchGui playerSearchGui;
 
     public AdminControlCenterGui(AethelGuard plugin, PlayerGuiInventoryHandler inventoryHandler) {
         this.plugin = plugin;
         this.inventoryHandler = inventoryHandler;
     }
 
+    public void setPlayerSearchGui(PlayerSearchGui playerSearchGui) {
+        this.playerSearchGui = playerSearchGui;
+    }
+
     public void open(Player player) {
+        open(player, false);
+    }
+
+    public void openFromGuiHandoff(Player player) {
+        open(player, true);
+    }
+
+    private void open(Player player, boolean allowAlreadyHidden) {
         if (!player.hasPermission("aethelguard.admin")) {
             plugin.sendMessage(player, "messages.admin-no-permission", true);
             return;
@@ -59,7 +73,7 @@ public final class AdminControlCenterGui implements Listener {
             return;
         }
 
-        if (inventoryHandler.isHidden(player)) {
+        if (inventoryHandler.isHidden(player) && !allowAlreadyHidden) {
             player.closeInventory();
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 if (player.isOnline()) open(player);
@@ -85,6 +99,7 @@ public final class AdminControlCenterGui implements Listener {
     public void closeAll() {
         for (BukkitTask task : refreshTasks.values()) task.cancel();
         refreshTasks.clear();
+        handoffs.clear();
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (player.getOpenInventory().getTopInventory().getHolder() instanceof AdminHolder) {
                 player.closeInventory();
@@ -108,7 +123,14 @@ public final class AdminControlCenterGui implements Listener {
         int slot = event.getRawSlot();
         plugin.playConfiguredSound(player, "sounds.admin-control-center-click");
         switch (slot) {
-            case PLAYER_SEARCH_SLOT -> comingSoon(player, "v0.2.2-runic");
+            case PLAYER_SEARCH_SLOT -> {
+                if (playerSearchGui == null) {
+                    comingSoon(player, "v0.2.2-runic");
+                } else {
+                    handoffs.add(player.getUniqueId());
+                    playerSearchGui.open(player);
+                }
+            }
             case PLAYER_PROFILE_SLOT -> comingSoon(player, "v0.2.3-runic");
             case SESSIONS_SLOT -> comingSoon(player, "v0.2.4-runic");
             case CREDENTIALS_SLOT -> comingSoon(player, "v0.2.5–v0.2.6-runic");
@@ -136,6 +158,7 @@ public final class AdminControlCenterGui implements Listener {
         if (!holder.uuid().equals(player.getUniqueId())) return;
 
         cancelRefresh(player.getUniqueId());
+        if (handoffs.remove(player.getUniqueId())) return;
         inventoryHandler.restore(player);
         plugin.playConfiguredSound(player, "sounds.admin-control-center-close");
     }

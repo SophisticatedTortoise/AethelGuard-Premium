@@ -648,6 +648,18 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 }
             }
         }
+        org.bukkit.configuration.ConfigurationSection playerSearchItems =
+                plugin.getGuiConfig().getConfigurationSection("admin-control-center.player-search.items");
+        if (playerSearchItems != null) {
+            for (String key : playerSearchItems.getKeys(false)) {
+                String path = "admin-control-center.player-search.items." + key;
+                String materialName = plugin.getGuiConfig().getString(path, "");
+                if (!isValidItemMaterial(materialName)) {
+                    warnings.add(configWarning("invalid-gui-material",
+                            Map.of("path", path, "material", String.valueOf(materialName))));
+                }
+            }
+        }
         for (String feedbackPath : List.of(
                 "player-settings.error-feedback.fill-material",
                 "admin-control-center.refresh-feedback.fill-material",

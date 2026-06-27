@@ -248,6 +248,53 @@ admin-control-center:
     back-material: "ARROW"
     refresh-material: "SUNFLOWER"
     close-material: "BARRIER"
+  # Player Search is the v0.2.2 admin target-selection flow.
+  # It uses a GUI keyboard first; chat input is only a protected fallback button.
+  player-search:
+    live-search-min-characters: 3
+    max-input-length: 16
+    live-result-limit: 9
+    results-page-size: 27
+    max-results: 180
+    include-bukkit-offline-cache: true
+    max-offline-cache-scan: 1000
+    items:
+      info-material: "WRITABLE_BOOK"
+      keyboard-key-material: "LIGHT_BLUE_STAINED_GLASS_PANE"
+      waiting-material: "GRAY_DYE"
+      no-results-material: "BARRIER"
+      back-material: "ARROW"
+      delete-material: "REDSTONE_TORCH"
+      clear-material: "RED_DYE"
+      search-material: "COMPASS"
+      chat-search-material: "OAK_SIGN"
+      previous-material: "ARROW"
+      next-material: "SPECTRAL_ARROW"
+      refresh-material: "SUNFLOWER"
+      close-material: "BARRIER"
+      auth-status-material: "SHIELD"
+      session-material: "CLOCK"
+      credentials-material: "NAME_TAG"
+      security-material: "ENDER_EYE"
+      unregister-material: "REDSTONE"
+      linked-material: "RECOVERY_COMPASS"
+      diagnostics-material: "COMPARATOR"
+    chat-input:
+      enabled: true
+      clear-chat-lines: 40
+      timeout-seconds: 45
+      hide-incoming-chat: true
+      block-commands: true
+      cancel-words:
+        - "cancel"
+        - "exit"
+        - "back"
+        - "iptal"
+        - "çıkış"
+        - "cikis"
+        - "geri dön"
+        - "geri don"
+        - "geri"
   # Briefly recolors only filler items when the refresh button is pressed.
   refresh-feedback:
     enabled: true

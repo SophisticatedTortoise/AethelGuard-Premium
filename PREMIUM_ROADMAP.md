@@ -60,7 +60,10 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
 - `v0.2.1.2` GUI layout bugfix: Premium GUI layout standardı kurallara eklendi;
   Admin Control Center 6x9 nefes satırına taşındı, Account Security alt GUI'leri
   5x9 alt kontrol satırı düzenine oturtuldu ve şifre yönetimi simetrik hale getirildi.
-- `v0.2.2.0` Player search flow: oyuncu arama ve hedef oyuncu seçimi.
+- `v0.2.2.0` Player search flow: kodlama tamamlandı; Admin Control Center içinden
+  GUI keyboard tabanlı oyuncu arama, 3 karakterden sonra canlı kafa sonuçları,
+  tam sonuç listesi, hedef oyuncu seçimi ve gelecek admin aksiyonları için Selected
+  Player giriş ekranı eklendi. Manuel oyun içi GUI testi önerilir.
 - `v0.2.3.0` Player auth status view: login, PIN, 2FA, recovery ve session durumları.
 - `v0.2.4.0` Session admin actions: session silme ve oyuncuyu unlogin yapma.
 - `v0.2.5.0` Credential reset actions: şifre ve PIN resetleme.

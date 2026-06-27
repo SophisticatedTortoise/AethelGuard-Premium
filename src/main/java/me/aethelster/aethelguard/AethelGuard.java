@@ -129,6 +129,7 @@ public final class AethelGuard extends JavaPlugin {
     private PinGui pinGui;
     private PlayerSettingsGui playerSettingsGui;
     private AdminControlCenterGui adminControlCenterGui;
+    private PlayerSearchGui playerSearchGui;
     private PlayerGuiInventoryHandler playerGuiInventoryHandler;
     private ChatInputManager chatInputManager;
     private AuthListener authListener;
@@ -594,6 +595,8 @@ public final class AethelGuard extends JavaPlugin {
         playerSettingsGui = new PlayerSettingsGui(
                 this, playerPasswordCommand, pinCommand, twoFactorCommand, playerGuiInventoryHandler);
         adminControlCenterGui = new AdminControlCenterGui(this, playerGuiInventoryHandler);
+        playerSearchGui = new PlayerSearchGui(this, playerGuiInventoryHandler, adminControlCenterGui);
+        adminControlCenterGui.setPlayerSearchGui(playerSearchGui);
         AdminCommand adminCommand = new AdminCommand(this, adminControlCenterGui);
 
         getCommand("register").setExecutor(authCommand);
@@ -626,6 +629,7 @@ public final class AethelGuard extends JavaPlugin {
         getServer().getPluginManager().registerEvents(playerGuiInventoryHandler, this);
         getServer().getPluginManager().registerEvents(playerSettingsGui, this);
         getServer().getPluginManager().registerEvents(adminControlCenterGui, this);
+        getServer().getPluginManager().registerEvents(playerSearchGui, this);
 
         reauthOnlinePlayersAfterReload();
 
@@ -662,6 +666,9 @@ public final class AethelGuard extends JavaPlugin {
         if (playerSettingsGui != null) {
             playerSettingsGui.closeAll();
         }
+        if (playerSearchGui != null) {
+            playerSearchGui.closeAll();
+        }
         if (adminControlCenterGui != null) {
             adminControlCenterGui.closeAll();
         }
@@ -688,6 +695,9 @@ public final class AethelGuard extends JavaPlugin {
             backupConfigAndMessagesBeforeReload();
             if (playerSettingsGui != null) {
                 playerSettingsGui.closeAll();
+            }
+            if (playerSearchGui != null) {
+                playerSearchGui.closeAll();
             }
             if (adminControlCenterGui != null) {
                 adminControlCenterGui.closeAll();
@@ -1055,6 +1065,39 @@ public final class AethelGuard extends JavaPlugin {
                 Map.entry("admin-control-center.items.back-material", "ARROW"),
                 Map.entry("admin-control-center.items.refresh-material", "SUNFLOWER"),
                 Map.entry("admin-control-center.items.close-material", "BARRIER"),
+                Map.entry("admin-control-center.player-search.live-search-min-characters", 3),
+                Map.entry("admin-control-center.player-search.max-input-length", 16),
+                Map.entry("admin-control-center.player-search.live-result-limit", 9),
+                Map.entry("admin-control-center.player-search.results-page-size", 27),
+                Map.entry("admin-control-center.player-search.max-results", 180),
+                Map.entry("admin-control-center.player-search.include-bukkit-offline-cache", true),
+                Map.entry("admin-control-center.player-search.max-offline-cache-scan", 1000),
+                Map.entry("admin-control-center.player-search.items.info-material", "WRITABLE_BOOK"),
+                Map.entry("admin-control-center.player-search.items.keyboard-key-material", "LIGHT_BLUE_STAINED_GLASS_PANE"),
+                Map.entry("admin-control-center.player-search.items.waiting-material", "GRAY_DYE"),
+                Map.entry("admin-control-center.player-search.items.no-results-material", "BARRIER"),
+                Map.entry("admin-control-center.player-search.items.back-material", "ARROW"),
+                Map.entry("admin-control-center.player-search.items.delete-material", "REDSTONE_TORCH"),
+                Map.entry("admin-control-center.player-search.items.clear-material", "RED_DYE"),
+                Map.entry("admin-control-center.player-search.items.search-material", "COMPASS"),
+                Map.entry("admin-control-center.player-search.items.chat-search-material", "OAK_SIGN"),
+                Map.entry("admin-control-center.player-search.items.previous-material", "ARROW"),
+                Map.entry("admin-control-center.player-search.items.next-material", "SPECTRAL_ARROW"),
+                Map.entry("admin-control-center.player-search.items.refresh-material", "SUNFLOWER"),
+                Map.entry("admin-control-center.player-search.items.close-material", "BARRIER"),
+                Map.entry("admin-control-center.player-search.items.auth-status-material", "SHIELD"),
+                Map.entry("admin-control-center.player-search.items.session-material", "CLOCK"),
+                Map.entry("admin-control-center.player-search.items.credentials-material", "NAME_TAG"),
+                Map.entry("admin-control-center.player-search.items.security-material", "ENDER_EYE"),
+                Map.entry("admin-control-center.player-search.items.unregister-material", "REDSTONE"),
+                Map.entry("admin-control-center.player-search.items.linked-material", "RECOVERY_COMPASS"),
+                Map.entry("admin-control-center.player-search.items.diagnostics-material", "COMPARATOR"),
+                Map.entry("admin-control-center.player-search.chat-input.enabled", true),
+                Map.entry("admin-control-center.player-search.chat-input.clear-chat-lines", 40),
+                Map.entry("admin-control-center.player-search.chat-input.timeout-seconds", 45),
+                Map.entry("admin-control-center.player-search.chat-input.hide-incoming-chat", true),
+                Map.entry("admin-control-center.player-search.chat-input.block-commands", true),
+                Map.entry("admin-control-center.player-search.chat-input.cancel-words", List.of("cancel", "exit", "back", "iptal", "çıkış", "cikis", "geri dön", "geri don", "geri")),
                 Map.entry("admin-control-center.refresh-feedback.enabled", true),
                 Map.entry("admin-control-center.refresh-feedback.fill-material", "LIME_STAINED_GLASS_PANE"),
                 Map.entry("admin-control-center.refresh-feedback.duration-seconds", 1.0),

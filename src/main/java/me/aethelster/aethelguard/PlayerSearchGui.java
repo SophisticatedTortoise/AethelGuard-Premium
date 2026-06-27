@@ -1,0 +1,746 @@
+package me.aethelster.aethelguard;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+public final class PlayerSearchGui implements Listener {
+    private static final int KEYBOARD_SIZE = 54;
+    private static final int PAGE_SIZE = 45;
+    private static final int SELECTED_SIZE = 45;
+    private static final int[] LIVE_RESULT_SLOTS = {36, 37, 38, 39, 40, 41, 42, 43, 44};
+    private static final int[] PAGE_RESULT_SLOTS = {
+            0, 1, 2, 3, 4, 5, 6, 7, 8,
+            9, 10, 11, 12, 13, 14, 15, 16, 17,
+            18, 19, 20, 21, 22, 23, 24, 25, 26
+    };
+
+    private static final int KEYBOARD_BACK_SLOT = 45;
+    private static final int KEYBOARD_DELETE_SLOT = 46;
+    private static final int KEYBOARD_CLEAR_SLOT = 47;
+    private static final int KEYBOARD_SEARCH_SLOT = 49;
+    private static final int KEYBOARD_CHAT_SLOT = 51;
+    private static final int KEYBOARD_CLOSE_SLOT = 53;
+
+    private static final int PAGE_BACK_SLOT = 36;
+    private static final int PAGE_PREVIOUS_SLOT = 37;
+    private static final int PAGE_REFRESH_SLOT = 40;
+    private static final int PAGE_NEXT_SLOT = 43;
+    private static final int PAGE_CLOSE_SLOT = 44;
+
+    private static final int SELECTED_PLAYER_SLOT = 4;
+    private static final int SELECTED_AUTH_STATUS_SLOT = 10;
+    private static final int SELECTED_SESSION_SLOT = 12;
+    private static final int SELECTED_CREDENTIALS_SLOT = 14;
+    private static final int SELECTED_SECURITY_SLOT = 16;
+    private static final int SELECTED_UNREGISTER_SLOT = 19;
+    private static final int SELECTED_LINKED_SLOT = 21;
+    private static final int SELECTED_DIAGNOSTICS_SLOT = 23;
+    private static final int SELECTED_BACK_SLOT = 36;
+    private static final int SELECTED_REFRESH_SLOT = 40;
+    private static final int SELECTED_CLOSE_SLOT = 44;
+
+    private final AethelGuard plugin;
+    private final PlayerGuiInventoryHandler inventoryHandler;
+    private final AdminControlCenterGui controlCenterGui;
+    private final Set<UUID> handoffs = new HashSet<>();
+
+    public PlayerSearchGui(AethelGuard plugin, PlayerGuiInventoryHandler inventoryHandler,
+                           AdminControlCenterGui controlCenterGui) {
+        this.plugin = plugin;
+        this.inventoryHandler = inventoryHandler;
+        this.controlCenterGui = controlCenterGui;
+    }
+
+    public void open(Player player) {
+        openKeyboard(player, "");
+    }
+
+    public void closeAll() {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof SearchHolder) {
+                player.closeInventory();
+                inventoryHandler.restore(player);
+            }
+        }
+        handoffs.clear();
+    }
+
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!(event.getView().getTopInventory().getHolder() instanceof SearchHolder holder)) return;
+        if (!holder.uuid().equals(player.getUniqueId())) return;
+
+        event.setCancelled(true);
+        if (event.getClickedInventory() == null
+                || !event.getClickedInventory().equals(event.getView().getTopInventory())) {
+            return;
+        }
+
+        int slot = event.getRawSlot();
+        plugin.playConfiguredSound(player, "sounds.admin-control-center-click");
+        switch (holder.screen()) {
+            case KEYBOARD -> handleKeyboardClick(player, holder, slot);
+            case RESULTS -> handleResultsClick(player, holder, slot);
+            case SELECTED -> handleSelectedClick(player, holder, slot);
+        }
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof SearchHolder) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onInventoryClose(InventoryCloseEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        if (!(event.getInventory().getHolder() instanceof SearchHolder holder)) return;
+        if (!holder.uuid().equals(player.getUniqueId())) return;
+        if (handoffs.remove(player.getUniqueId())) return;
+
+        inventoryHandler.restore(player);
+        plugin.playConfiguredSound(player, "sounds.admin-control-center-close");
+    }
+
+    private void handleKeyboardClick(Player player, SearchHolder holder, int slot) {
+        if (slot == KEYBOARD_BACK_SLOT) {
+            handoff(player);
+            controlCenterGui.openFromGuiHandoff(player);
+            return;
+        }
+        if (slot == KEYBOARD_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == KEYBOARD_DELETE_SLOT) {
+            String query = holder.query();
+            openKeyboard(player, query.isEmpty() ? "" : query.substring(0, query.length() - 1));
+            return;
+        }
+        if (slot == KEYBOARD_CLEAR_SLOT) {
+            openKeyboard(player, "");
+            return;
+        }
+        if (slot == KEYBOARD_SEARCH_SLOT) {
+            openResultsOrWarn(player, holder.query(), 0);
+            return;
+        }
+        if (slot == KEYBOARD_CHAT_SLOT) {
+            startChatSearch(player, holder.query());
+            return;
+        }
+
+        Character key = keyboardKey(slot);
+        if (key != null) {
+            String query = holder.query();
+            int maxLength = maxInputLength();
+            if (query.length() >= maxLength) {
+                sendGuiMessage(player, "messages.player-search-input-max-length", true,
+                        Map.of("max", String.valueOf(maxLength)));
+                return;
+            }
+            openKeyboard(player, query + key);
+            return;
+        }
+
+        int liveIndex = indexOf(LIVE_RESULT_SLOTS, slot);
+        if (liveIndex >= 0) {
+            List<SearchResult> results = search(holder.query());
+            if (liveIndex < results.size()) {
+                openSelected(player, holder.query(), 0, results.get(liveIndex));
+            }
+        }
+    }
+
+    private void handleResultsClick(Player player, SearchHolder holder, int slot) {
+        if (slot == PAGE_BACK_SLOT) {
+            openKeyboard(player, holder.query());
+            return;
+        }
+        if (slot == PAGE_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == PAGE_REFRESH_SLOT) {
+            openResultsOrWarn(player, holder.query(), holder.page());
+            return;
+        }
+        if (slot == PAGE_PREVIOUS_SLOT) {
+            if (holder.page() > 0) {
+                openResultsOrWarn(player, holder.query(), holder.page() - 1);
+            } else {
+                sendGuiMessage(player, "messages.player-search-first-page", true);
+            }
+            return;
+        }
+        if (slot == PAGE_NEXT_SLOT) {
+            List<SearchResult> results = search(holder.query());
+            int maxPage = Math.max(0, (results.size() - 1) / resultsPageSize());
+            if (holder.page() < maxPage) {
+                openResultsOrWarn(player, holder.query(), holder.page() + 1);
+            } else {
+                sendGuiMessage(player, "messages.player-search-last-page", true);
+            }
+            return;
+        }
+
+        int resultIndex = indexOf(PAGE_RESULT_SLOTS, slot);
+        if (resultIndex >= 0) {
+            List<SearchResult> results = search(holder.query());
+            int absoluteIndex = holder.page() * resultsPageSize() + resultIndex;
+            if (absoluteIndex < results.size()) {
+                openSelected(player, holder.query(), holder.page(), results.get(absoluteIndex));
+            }
+        }
+    }
+
+    private void handleSelectedClick(Player player, SearchHolder holder, int slot) {
+        if (slot == SELECTED_BACK_SLOT) {
+            openResultsOrWarn(player, holder.query(), holder.page());
+            return;
+        }
+        if (slot == SELECTED_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == SELECTED_REFRESH_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSelected(player, holder.query(), holder.page(), result);
+            return;
+        }
+        switch (slot) {
+            case SELECTED_AUTH_STATUS_SLOT -> comingSoon(player, "v0.2.3-runic");
+            case SELECTED_SESSION_SLOT -> comingSoon(player, "v0.2.4-runic");
+            case SELECTED_CREDENTIALS_SLOT -> comingSoon(player, "v0.2.5-runic");
+            case SELECTED_SECURITY_SLOT -> comingSoon(player, "v0.2.6-runic");
+            case SELECTED_UNREGISTER_SLOT -> comingSoon(player, "v0.2.7-runic");
+            case SELECTED_LINKED_SLOT -> comingSoon(player, "v0.2.8-runic");
+            case SELECTED_DIAGNOSTICS_SLOT -> comingSoon(player, "v0.2.9-runic");
+            default -> { }
+        }
+    }
+
+    private void openKeyboard(Player player, String query) {
+        if (!canOpen(player)) return;
+        String safeQuery = normalizeQuery(query);
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.KEYBOARD, safeQuery, 0, null),
+                KEYBOARD_SIZE,
+                message("messages.player-search-keyboard-title")
+        );
+        renderKeyboard(inventory, safeQuery);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openResultsOrWarn(Player player, String query, int page) {
+        String safeQuery = normalizeQuery(query);
+        int minimum = minLiveCharacters();
+        if (safeQuery.length() < minimum) {
+            sendGuiMessage(player, "messages.player-search-min-characters", true,
+                    Map.of("min", String.valueOf(minimum)));
+            return;
+        }
+        List<SearchResult> results = search(safeQuery);
+        if (results.isEmpty()) {
+            sendGuiMessage(player, "messages.player-search-no-results", true,
+                    Map.of("query", safeQuery));
+            return;
+        }
+
+        int maxPage = Math.max(0, (results.size() - 1) / resultsPageSize());
+        int safePage = Math.max(0, Math.min(page, maxPage));
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.RESULTS, safeQuery, safePage, null),
+                PAGE_SIZE,
+                message("messages.player-search-results-title")
+        );
+        renderResults(inventory, safeQuery, safePage, results);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openSelected(Player player, String query, int page, SearchResult result) {
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.SELECTED, normalizeQuery(query), page, result.key()),
+                SELECTED_SIZE,
+                message("messages.player-search-selected-title")
+        );
+        renderSelected(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void renderKeyboard(Inventory inventory, String query) {
+        fill(inventory);
+        ItemStack info = item(
+                material("player-search.items.info-material", Material.WRITABLE_BOOK),
+                "messages.player-search-keyboard-info-name",
+                List.of(
+                        line("messages.player-search-keyboard-query", Map.of("query", query.isBlank() ? "-" : query)),
+                        line("messages.player-search-keyboard-minimum", Map.of("min", String.valueOf(minLiveCharacters()))),
+                        line("messages.player-search-keyboard-live-hint", Map.of())
+                )
+        );
+        inventory.setItem(3, info);
+        inventory.setItem(4, info);
+        inventory.setItem(5, info);
+
+        char[] keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ_".toCharArray();
+        for (int i = 0; i < keys.length; i++) {
+            int slot = 9 + i;
+            inventory.setItem(slot, customNamedItem(
+                    material("player-search.items.keyboard-key-material", Material.LIGHT_BLUE_STAINED_GLASS_PANE),
+                    component("<aqua>" + keys[i], Map.of()),
+                    List.of(line("messages.player-search-key-lore", Map.of("key", String.valueOf(keys[i]))))
+            ));
+        }
+
+        if (query.length() >= minLiveCharacters()) {
+            List<SearchResult> results = search(query);
+            int limit = Math.min(Math.min(liveResultLimit(), LIVE_RESULT_SLOTS.length), results.size());
+            for (int i = 0; i < limit; i++) {
+                inventory.setItem(LIVE_RESULT_SLOTS[i], resultItem(results.get(i)));
+            }
+            if (results.isEmpty()) {
+                inventory.setItem(40, item(
+                        material("player-search.items.no-results-material", Material.BARRIER),
+                        "messages.player-search-no-live-results-name",
+                        List.of(line("messages.player-search-no-live-results-lore", Map.of("query", query)))
+                ));
+            }
+        } else {
+            inventory.setItem(40, item(
+                    material("player-search.items.waiting-material", Material.GRAY_DYE),
+                    "messages.player-search-waiting-name",
+                    List.of(line("messages.player-search-waiting-lore", Map.of("min", String.valueOf(minLiveCharacters()))))
+            ));
+        }
+
+        inventory.setItem(KEYBOARD_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(KEYBOARD_DELETE_SLOT, controlItem("delete-material", Material.REDSTONE_TORCH,
+                "messages.player-search-delete-name", "messages.player-search-delete-lore"));
+        inventory.setItem(KEYBOARD_CLEAR_SLOT, controlItem("clear-material", Material.RED_DYE,
+                "messages.player-search-clear-name", "messages.player-search-clear-lore"));
+        inventory.setItem(KEYBOARD_SEARCH_SLOT, controlItem("search-material", Material.COMPASS,
+                "messages.player-search-search-name", "messages.player-search-search-lore"));
+        inventory.setItem(KEYBOARD_CHAT_SLOT, controlItem("chat-search-material", Material.OAK_SIGN,
+                "messages.player-search-chat-name", "messages.player-search-chat-lore"));
+        inventory.setItem(KEYBOARD_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private void renderResults(Inventory inventory, String query, int page, List<SearchResult> results) {
+        fill(inventory);
+        int pageSize = resultsPageSize();
+        int start = page * pageSize;
+        int end = Math.min(results.size(), start + pageSize);
+        for (int i = start; i < end; i++) {
+            inventory.setItem(PAGE_RESULT_SLOTS[i - start], resultItem(results.get(i)));
+        }
+        inventory.setItem(PAGE_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(PAGE_PREVIOUS_SLOT, controlItem("previous-material", Material.ARROW,
+                "messages.player-search-previous-name", "messages.player-search-previous-lore"));
+        inventory.setItem(PAGE_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(PAGE_NEXT_SLOT, controlItem("next-material", Material.SPECTRAL_ARROW,
+                "messages.player-search-next-name", "messages.player-search-next-lore"));
+        inventory.setItem(PAGE_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private void renderSelected(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        inventory.setItem(SELECTED_PLAYER_SLOT, selectedPlayerItem(result));
+        inventory.setItem(SELECTED_AUTH_STATUS_SLOT, featureItem("auth-status-material", Material.SHIELD,
+                "messages.player-search-selected-auth-name", "messages.player-search-selected-auth-lore", "v0.2.3-runic"));
+        inventory.setItem(SELECTED_SESSION_SLOT, featureItem("session-material", Material.CLOCK,
+                "messages.player-search-selected-session-name", "messages.player-search-selected-session-lore", "v0.2.4-runic"));
+        inventory.setItem(SELECTED_CREDENTIALS_SLOT, featureItem("credentials-material", Material.NAME_TAG,
+                "messages.player-search-selected-credentials-name", "messages.player-search-selected-credentials-lore", "v0.2.5-runic"));
+        inventory.setItem(SELECTED_SECURITY_SLOT, featureItem("security-material", Material.ENDER_EYE,
+                "messages.player-search-selected-security-name", "messages.player-search-selected-security-lore", "v0.2.6-runic"));
+        inventory.setItem(SELECTED_UNREGISTER_SLOT, featureItem("unregister-material", Material.REDSTONE,
+                "messages.player-search-selected-unregister-name", "messages.player-search-selected-unregister-lore", "v0.2.7-runic"));
+        inventory.setItem(SELECTED_LINKED_SLOT, featureItem("linked-material", Material.RECOVERY_COMPASS,
+                "messages.player-search-selected-linked-name", "messages.player-search-selected-linked-lore", "v0.2.8-runic"));
+        inventory.setItem(SELECTED_DIAGNOSTICS_SLOT, featureItem("diagnostics-material", Material.COMPARATOR,
+                "messages.player-search-selected-diagnostics-name", "messages.player-search-selected-diagnostics-lore", "v0.2.9-runic"));
+        inventory.setItem(SELECTED_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(SELECTED_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(SELECTED_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private List<SearchResult> search(String query) {
+        String normalized = query.toLowerCase(Locale.ROOT);
+        LinkedHashMap<String, SearchResult> results = new LinkedHashMap<>();
+
+        for (Player online : plugin.getServer().getOnlinePlayers()) {
+            if (matches(online.getName(), normalized)) {
+                SearchResult result = new SearchResult(
+                        online.getUniqueId(),
+                        online.getName(),
+                        true,
+                        plugin.isAccountRegistered(online.getUniqueId()),
+                        "Online"
+                );
+                results.put(result.key(), result);
+            }
+        }
+
+        for (String accountName : plugin.getKnownAccountNames()) {
+            if (!matches(accountName, normalized)) continue;
+            AccountStatus status = plugin.getAccountStatus(accountName);
+            SearchResult result = new SearchResult(
+                    status.uuid(),
+                    status.username(),
+                    status.online(),
+                    status.found(),
+                    status.storage()
+            );
+            results.putIfAbsent(result.key(), result);
+        }
+
+        if (plugin.getGuiConfig().getBoolean("admin-control-center.player-search.include-bukkit-offline-cache", true)) {
+            int scanned = 0;
+            int maxScan = Math.max(0, plugin.getGuiConfig().getInt(
+                    "admin-control-center.player-search.max-offline-cache-scan", 1000));
+            for (OfflinePlayer offline : Bukkit.getOfflinePlayers()) {
+                if (maxScan > 0 && scanned++ >= maxScan) break;
+                String name = offline.getName();
+                if (name == null || !matches(name, normalized)) continue;
+                boolean registered = plugin.isAccountRegistered(offline.getUniqueId());
+                SearchResult result = new SearchResult(
+                        offline.getUniqueId(),
+                        name,
+                        offline.isOnline(),
+                        registered,
+                        registered ? "Offline Cache / Account" : "Offline Cache"
+                );
+                results.putIfAbsent(result.key(), result);
+            }
+        }
+
+        return results.values().stream()
+                .sorted(Comparator
+                        .comparing((SearchResult result) -> !result.online())
+                        .thenComparing(result -> !result.registered())
+                        .thenComparing(result -> !result.name().toLowerCase(Locale.ROOT).startsWith(normalized))
+                        .thenComparing(SearchResult::name, String.CASE_INSENSITIVE_ORDER))
+                .limit(Math.max(1, plugin.getGuiConfig().getInt(
+                        "admin-control-center.player-search.max-results", 180)))
+                .toList();
+    }
+
+    private SearchResult resolveSelected(SearchHolder holder) {
+        if (holder.targetKey() == null) return null;
+        for (SearchResult result : search(holder.query())) {
+            if (result.key().equals(holder.targetKey())) return result;
+        }
+        return null;
+    }
+
+    private boolean canOpen(Player player) {
+        if (!player.hasPermission("aethelguard.admin")) {
+            plugin.sendMessage(player, "messages.admin-no-permission", true);
+            return false;
+        }
+        if (!plugin.getGuiConfig().getBoolean("admin-control-center.enabled", true)) {
+            plugin.sendMessage(player, "messages.admin-control-center-disabled", true);
+            return false;
+        }
+        if (!plugin.isAuthenticated(player)) {
+            plugin.sendMessage(player, "messages.admin-control-center-auth-required", true);
+            return false;
+        }
+        if (!inventoryHandler.isHidden(player)
+                && plugin.getGuiConfig().getBoolean("admin-control-center.inventory-hiding.enabled", true)
+                && !inventoryHandler.hide(player)) {
+            plugin.sendMessage(player, "messages.admin-control-center-inventory-hide-error", true);
+            return false;
+        }
+        return true;
+    }
+
+    private void startChatSearch(Player player, String currentQuery) {
+        if (!plugin.getGuiConfig().getBoolean("admin-control-center.player-search.chat-input.enabled", true)) {
+            sendGuiMessage(player, "messages.player-search-chat-disabled", true);
+            return;
+        }
+        if (plugin.getChatInputManager().hasSession(player)) {
+            sendGuiMessage(player, "messages.chat-input-already-active", true);
+            return;
+        }
+
+        player.closeInventory();
+        plugin.getChatInputManager().start(player, new ChatInputManager.ChatInputOptions(
+                () -> {
+                    plugin.sendMessage(player, "messages.player-search-chat-prompt", true);
+                    plugin.sendMessage(player, "messages.player-search-chat-controls", true);
+                },
+                new HashSet<>(plugin.getGuiConfig().getStringList(
+                        "admin-control-center.player-search.chat-input.cancel-words")),
+                Math.max(0, plugin.getGuiConfig().getInt(
+                        "admin-control-center.player-search.chat-input.clear-chat-lines", 40)),
+                Math.max(0, plugin.getGuiConfig().getInt(
+                        "admin-control-center.player-search.chat-input.timeout-seconds", 45)),
+                plugin.getGuiConfig().getBoolean(
+                        "admin-control-center.player-search.chat-input.hide-incoming-chat", true),
+                plugin.getGuiConfig().getBoolean(
+                        "admin-control-center.player-search.chat-input.block-commands", true),
+                "messages.player-search-chat-timeout",
+                "messages.chat-input-command-blocked",
+                input -> {
+                    plugin.getChatInputManager().complete(player);
+                    openKeyboard(player, input);
+                    openResultsOrWarn(player, input, 0);
+                },
+                () -> openKeyboard(player, currentQuery),
+                () -> openKeyboard(player, currentQuery)
+        ));
+    }
+
+    private void comingSoon(Player player, String version) {
+        sendGuiMessage(player, "messages.admin-control-center-coming-soon", true,
+                Map.of("version", version));
+    }
+
+    private void sendGuiMessage(Player player, String messagePath, boolean addPrefix) {
+        sendGuiMessage(player, messagePath, addPrefix, Map.of());
+    }
+
+    private void sendGuiMessage(Player player, String messagePath, boolean addPrefix,
+                                Map<String, String> placeholders) {
+        plugin.sendMessage(player, messagePath, addPrefix, placeholders);
+    }
+
+    private ItemStack resultItem(SearchResult result) {
+        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        ItemMeta rawMeta = item.getItemMeta();
+        if (rawMeta instanceof SkullMeta skullMeta) {
+            OfflinePlayer offline = result.uuid() == null
+                    ? Bukkit.getOfflinePlayer(result.name())
+                    : Bukkit.getOfflinePlayer(result.uuid());
+            skullMeta.setOwningPlayer(offline);
+            rawMeta = skullMeta;
+        }
+        if (rawMeta != null) {
+            rawMeta.displayName(line("messages.player-search-result-name", Map.of("player", result.name())));
+            rawMeta.lore(List.of(
+                    line("messages.player-search-result-online", Map.of("status", state(result.online()))),
+                    line("messages.player-search-result-registered", Map.of("status", state(result.registered()))),
+                    line("messages.player-search-result-storage", Map.of("storage", result.source())),
+                    line("messages.player-search-result-click", Map.of())
+            ));
+            rawMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            item.setItemMeta(rawMeta);
+        }
+        return item;
+    }
+
+    private ItemStack selectedPlayerItem(SearchResult result) {
+        ItemStack item = resultItem(result);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(line("messages.player-search-selected-player-name", Map.of("player", result.name())));
+            List<Component> lore = new ArrayList<>();
+            lore.add(line("messages.player-search-selected-player-online", Map.of("status", state(result.online()))));
+            lore.add(line("messages.player-search-selected-player-registered", Map.of("status", state(result.registered()))));
+            lore.add(line("messages.player-search-selected-player-uuid", Map.of(
+                    "uuid", result.uuid() == null ? "-" : result.uuid().toString())));
+            lore.add(line("messages.player-search-selected-player-storage", Map.of("storage", result.source())));
+            meta.lore(lore);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private ItemStack featureItem(String materialKey, Material fallback, String namePath, String lorePath, String version) {
+        return item(
+                material("player-search.items." + materialKey, fallback),
+                namePath,
+                List.of(
+                        line(lorePath, Map.of()),
+                        line("messages.player-search-selected-feature-version", Map.of("version", version))
+                )
+        );
+    }
+
+    private ItemStack controlItem(String materialKey, Material fallback, String namePath, String lorePath) {
+        return item(
+                material("player-search.items." + materialKey, fallback),
+                namePath,
+                List.of(line(lorePath, Map.of()))
+        );
+    }
+
+    private ItemStack item(Material material, String namePath, List<Component> lore) {
+        return customNamedItem(material, message(namePath), lore);
+    }
+
+    private ItemStack customNamedItem(Material material, Component name, List<Component> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(name);
+            meta.lore(lore);
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private void fill(Inventory inventory) {
+        ItemStack filler = item(
+                material("items.filler-material", Material.BLACK_STAINED_GLASS_PANE),
+                "messages.admin-control-center-filler",
+                List.of()
+        );
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            inventory.setItem(slot, filler);
+        }
+    }
+
+    private Material material(String path, Material fallback) {
+        String configured = plugin.getGuiConfig().getString("admin-control-center." + path, fallback.name());
+        if (configured == null || configured.isBlank()) return fallback;
+        try {
+            Material material = Material.valueOf(configured.toUpperCase(Locale.ROOT));
+            return material.isItem() ? material : fallback;
+        } catch (IllegalArgumentException ignored) {
+            return fallback;
+        }
+    }
+
+    private Character keyboardKey(int slot) {
+        if (slot < 9 || slot > 35) return null;
+        int index = slot - 9;
+        char[] keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ_".toCharArray();
+        return index >= 0 && index < keys.length ? keys[index] : null;
+    }
+
+    private boolean matches(String name, String normalizedQuery) {
+        return name != null && name.toLowerCase(Locale.ROOT).contains(normalizedQuery);
+    }
+
+    private String normalizeQuery(String query) {
+        String safe = query == null ? "" : query.trim();
+        safe = safe.replace(' ', '_');
+        int maxLength = maxInputLength();
+        return safe.length() > maxLength ? safe.substring(0, maxLength) : safe;
+    }
+
+    private int minLiveCharacters() {
+        return Math.max(1, plugin.getGuiConfig().getInt(
+                "admin-control-center.player-search.live-search-min-characters", 3));
+    }
+
+    private int maxInputLength() {
+        return Math.max(1, Math.min(32, plugin.getGuiConfig().getInt(
+                "admin-control-center.player-search.max-input-length", 16)));
+    }
+
+    private int liveResultLimit() {
+        return Math.max(1, Math.min(9, plugin.getGuiConfig().getInt(
+                "admin-control-center.player-search.live-result-limit", 9)));
+    }
+
+    private int resultsPageSize() {
+        return Math.max(1, Math.min(27, plugin.getGuiConfig().getInt(
+                "admin-control-center.player-search.results-page-size", 27)));
+    }
+
+    private int indexOf(int[] slots, int slot) {
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == slot) return i;
+        }
+        return -1;
+    }
+
+    private String state(boolean enabled) {
+        return plugin.getFormattedMessageString(
+                enabled ? "messages.admin-diagnostics-value-enabled" : "messages.admin-diagnostics-value-disabled",
+                false
+        );
+    }
+
+    private Component message(String path) {
+        return component(plugin.getFormattedMessageString(path, false), Map.of());
+    }
+
+    private Component line(String path, Map<String, String> placeholders) {
+        return component(plugin.getFormattedMessageString(path, false), placeholders);
+    }
+
+    private Component component(String text, Map<String, String> placeholders) {
+        String processed = text;
+        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+            processed = processed.replace("{" + entry.getKey() + "}", entry.getValue());
+        }
+        return plugin.getMiniMessage().deserialize(processed).decoration(TextDecoration.ITALIC, false);
+    }
+
+    private void handoff(Player player) {
+        if (player.getOpenInventory().getTopInventory().getHolder() instanceof SearchHolder) {
+            handoffs.add(player.getUniqueId());
+        }
+    }
+
+    private enum Screen {
+        KEYBOARD,
+        RESULTS,
+        SELECTED
+    }
+
+    private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey)
+            implements InventoryHolder {
+        @Override
+        public Inventory getInventory() {
+            return null;
+        }
+    }
+
+    private record SearchResult(UUID uuid, String name, boolean online, boolean registered, String source) {
+        private String key() {
+            return uuid == null ? "name:" + name.toLowerCase(Locale.ROOT) : "uuid:" + uuid;
+        }
+    }
+}
