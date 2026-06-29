@@ -68,6 +68,10 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
   taşındı; Player Search keyboard fontları eklendi; `font-template.yml` ve
   `custom-fonts/` akışıyla `/ag reload fonts` üzerinden custom font import sistemi
   hazırlandı.
+- `v0.2.2.2` Font config cleanup bugfix: built-in font base64 verileri public
+  `fonts.yml` dosyasından kaldırıldı, jar içindeki read-only `builtin-fonts.yml`
+  kaynağına taşındı ve custom font template'i tek yönetim dosyası olan `fonts.yml`
+  içine alındı.
 - `v0.2.3.0` Player auth status view: login, PIN, 2FA, recovery ve session durumları.
 - `v0.2.4.0` Session admin actions: session silme ve oyuncuyu unlogin yapma.
 - `v0.2.5.0` Credential reset actions: şifre ve PIN resetleme.

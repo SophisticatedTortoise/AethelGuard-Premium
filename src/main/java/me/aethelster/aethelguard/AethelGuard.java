@@ -566,7 +566,6 @@ public final class AethelGuard extends JavaPlugin {
         saveDefaultGuiFile();
         saveDefaultSoundsFile();
         saveDefaultFontsFile();
-        saveDefaultFontTemplate(false);
         reloadGuiConfig();
         reloadSoundsConfig();
         reloadFontsConfig();
@@ -841,22 +840,6 @@ public final class AethelGuard extends JavaPlugin {
         }
     }
 
-    public void saveDefaultFontTemplate(boolean replace) {
-        if (!getDataFolder().exists()) {
-            getDataFolder().mkdirs();
-        }
-        File file = new File(getDataFolder(), "font-template.yml");
-        if (replace || !file.exists()) {
-            try (InputStream inputStream = getResource("font-template.yml")) {
-                if (inputStream == null) return;
-                Files.copy(inputStream, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException e) {
-                logWarning("font-template.yml kaydedilemedi.", "Could not save font-template.yml.");
-                e.printStackTrace();
-            }
-        }
-    }
-
     private void reloadFontsConfig() {
         fontsFile = new File(getDataFolder(), "fonts.yml");
         if (!fontsFile.exists()) {
@@ -875,10 +858,15 @@ public final class AethelGuard extends JavaPlugin {
     public void saveFontsConfig() {
         try {
             getFontsConfig().save(fontsFile);
+            syncFontsConfigLayout();
         } catch (IOException e) {
             logWarning("fonts.yml kaydedilemedi.", "Could not save fonts.yml.");
             e.printStackTrace();
         }
+    }
+
+    public boolean syncFontsConfigLayout() {
+        return syncConfigFileLayout("fonts.yml", getFontsConfig(), this::reloadFontsConfig);
     }
 
     public FontManager getFontManager() {
@@ -892,7 +880,6 @@ public final class AethelGuard extends JavaPlugin {
     public boolean reloadFontsOnly() {
         try {
             saveDefaultFontsFile();
-            saveDefaultFontTemplate(false);
             reloadFontsConfig();
             getFontManager().reload();
             logInfo("AethelGuard font ayarlari yeniden yuklendi.", "AethelGuard font settings reloaded.");

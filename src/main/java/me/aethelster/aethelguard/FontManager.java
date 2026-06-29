@@ -6,6 +6,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -30,9 +33,10 @@ public final class FontManager {
 
     public ReloadResult reload() {
         int imported = importTemplate();
-        loadConfiguredFonts();
+        loadBuiltInFonts();
         int custom = loadCustomFonts();
         syncAvailableLists();
+        plugin.syncFontsConfigLayout();
         return new ReloadResult(imported, custom, pinFonts.keySet(), searchFonts.keySet());
     }
 
@@ -68,11 +72,11 @@ public final class FontManager {
         return searchFonts.keySet().stream().toList();
     }
 
-    private void loadConfiguredFonts() {
+    private void loadBuiltInFonts() {
         pinFonts.clear();
         searchFonts.clear();
 
-        FileConfiguration config = plugin.getFontsConfig();
+        FileConfiguration config = loadBundledFontsConfig();
         Map<Integer, String> statusDigits = readDigitMap(config.getConfigurationSection("pin.status.digits"));
         String attemptLabel = config.getString("pin.status.attempt-label", "");
         String colon = config.getString("pin.status.colon", "");
@@ -103,6 +107,26 @@ public final class FontManager {
                     searchFonts.put(normalize(name), font);
                 }
             }
+        }
+    }
+
+    private FileConfiguration loadBundledFontsConfig() {
+        try (InputStream inputStream = plugin.getResource("builtin-fonts.yml")) {
+            if (inputStream == null) {
+                plugin.logWarning(
+                        "Bundled font verisi bulunamadi.",
+                        "Bundled font data could not be found."
+                );
+                return new YamlConfiguration();
+            }
+            return YamlConfiguration.loadConfiguration(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            plugin.logWarning(
+                    "Bundled font verisi okunamadi.",
+                    "Bundled font data could not be read."
+            );
+            e.printStackTrace();
+            return new YamlConfiguration();
         }
     }
 
@@ -155,15 +179,9 @@ public final class FontManager {
     }
 
     private int importTemplate() {
-        File templateFile = new File(plugin.getDataFolder(), "font-template.yml");
-        if (!templateFile.exists()) {
-            plugin.saveDefaultFontTemplate(false);
-            return 0;
-        }
-
-        FileConfiguration template = YamlConfiguration.loadConfiguration(templateFile);
-        String name = normalize(template.getString("name", ""));
-        String category = normalize(template.getString("category", "search"));
+        FileConfiguration template = plugin.getFontsConfig();
+        String name = normalize(template.getString("custom-template.name", ""));
+        String category = normalize(template.getString("custom-template.category", "search"));
         if (name.isBlank()) return 0;
 
         if (!isSafeName(name)) {
@@ -196,7 +214,7 @@ public final class FontManager {
 
         if (category.equals("search")) {
             Map<String, String> characters = readStringMap(
-                    template.getConfigurationSection("search.characters"), SEARCH_KEYS);
+                    template.getConfigurationSection("custom-template.search.characters"), SEARCH_KEYS);
             characters.entrySet().removeIf(entry -> entry.getValue().isBlank());
             if (characters.isEmpty()) {
                 plugin.logWarning(
@@ -209,7 +227,7 @@ public final class FontManager {
                 custom.set("search.characters." + entry.getKey(), entry.getValue());
             }
         } else {
-            PinFont font = readPinFont(template.getConfigurationSection("pin"), Map.of(), Map.of(), "", "");
+            PinFont font = readPinFont(template.getConfigurationSection("custom-template.pin"), Map.of(), Map.of(), "", "");
             if (!font.isUsable()) {
                 plugin.logWarning(
                         "Font template PIN verisi eksik, import iptal edildi.",
@@ -223,7 +241,7 @@ public final class FontManager {
         File target = new File(folder, name + ".yml");
         try {
             custom.save(target);
-            plugin.saveDefaultFontTemplate(true);
+            resetTemplate();
             plugin.logConfigInfo(
                     "Custom font import edildi: " + name + " (" + category + ")",
                     "Custom font imported: " + name + " (" + category + ")"
@@ -237,6 +255,26 @@ public final class FontManager {
             e.printStackTrace();
             return 0;
         }
+    }
+
+    private void resetTemplate() {
+        FileConfiguration config = plugin.getFontsConfig();
+        config.set("custom-template.name", "");
+        config.set("custom-template.category", "search");
+        for (String key : SEARCH_KEYS) {
+            config.set("custom-template.search.characters." + key, "");
+        }
+        for (String key : DIGIT_KEYS) {
+            config.set("custom-template.pin.digits." + key, "");
+            config.set("custom-template.pin.status.digits." + key, "");
+        }
+        config.set("custom-template.pin.secret", "");
+        for (String key : ACTION_KEYS) {
+            config.set("custom-template.pin.actions." + key, "");
+        }
+        config.set("custom-template.pin.status.attempt-label", "");
+        config.set("custom-template.pin.status.colon", "");
+        plugin.saveFontsConfig();
     }
 
     private void syncAvailableLists() {
