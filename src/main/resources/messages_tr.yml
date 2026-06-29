@@ -104,6 +104,8 @@ messages:
   admin-usage: "<gray>Kullanım: <white>/aethelguard [admin]<gray>, <white>/aethelguard reload<gray>, <white>/aethelguard diagnostics [player|config|dump]<gray>, <white>/aethelguard status <oyuncu><gray>, <white>/aethelguard ipinfo <oyuncu|ip><gray>, <white>/aethelguard accounts <oyuncu|ip><gray>, <white>/aethelguard sessions<gray>, <white>/aethelguard session <oyuncu><gray>, <white>/aethelguard clearsession <oyuncu><gray>, <white>/aethelguard clearsessions<gray>, <white>/aethelguard pingui preview [tema]<gray>, <white>/aethelguard pingui themes<gray>, <white>/aethelguard unregister <oyuncu><gray>, <white>/aethelguard changepassword <oyuncu> <yeniŞifre><gray>, <white>/aethelguard setpin <oyuncu> <yeniPin><gray>, <white>/aethelguard resetpin <oyuncu><gray>, <white>/aethelguard authmode <oyuncu> <password|pin><gray>, <white>/aethelguard unlogin <oyuncu>"
   admin-reload-success: "<green>Config ve dil dosyaları yeniden yüklendi."
   admin-reload-failed: "<red>Yeniden yükleme sırasında bir sorun oluştu. Console'u kontrol edin."
+  admin-reload-fonts-success: "<green>Font ayarları yeniden yüklendi."
+  admin-reload-fonts-failed: "<red>Font yenileme sırasında bir sorun oluştu. Console'u kontrol edin."
 
   admin-status-usage: "<gray>Kullanım: <white>/aethelguard status <oyuncu>"
   admin-status-disabled: "<red>Status sistemi config.yml üzerinden kapatılmış."

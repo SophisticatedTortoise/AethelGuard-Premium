@@ -16,6 +16,8 @@ messages:
   admin-usage: "<gray>Usage: <white>/aethelguard [admin]<gray>, <white>/aethelguard reload<gray>, <white>/aethelguard diagnostics [player|config|dump]<gray>, <white>/aethelguard status <player><gray>, <white>/aethelguard ipinfo <player|ip><gray>, <white>/aethelguard accounts <player|ip><gray>, <white>/aethelguard sessions<gray>, <white>/aethelguard session <player><gray>, <white>/aethelguard clearsession <player><gray>, <white>/aethelguard clearsessions<gray>, <white>/aethelguard pingui preview [theme]<gray>, <white>/aethelguard pingui themes<gray>, <white>/aethelguard unregister <player><gray>, <white>/aethelguard changepassword <player> <newPassword><gray>, <white>/aethelguard setpin <player> <newPin><gray>, <white>/aethelguard resetpin <player><gray>, <white>/aethelguard authmode <player> <password|pin><gray>, <white>/aethelguard unlogin <player>"
   admin-reload-success: "<green>Config and language files have been reloaded."
   admin-reload-failed: "<red>Reload failed. Please check the console."
+  admin-reload-fonts-success: "<green>Font settings have been reloaded."
+  admin-reload-fonts-failed: "<red>Font reload failed. Please check the console."
 
   admin-status-usage: "<gray>Usage: <white>/aethelguard status <player>"
   admin-status-disabled: "<red>Status system is disabled in config.yml."

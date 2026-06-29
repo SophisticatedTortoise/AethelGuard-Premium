@@ -322,11 +322,7 @@ public final class PlayerSearchGui implements Listener {
         char[] keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ_".toCharArray();
         for (int i = 0; i < keys.length; i++) {
             int slot = 9 + i;
-            inventory.setItem(slot, customNamedItem(
-                    material("player-search.items.keyboard-key-material", Material.LIGHT_BLUE_STAINED_GLASS_PANE),
-                    component("<aqua>" + keys[i], Map.of()),
-                    List.of(line("messages.player-search-key-lore", Map.of("key", String.valueOf(keys[i]))))
-            ));
+            inventory.setItem(slot, keyboardKeyItem(keys[i]));
         }
 
         if (query.length() >= minLiveCharacters()) {
@@ -609,6 +605,34 @@ public final class PlayerSearchGui implements Listener {
                 material("player-search.items." + materialKey, fallback),
                 namePath,
                 List.of(line(lorePath, Map.of()))
+        );
+    }
+
+    private ItemStack keyboardKeyItem(char key) {
+        List<Component> lore = List.of(line("messages.player-search-key-lore", Map.of("key", String.valueOf(key))));
+        String texture = plugin.getFontManager().searchCharacter(String.valueOf(key));
+        if (texture == null || texture.isBlank()) {
+            return customNamedItem(
+                    material("player-search.items.keyboard-key-material", Material.LIGHT_BLUE_STAINED_GLASS_PANE),
+                    component("<aqua>" + key, Map.of()),
+                    lore
+            );
+        }
+
+        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        ItemMeta meta = item.getItemMeta();
+        if (meta instanceof SkullMeta skullMeta) {
+            CustomHeadUtil.applyTexture(skullMeta, texture);
+            skullMeta.displayName(component("<aqua>" + key, Map.of()));
+            skullMeta.lore(lore);
+            skullMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            item.setItemMeta(skullMeta);
+            return item;
+        }
+        return customNamedItem(
+                material("player-search.items.keyboard-key-material", Material.LIGHT_BLUE_STAINED_GLASS_PANE),
+                component("<aqua>" + key, Map.of()),
+                lore
         );
     }
 

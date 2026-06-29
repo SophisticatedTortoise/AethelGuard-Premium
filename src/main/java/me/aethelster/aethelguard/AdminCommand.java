@@ -70,10 +70,11 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
         }
 
         if (subCommand.equals("reload")) {
-            if (plugin.reloadPluginSettings()) {
-                plugin.sendMessage(sender, "messages.admin-reload-success", true);
+            boolean fontsOnly = args.length >= 2 && args[1].equalsIgnoreCase("fonts");
+            if (fontsOnly ? plugin.reloadFontsOnly() : plugin.reloadPluginSettings()) {
+                plugin.sendMessage(sender, fontsOnly ? "messages.admin-reload-fonts-success" : "messages.admin-reload-success", true);
             } else {
-                plugin.sendMessage(sender, "messages.admin-reload-failed", true);
+                plugin.sendMessage(sender, fontsOnly ? "messages.admin-reload-fonts-failed" : "messages.admin-reload-failed", true);
             }
             return true;
         }
@@ -1150,6 +1151,10 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
 
         if (args.length == 2 && args[0].equalsIgnoreCase("diagnostics")) {
             return CommandCompletions.filter(args[1], List.of("player", "config", "dump"));
+        }
+
+        if (args.length == 2 && args[0].equalsIgnoreCase("reload")) {
+            return CommandCompletions.filter(args[1], List.of("fonts"));
         }
 
         if (args.length == 3 && args[0].equalsIgnoreCase("diagnostics") && args[1].equalsIgnoreCase("player")) {

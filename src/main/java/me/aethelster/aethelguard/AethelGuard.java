@@ -126,6 +126,9 @@ public final class AethelGuard extends JavaPlugin {
     private File guiFile = null;
     private FileConfiguration soundsConfig = null;
     private File soundsFile = null;
+    private FileConfiguration fontsConfig = null;
+    private File fontsFile = null;
+    private FontManager fontManager;
     private PinGui pinGui;
     private PlayerSettingsGui playerSettingsGui;
     private AdminControlCenterGui adminControlCenterGui;
@@ -562,17 +565,22 @@ public final class AethelGuard extends JavaPlugin {
         if (!getDataFolder().exists()) getDataFolder().mkdirs();
         saveDefaultGuiFile();
         saveDefaultSoundsFile();
+        saveDefaultFontsFile();
+        saveDefaultFontTemplate(false);
         reloadGuiConfig();
         reloadSoundsConfig();
+        reloadFontsConfig();
 
         validateConfig();
         validateGuiConfig();
         validateSoundsConfig();
+        fontManager = new FontManager(this);
+        fontManager.reload();
 
         if (isFirstRun) {
             logConfigInfo(
-                    "[!] AethelGuard ilk kez kuruldu! Lutfen config.yml, gui.yml ve sounds.yml ayarlarini kontrol edip sunucuyu tekrar baslatin.",
-                    "[!] AethelGuard installed for the first time! Please check config.yml, gui.yml and sounds.yml, then restart."
+                    "[!] AethelGuard ilk kez kuruldu! Lutfen config.yml, gui.yml, sounds.yml ve fonts.yml ayarlarini kontrol edip sunucuyu tekrar baslatin.",
+                    "[!] AethelGuard installed for the first time! Please check config.yml, gui.yml, sounds.yml and fonts.yml, then restart."
             );
         }
 
@@ -711,9 +719,14 @@ public final class AethelGuard extends JavaPlugin {
             reloadConfig();
             reloadGuiConfig();
             reloadSoundsConfig();
+            reloadFontsConfig();
             validateConfig();
             validateGuiConfig();
             validateSoundsConfig();
+            if (fontManager == null) {
+                fontManager = new FontManager(this);
+            }
+            fontManager.reload();
             saveDefaultLangFiles();
             saveDefaultSecurityQuestionFiles();
             reloadLangConfig();
@@ -818,11 +831,88 @@ public final class AethelGuard extends JavaPlugin {
         return guiConfig;
     }
 
+    private void saveDefaultFontsFile() {
+        if (!getDataFolder().exists()) {
+            getDataFolder().mkdirs();
+        }
+        File file = new File(getDataFolder(), "fonts.yml");
+        if (!file.exists()) {
+            saveResource("fonts.yml", false);
+        }
+    }
+
+    public void saveDefaultFontTemplate(boolean replace) {
+        if (!getDataFolder().exists()) {
+            getDataFolder().mkdirs();
+        }
+        File file = new File(getDataFolder(), "font-template.yml");
+        if (replace || !file.exists()) {
+            try (InputStream inputStream = getResource("font-template.yml")) {
+                if (inputStream == null) return;
+                Files.copy(inputStream, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException e) {
+                logWarning("font-template.yml kaydedilemedi.", "Could not save font-template.yml.");
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void reloadFontsConfig() {
+        fontsFile = new File(getDataFolder(), "fonts.yml");
+        if (!fontsFile.exists()) {
+            saveDefaultFontsFile();
+        }
+        fontsConfig = YamlConfiguration.loadConfiguration(fontsFile);
+    }
+
+    public FileConfiguration getFontsConfig() {
+        if (fontsConfig == null) {
+            reloadFontsConfig();
+        }
+        return fontsConfig;
+    }
+
+    public void saveFontsConfig() {
+        try {
+            getFontsConfig().save(fontsFile);
+        } catch (IOException e) {
+            logWarning("fonts.yml kaydedilemedi.", "Could not save fonts.yml.");
+            e.printStackTrace();
+        }
+    }
+
+    public FontManager getFontManager() {
+        if (fontManager == null) {
+            fontManager = new FontManager(this);
+            fontManager.reload();
+        }
+        return fontManager;
+    }
+
+    public boolean reloadFontsOnly() {
+        try {
+            saveDefaultFontsFile();
+            saveDefaultFontTemplate(false);
+            reloadFontsConfig();
+            getFontManager().reload();
+            logInfo("AethelGuard font ayarlari yeniden yuklendi.", "AethelGuard font settings reloaded.");
+            return true;
+        } catch (Exception e) {
+            logWarning("Font ayarlari yeniden yuklenirken hata olustu.", "An error occurred while reloading font settings.");
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public boolean isPinGuiEnabled() {
         return getGuiConfig().getBoolean("pin-gui.enabled", false);
     }
 
     public String getPinGuiTheme() {
+        String fontTheme = getFontsConfig().getString("pin.active-font", "");
+        if (fontTheme != null && !fontTheme.isBlank()) {
+            return fontTheme;
+        }
         return getGuiConfig().getString("pin-gui.theme", "quartz");
     }
 
@@ -5086,6 +5176,6 @@ public final class AethelGuard extends JavaPlugin {
     }
 
     public List<String> getPinGuiThemes() {
-        return List.of("forest-green", "quartz", "pumpkin", "netherite", "monitor-green", "monitor-red");
+        return getFontManager().pinFontNames();
     }
 }

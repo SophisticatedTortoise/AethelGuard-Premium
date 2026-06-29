@@ -64,6 +64,10 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
   GUI keyboard tabanlı oyuncu arama, 3 karakterden sonra canlı kafa sonuçları,
   tam sonuç listesi, hedef oyuncu seçimi ve gelecek admin aksiyonları için Selected
   Player giriş ekranı eklendi. Manuel oyun içi GUI testi önerilir.
+- `v0.2.2.1` GUI font system bugfix: PIN GUI head fontları `fonts.yml` dosyasına
+  taşındı; Player Search keyboard fontları eklendi; `font-template.yml` ve
+  `custom-fonts/` akışıyla `/ag reload fonts` üzerinden custom font import sistemi
+  hazırlandı.
 - `v0.2.3.0` Player auth status view: login, PIN, 2FA, recovery ve session durumları.
 - `v0.2.4.0` Session admin actions: session silme ve oyuncuyu unlogin yapma.
 - `v0.2.5.0` Credential reset actions: şifre ve PIN resetleme.

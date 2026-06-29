@@ -1,0 +1,81 @@
+# AethelGuard Custom Font Template
+# 1) Set name and category (pin or search).
+# 2) Paste Minecraft head base64 values into the keys you want.
+# 3) Run /ag reload fonts.
+# 4) AethelGuard imports it into custom-fonts/<name>.yml and resets this template.
+
+name: ""
+category: "search"
+
+search:
+  characters:
+    "A": ""
+    "B": ""
+    "C": ""
+    "D": ""
+    "E": ""
+    "F": ""
+    "G": ""
+    "H": ""
+    "I": ""
+    "J": ""
+    "K": ""
+    "L": ""
+    "M": ""
+    "N": ""
+    "O": ""
+    "P": ""
+    "Q": ""
+    "R": ""
+    "S": ""
+    "T": ""
+    "U": ""
+    "V": ""
+    "W": ""
+    "X": ""
+    "Y": ""
+    "Z": ""
+    "0": ""
+    "1": ""
+    "2": ""
+    "3": ""
+    "4": ""
+    "5": ""
+    "6": ""
+    "7": ""
+    "8": ""
+    "9": ""
+    "_": ""
+
+pin:
+  digits:
+    "0": ""
+    "1": ""
+    "2": ""
+    "3": ""
+    "4": ""
+    "5": ""
+    "6": ""
+    "7": ""
+    "8": ""
+    "9": ""
+  secret: ""
+  actions:
+    confirm: ""
+    clear: ""
+    backspace: ""
+    exit: ""
+  status:
+    attempt-label: ""
+    colon: ""
+    digits:
+      "0": ""
+      "1": ""
+      "2": ""
+      "3": ""
+      "4": ""
+      "5": ""
+      "6": ""
+      "7": ""
+      "8": ""
+      "9": ""
