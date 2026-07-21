@@ -306,6 +306,12 @@ admin-control-center:
       security-confirm-material: "LIME_DYE"
       security-cancel-material: "RED_DYE"
       unregister-material: "REDSTONE"
+      unregister-account-material: "PLAYER_HEAD"
+      unregister-security-material: "SHIELD"
+      unregister-danger-material: "TNT"
+      unregister-action-material: "REDSTONE_BLOCK"
+      unregister-confirm-material: "LIME_DYE"
+      unregister-cancel-material: "RED_DYE"
       linked-material: "RECOVERY_COMPASS"
       diagnostics-material: "COMPARATOR"
     chat-input:

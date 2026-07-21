@@ -214,8 +214,7 @@ public class AdminCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
 
-            if (unregisterAccount(status.username())) {
-                clearOnlineState(status);
+            if (plugin.unregisterAccount(status)) {
                 sendPlayerMessage(sender, "messages.admin-unregister-success", status.username());
                 plugin.logInfo(
                         sender.getName() + ", " + status.username() + " hesabını sildi.",

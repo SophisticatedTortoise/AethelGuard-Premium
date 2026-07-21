@@ -85,7 +85,11 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
   seçilen oyuncu için 2FA ve security question durum ekranı, güvenli onaylı 2FA
   resetleme ve security question resetleme eklendi. Backup code aksiyonları daha güvenli
   teslim akışı için sonraya bırakıldı. Manuel oyun içi GUI testi önerilir.
-- `v0.2.7.0` Account unregister action: hesap unregister akışı ve onay güvenliği.
+- `v0.2.7.0` Account unregister action: kodlama tamamlandı; Player Search üzerinden
+  seçilen oyuncu için hesap silme paneli, ikinci onay ekranı ve protected chat içinde
+  birebir oyuncu adı doğrulaması eklendi. Silme işleminde local/MySQL hesap kaydı
+  kaldırılır, runtime auth durumları temizlenir ve hedef online ise kicklenir.
+  Manuel oyun içi GUI testi önerilir.
 - `v0.2.8.0` IP and linked accounts view: IP bilgisi, bağlı hesaplar ve account linking temeli.
 - `v0.2.9.0` Diagnostics from GUI: admin panelden diagnostics ve bildirim merkezi girişi.
 - `v0.3.0.0-aegis` Command Center release gate: bug-check, config, messages, console language ve build release.

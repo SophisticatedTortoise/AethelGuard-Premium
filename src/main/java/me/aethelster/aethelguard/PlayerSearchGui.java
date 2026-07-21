@@ -151,6 +151,26 @@ public final class PlayerSearchGui implements Listener {
     private static final String ACTION_RESET_TWO_FACTOR = "reset-two-factor";
     private static final String ACTION_RESET_SECURITY_QUESTION = "reset-security-question";
 
+    private static final int UNREGISTER_ACTIONS_SIZE = 45;
+    private static final int UNREGISTER_PLAYER_SLOT = 4;
+    private static final int UNREGISTER_ACCOUNT_SLOT = 11;
+    private static final int UNREGISTER_SECURITY_SLOT = 13;
+    private static final int UNREGISTER_DANGER_SLOT = 15;
+    private static final int UNREGISTER_ACTION_SLOT = 22;
+    private static final int UNREGISTER_BACK_SLOT = 36;
+    private static final int UNREGISTER_REFRESH_SLOT = 40;
+    private static final int UNREGISTER_CLOSE_SLOT = 44;
+
+    private static final int UNREGISTER_CONFIRM_SIZE = 45;
+    private static final int UNREGISTER_CONFIRM_SUMMARY_SLOT = 4;
+    private static final int UNREGISTER_CONFIRM_CANCEL_SLOT = 20;
+    private static final int UNREGISTER_CONFIRM_CONTINUE_SLOT = 24;
+    private static final int UNREGISTER_CONFIRM_BACK_SLOT = 36;
+    private static final int UNREGISTER_CONFIRM_REFRESH_SLOT = 40;
+    private static final int UNREGISTER_CONFIRM_CLOSE_SLOT = 44;
+
+    private static final String ACTION_UNREGISTER_ACCOUNT = "unregister-account";
+
     private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;
     private final AdminControlCenterGui controlCenterGui;
@@ -202,6 +222,8 @@ public final class PlayerSearchGui implements Listener {
             case CREDENTIAL_CONFIRM -> handleCredentialConfirmClick(player, holder, slot);
             case SECURITY_ACTIONS -> handleSecurityActionsClick(player, holder, slot);
             case SECURITY_CONFIRM -> handleSecurityConfirmClick(player, holder, slot);
+            case UNREGISTER_ACTIONS -> handleUnregisterActionsClick(player, holder, slot);
+            case UNREGISTER_CONFIRM -> handleUnregisterConfirmClick(player, holder, slot);
         }
     }
 
@@ -371,7 +393,15 @@ public final class PlayerSearchGui implements Listener {
                 }
                 openSecurityActions(player, holder.query(), holder.page(), result);
             }
-            case SELECTED_UNREGISTER_SLOT -> comingSoon(player, "v0.2.7-runic");
+            case SELECTED_UNREGISTER_SLOT -> {
+                SearchResult result = resolveSelected(holder);
+                if (result == null) {
+                    sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                    openKeyboard(player, holder.query());
+                    return;
+                }
+                openUnregisterActions(player, holder.query(), holder.page(), result);
+            }
             case SELECTED_LINKED_SLOT -> comingSoon(player, "v0.2.8-runic");
             case SELECTED_DIAGNOSTICS_SLOT -> comingSoon(player, "v0.2.9-runic");
             default -> { }
@@ -553,6 +583,75 @@ public final class PlayerSearchGui implements Listener {
         }
     }
 
+    private void handleUnregisterActionsClick(Player player, SearchHolder holder, int slot) {
+        if (slot == UNREGISTER_BACK_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSelected(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == UNREGISTER_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == UNREGISTER_REFRESH_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openUnregisterActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (!status.found() || status.uuid() == null) {
+            sendGuiMessage(player, "messages.player-search-unregister-account-missing", true,
+                    Map.of("player", result.name()));
+            return;
+        }
+        if (slot == UNREGISTER_ACTION_SLOT) {
+            openUnregisterConfirm(player, holder.query(), holder.page(), result);
+        }
+    }
+
+    private void handleUnregisterConfirmClick(Player player, SearchHolder holder, int slot) {
+        if (slot == UNREGISTER_CONFIRM_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+
+        if (slot == UNREGISTER_CONFIRM_BACK_SLOT || slot == UNREGISTER_CONFIRM_CANCEL_SLOT) {
+            openUnregisterActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == UNREGISTER_CONFIRM_REFRESH_SLOT) {
+            openUnregisterConfirm(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == UNREGISTER_CONFIRM_CONTINUE_SLOT) {
+            startUnregisterNameInput(player, holder, result);
+        }
+    }
+
     private void handleSessionActionsClick(Player player, SearchHolder holder, int slot) {
         if (slot == SESSION_ACTION_BACK_SLOT) {
             SearchResult result = resolveSelected(holder);
@@ -706,6 +805,32 @@ public final class PlayerSearchGui implements Listener {
                 message("messages.player-search-security-confirm-title")
         );
         renderSecurityConfirm(inventory, result, action);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openUnregisterActions(Player player, String query, int page, SearchResult result) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.UNREGISTER_ACTIONS, normalizeQuery(query), page,
+                        result.key(), null, null),
+                UNREGISTER_ACTIONS_SIZE,
+                message("messages.player-search-unregister-title")
+        );
+        renderUnregisterActions(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openUnregisterConfirm(Player player, String query, int page, SearchResult result) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.UNREGISTER_CONFIRM, normalizeQuery(query), page,
+                        result.key(), ACTION_UNREGISTER_ACCOUNT, null),
+                UNREGISTER_CONFIRM_SIZE,
+                message("messages.player-search-unregister-confirm-title")
+        );
+        renderUnregisterConfirm(inventory, result);
         handoff(player);
         player.openInventory(inventory);
     }
@@ -906,8 +1031,11 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-selected-security-name",
                 List.of(line("messages.player-search-selected-security-lore", Map.of()))
         ));
-        inventory.setItem(SELECTED_UNREGISTER_SLOT, featureItem("unregister-material", Material.REDSTONE,
-                "messages.player-search-selected-unregister-name", "messages.player-search-selected-unregister-lore", "v0.2.7-runic"));
+        inventory.setItem(SELECTED_UNREGISTER_SLOT, item(
+                material("player-search.items.unregister-material", Material.REDSTONE),
+                "messages.player-search-selected-unregister-name",
+                List.of(line("messages.player-search-selected-unregister-lore", Map.of()))
+        ));
         inventory.setItem(SELECTED_LINKED_SLOT, featureItem("linked-material", Material.RECOVERY_COMPASS,
                 "messages.player-search-selected-linked-name", "messages.player-search-selected-linked-lore", "v0.2.8-runic"));
         inventory.setItem(SELECTED_DIAGNOSTICS_SLOT, featureItem("diagnostics-material", Material.COMPARATOR,
@@ -1345,6 +1473,89 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-close-name", "messages.player-search-close-lore"));
     }
 
+    private void renderUnregisterActions(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        UUID targetUuid = targetUuid(result, status);
+
+        inventory.setItem(UNREGISTER_PLAYER_SLOT, selectedPlayerItem(result));
+        inventory.setItem(UNREGISTER_ACCOUNT_SLOT, authStatusItem("unregister-account-material", Material.PLAYER_HEAD,
+                "messages.player-search-unregister-account-name", Map.of(
+                        "registered", state(status.found()),
+                        "uuid", targetUuid == null ? "-" : targetUuid.toString(),
+                        "storage", status.storage(),
+                        "online", state(status.online())
+                ), List.of(
+                        "messages.player-search-unregister-account-registered",
+                        "messages.player-search-unregister-account-uuid",
+                        "messages.player-search-unregister-account-storage",
+                        "messages.player-search-unregister-account-online"
+                )));
+        inventory.setItem(UNREGISTER_SECURITY_SLOT, authStatusItem("unregister-security-material", Material.SHIELD,
+                "messages.player-search-unregister-security-name", Map.of(
+                        "password_usable", state(status.passwordUsable()),
+                        "pin_set", state(status.pinSet()),
+                        "two_factor", state(status.twoFactorEnabled()),
+                        "security_question", state(status.securityQuestionSet()),
+                        "backup_codes", String.valueOf(status.backupCodeCount())
+                ), List.of(
+                        "messages.player-search-unregister-security-password",
+                        "messages.player-search-unregister-security-pin",
+                        "messages.player-search-unregister-security-two-factor",
+                        "messages.player-search-unregister-security-question",
+                        "messages.player-search-unregister-security-backup"
+                )));
+        inventory.setItem(UNREGISTER_DANGER_SLOT, authStatusItem("unregister-danger-material", Material.TNT,
+                "messages.player-search-unregister-danger-name", Map.of(), List.of(
+                        "messages.player-search-unregister-danger-delete",
+                        "messages.player-search-unregister-danger-kick",
+                        "messages.player-search-unregister-danger-irreversible"
+                )));
+        inventory.setItem(UNREGISTER_ACTION_SLOT, authStatusItem("unregister-action-material", Material.REDSTONE_BLOCK,
+                "messages.player-search-unregister-action-name", Map.of(
+                        "registered", state(status.found())
+                ), List.of(
+                        "messages.player-search-unregister-action-status",
+                        "messages.player-search-unregister-action-confirm",
+                        "messages.player-search-unregister-action-click"
+                )));
+        inventory.setItem(UNREGISTER_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(UNREGISTER_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(UNREGISTER_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private void renderUnregisterConfirm(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        UUID targetUuid = targetUuid(result, status);
+
+        inventory.setItem(UNREGISTER_CONFIRM_SUMMARY_SLOT, authStatusItem("unregister-danger-material", Material.TNT,
+                "messages.player-search-unregister-confirm-summary-name", Map.of(
+                        "player", status.found() ? status.username() : result.name(),
+                        "uuid", targetUuid == null ? "-" : targetUuid.toString(),
+                        "storage", status.storage()
+                ), List.of(
+                        "messages.player-search-unregister-confirm-target",
+                        "messages.player-search-unregister-confirm-uuid",
+                        "messages.player-search-unregister-confirm-storage",
+                        "messages.player-search-unregister-confirm-warning",
+                        "messages.player-search-unregister-confirm-next-step"
+                )));
+        inventory.setItem(UNREGISTER_CONFIRM_CANCEL_SLOT, controlItem("unregister-cancel-material", Material.RED_DYE,
+                "messages.player-search-unregister-cancel-name", "messages.player-search-unregister-cancel-lore"));
+        inventory.setItem(UNREGISTER_CONFIRM_CONTINUE_SLOT, controlItem("unregister-confirm-material", Material.LIME_DYE,
+                "messages.player-search-unregister-confirm-name", "messages.player-search-unregister-confirm-lore"));
+        inventory.setItem(UNREGISTER_CONFIRM_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(UNREGISTER_CONFIRM_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(UNREGISTER_CONFIRM_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
     private List<SearchResult> search(String query) {
         String normalized = query.toLowerCase(Locale.ROOT);
         LinkedHashMap<String, SearchResult> results = new LinkedHashMap<>();
@@ -1684,6 +1895,89 @@ public final class PlayerSearchGui implements Listener {
                         Map.of("player", status.username()));
             }
             openSecurityActions(player, holder.query(), holder.page(), result);
+        }
+    }
+
+    private void startUnregisterNameInput(Player player, SearchHolder holder, SearchResult result) {
+        if (plugin.getChatInputManager().hasSession(player)) {
+            sendGuiMessage(player, "messages.chat-input-already-active", true);
+            return;
+        }
+
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (!status.found() || status.uuid() == null) {
+            sendGuiMessage(player, "messages.player-search-unregister-account-missing", true,
+                    Map.of("player", result.name()));
+            openUnregisterActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (status.uuid().equals(player.getUniqueId())) {
+            sendGuiMessage(player, "messages.player-search-unregister-self-blocked", true);
+            openUnregisterActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        player.closeInventory();
+        Set<String> cancelWords = new HashSet<>(plugin.getGuiConfig().getStringList(
+                "admin-control-center.player-search.chat-input.cancel-words"));
+        plugin.getChatInputManager().start(player, new ChatInputManager.ChatInputOptions(
+                () -> {
+                    plugin.sendMessage(player, "messages.player-search-unregister-input-prompt", true,
+                            Map.of("player", status.username()));
+                    plugin.sendMessage(player, "messages.player-search-unregister-input-controls", true);
+                },
+                cancelWords,
+                Math.max(0, plugin.getGuiConfig().getInt(
+                        "admin-control-center.player-search.chat-input.clear-chat-lines", 40)),
+                Math.max(0, plugin.getGuiConfig().getInt(
+                        "admin-control-center.player-search.chat-input.timeout-seconds", 45)),
+                plugin.getGuiConfig().getBoolean(
+                        "admin-control-center.player-search.chat-input.hide-incoming-chat", true),
+                plugin.getGuiConfig().getBoolean(
+                        "admin-control-center.player-search.chat-input.block-commands", true),
+                "messages.player-search-unregister-input-timeout",
+                "messages.chat-input-command-blocked",
+                input -> {
+                    plugin.getChatInputManager().complete(player);
+                    if (!input.equals(status.username())) {
+                        plugin.sendMessage(player, "messages.player-search-unregister-input-mismatch", true,
+                                Map.of("expected", status.username()));
+                        openUnregisterActions(player, holder.query(), holder.page(), result);
+                        return;
+                    }
+                    executeUnregisterAction(player, holder, result);
+                },
+                () -> openUnregisterActions(player, holder.query(), holder.page(), result),
+                () -> openUnregisterActions(player, holder.query(), holder.page(), result)
+        ));
+    }
+
+    private void executeUnregisterAction(Player player, SearchHolder holder, SearchResult result) {
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (!status.found() || status.uuid() == null) {
+            sendGuiMessage(player, "messages.player-search-unregister-account-missing", true,
+                    Map.of("player", result.name()));
+            openUnregisterActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (status.uuid().equals(player.getUniqueId())) {
+            sendGuiMessage(player, "messages.player-search-unregister-self-blocked", true);
+            openUnregisterActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        if (plugin.unregisterAccount(status)) {
+            sendGuiMessage(player, "messages.player-search-unregister-success", true,
+                    Map.of("player", status.username()));
+            plugin.logInfo(
+                    player.getName() + ", " + status.username() + " hesabını GUI üzerinden sildi.",
+                    player.getName() + " unregistered " + status.username() + " from the GUI."
+            );
+            openKeyboard(player, holder.query());
+        } else {
+            sendGuiMessage(player, "messages.player-search-unregister-failed", true,
+                    Map.of("player", status.username()));
+            openUnregisterActions(player, holder.query(), holder.page(), result);
         }
     }
 
@@ -2031,7 +2325,9 @@ public final class PlayerSearchGui implements Listener {
         CREDENTIAL_ACTIONS,
         CREDENTIAL_CONFIRM,
         SECURITY_ACTIONS,
-        SECURITY_CONFIRM
+        SECURITY_CONFIRM,
+        UNREGISTER_ACTIONS,
+        UNREGISTER_CONFIRM
     }
 
     private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey,

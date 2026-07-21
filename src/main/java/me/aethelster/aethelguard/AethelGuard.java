@@ -1201,6 +1201,12 @@ public final class AethelGuard extends JavaPlugin {
                 Map.entry("admin-control-center.player-search.items.security-confirm-material", "LIME_DYE"),
                 Map.entry("admin-control-center.player-search.items.security-cancel-material", "RED_DYE"),
                 Map.entry("admin-control-center.player-search.items.unregister-material", "REDSTONE"),
+                Map.entry("admin-control-center.player-search.items.unregister-account-material", "PLAYER_HEAD"),
+                Map.entry("admin-control-center.player-search.items.unregister-security-material", "SHIELD"),
+                Map.entry("admin-control-center.player-search.items.unregister-danger-material", "TNT"),
+                Map.entry("admin-control-center.player-search.items.unregister-action-material", "REDSTONE_BLOCK"),
+                Map.entry("admin-control-center.player-search.items.unregister-confirm-material", "LIME_DYE"),
+                Map.entry("admin-control-center.player-search.items.unregister-cancel-material", "RED_DYE"),
                 Map.entry("admin-control-center.player-search.items.linked-material", "RECOVERY_COMPASS"),
                 Map.entry("admin-control-center.player-search.items.diagnostics-material", "COMPARATOR"),
                 Map.entry("admin-control-center.player-search.chat-input.enabled", true),
@@ -4067,6 +4073,77 @@ public final class AethelGuard extends JavaPlugin {
             clearRegistrationSecurityQuestion(uuid);
         }
         return updated;
+    }
+
+    public boolean unregisterAccount(AccountStatus status) {
+        if (status == null || !status.found()) return false;
+        boolean deleted = getConfig().getBoolean("database.enabled", false)
+                ? unregisterDatabaseAccount(status.username())
+                : unregisterLocalAccount(status);
+        if (deleted) {
+            clearDeletedAccountState(status);
+        }
+        return deleted;
+    }
+
+    private boolean unregisterLocalAccount(AccountStatus status) {
+        File file = null;
+        if (status.uuid() != null) {
+            File byUuid = new File(getLocalUsersFolder(), status.uuid() + ".yml");
+            if (byUuid.exists()) {
+                file = byUuid;
+            }
+        }
+        if (file == null) {
+            File[] files = getLocalUsersFolder().listFiles((dir, name) -> name.endsWith(".yml"));
+            if (files != null) {
+                for (File candidate : files) {
+                    FileConfiguration config = YamlConfiguration.loadConfiguration(candidate);
+                    if (config.getString("username", "").equalsIgnoreCase(status.username())) {
+                        file = candidate;
+                        break;
+                    }
+                }
+            }
+        }
+
+        boolean deleted = file != null && file.delete();
+        if (deleted) {
+            rebuildUserIndex();
+        }
+        return deleted;
+    }
+
+    private boolean unregisterDatabaseAccount(String username) {
+        try (java.sql.Connection conn = getDatabaseManager().getConnection()) {
+            if (conn == null) return false;
+            try (PreparedStatement ps = conn.prepareStatement("DELETE FROM " + getAuthTableName() + " WHERE LOWER(username) = LOWER(?);")) {
+                ps.setString(1, username);
+                return ps.executeUpdate() > 0;
+            }
+        } catch (SQLException ignored) {
+            return false;
+        }
+    }
+
+    private void clearDeletedAccountState(AccountStatus status) {
+        UUID uuid = status.uuid();
+        if (uuid == null) return;
+
+        loggedInPlayers.remove(uuid);
+        unauthenticatedPlayers.remove(uuid);
+        wrongPasswordAttempts.remove(uuid);
+        wrongPinAttempts.remove(uuid);
+        clearAuthSession(uuid);
+        clearCaptchaState(uuid);
+        clearTwoFactorState(uuid);
+        clearRegistrationSecurityQuestion(uuid);
+
+        Player player = getServer().getPlayer(uuid);
+        if (player != null) {
+            closePinGui(player);
+            player.kickPlayer(getRawStringMessage("messages.admin-unregister-kick", true));
+        }
     }
 
     private String getSecurityQuestionHash(UUID uuid) {
