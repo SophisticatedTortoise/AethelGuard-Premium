@@ -127,6 +127,30 @@ public final class PlayerSearchGui implements Listener {
     private static final String ACTION_SET_PIN = "set-pin";
     private static final String ACTION_RESET_PIN = "reset-pin";
 
+    private static final int SECURITY_ACTIONS_SIZE = 45;
+    private static final int SECURITY_PLAYER_SLOT = 4;
+    private static final int SECURITY_TWO_FACTOR_STATUS_SLOT = 11;
+    private static final int SECURITY_RECOVERY_STATUS_SLOT = 13;
+    private static final int SECURITY_QUESTION_STATUS_SLOT = 15;
+    private static final int SECURITY_RESET_TWO_FACTOR_SLOT = 19;
+    private static final int SECURITY_RESET_QUESTION_SLOT = 21;
+    private static final int SECURITY_INFO_SLOT = 22;
+    private static final int SECURITY_BACKUP_CODES_SLOT = 23;
+    private static final int SECURITY_BACK_SLOT = 36;
+    private static final int SECURITY_REFRESH_SLOT = 40;
+    private static final int SECURITY_CLOSE_SLOT = 44;
+
+    private static final int SECURITY_CONFIRM_SIZE = 45;
+    private static final int SECURITY_CONFIRM_SUMMARY_SLOT = 4;
+    private static final int SECURITY_CONFIRM_CANCEL_SLOT = 20;
+    private static final int SECURITY_CONFIRM_ACCEPT_SLOT = 24;
+    private static final int SECURITY_CONFIRM_BACK_SLOT = 36;
+    private static final int SECURITY_CONFIRM_REFRESH_SLOT = 40;
+    private static final int SECURITY_CONFIRM_CLOSE_SLOT = 44;
+
+    private static final String ACTION_RESET_TWO_FACTOR = "reset-two-factor";
+    private static final String ACTION_RESET_SECURITY_QUESTION = "reset-security-question";
+
     private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;
     private final AdminControlCenterGui controlCenterGui;
@@ -176,6 +200,8 @@ public final class PlayerSearchGui implements Listener {
             case SESSION_CONFIRM -> handleSessionConfirmClick(player, holder, slot);
             case CREDENTIAL_ACTIONS -> handleCredentialActionsClick(player, holder, slot);
             case CREDENTIAL_CONFIRM -> handleCredentialConfirmClick(player, holder, slot);
+            case SECURITY_ACTIONS -> handleSecurityActionsClick(player, holder, slot);
+            case SECURITY_CONFIRM -> handleSecurityConfirmClick(player, holder, slot);
         }
     }
 
@@ -336,11 +362,104 @@ public final class PlayerSearchGui implements Listener {
                 }
                 openCredentialActions(player, holder.query(), holder.page(), result);
             }
-            case SELECTED_SECURITY_SLOT -> comingSoon(player, "v0.2.6-runic");
+            case SELECTED_SECURITY_SLOT -> {
+                SearchResult result = resolveSelected(holder);
+                if (result == null) {
+                    sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                    openKeyboard(player, holder.query());
+                    return;
+                }
+                openSecurityActions(player, holder.query(), holder.page(), result);
+            }
             case SELECTED_UNREGISTER_SLOT -> comingSoon(player, "v0.2.7-runic");
             case SELECTED_LINKED_SLOT -> comingSoon(player, "v0.2.8-runic");
             case SELECTED_DIAGNOSTICS_SLOT -> comingSoon(player, "v0.2.9-runic");
             default -> { }
+        }
+    }
+
+    private void handleSecurityActionsClick(Player player, SearchHolder holder, int slot) {
+        if (slot == SECURITY_BACK_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSelected(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == SECURITY_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == SECURITY_REFRESH_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSecurityActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (!status.found() || status.uuid() == null) {
+            sendGuiMessage(player, "messages.player-search-security-account-missing", true,
+                    Map.of("player", result.name()));
+            return;
+        }
+        if (slot == SECURITY_RESET_TWO_FACTOR_SLOT) {
+            if (!status.twoFactorEnabled()) {
+                sendGuiMessage(player, "messages.player-search-security-two-factor-not-set", true,
+                        Map.of("player", status.username()));
+                openSecurityActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            openSecurityConfirm(player, holder.query(), holder.page(), result, ACTION_RESET_TWO_FACTOR);
+            return;
+        }
+        if (slot == SECURITY_RESET_QUESTION_SLOT) {
+            if (!status.securityQuestionSet()) {
+                sendGuiMessage(player, "messages.player-search-security-question-not-set", true,
+                        Map.of("player", status.username()));
+                openSecurityActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            openSecurityConfirm(player, holder.query(), holder.page(), result, ACTION_RESET_SECURITY_QUESTION);
+        }
+    }
+
+    private void handleSecurityConfirmClick(Player player, SearchHolder holder, int slot) {
+        if (slot == SECURITY_CONFIRM_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+
+        if (slot == SECURITY_CONFIRM_BACK_SLOT || slot == SECURITY_CONFIRM_CANCEL_SLOT) {
+            openSecurityActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == SECURITY_CONFIRM_REFRESH_SLOT) {
+            openSecurityConfirm(player, holder.query(), holder.page(), result, holder.action());
+            return;
+        }
+        if (slot == SECURITY_CONFIRM_ACCEPT_SLOT) {
+            executeSecurityAction(player, holder, result);
         }
     }
 
@@ -565,6 +684,32 @@ public final class PlayerSearchGui implements Listener {
         player.openInventory(inventory);
     }
 
+    private void openSecurityActions(Player player, String query, int page, SearchResult result) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.SECURITY_ACTIONS, normalizeQuery(query), page,
+                        result.key(), null, null),
+                SECURITY_ACTIONS_SIZE,
+                message("messages.player-search-security-title")
+        );
+        renderSecurityActions(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openSecurityConfirm(Player player, String query, int page, SearchResult result, String action) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.SECURITY_CONFIRM, normalizeQuery(query), page,
+                        result.key(), action, null),
+                SECURITY_CONFIRM_SIZE,
+                message("messages.player-search-security-confirm-title")
+        );
+        renderSecurityConfirm(inventory, result, action);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
     private void openResultsOrWarn(Player player, String query, int page) {
         String safeQuery = normalizeQuery(query);
         int minimum = minLiveCharacters();
@@ -756,8 +901,11 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-selected-credentials-name",
                 List.of(line("messages.player-search-selected-credentials-lore", Map.of()))
         ));
-        inventory.setItem(SELECTED_SECURITY_SLOT, featureItem("security-material", Material.ENDER_EYE,
-                "messages.player-search-selected-security-name", "messages.player-search-selected-security-lore", "v0.2.6-runic"));
+        inventory.setItem(SELECTED_SECURITY_SLOT, item(
+                material("player-search.items.security-material", Material.ENDER_EYE),
+                "messages.player-search-selected-security-name",
+                List.of(line("messages.player-search-selected-security-lore", Map.of()))
+        ));
         inventory.setItem(SELECTED_UNREGISTER_SLOT, featureItem("unregister-material", Material.REDSTONE,
                 "messages.player-search-selected-unregister-name", "messages.player-search-selected-unregister-lore", "v0.2.7-runic"));
         inventory.setItem(SELECTED_LINKED_SLOT, featureItem("linked-material", Material.RECOVERY_COMPASS,
@@ -1093,6 +1241,110 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-close-name", "messages.player-search-close-lore"));
     }
 
+    private void renderSecurityActions(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        boolean found = status.found() && status.uuid() != null;
+
+        inventory.setItem(SECURITY_PLAYER_SLOT, selectedPlayerItem(result));
+        inventory.setItem(SECURITY_TWO_FACTOR_STATUS_SLOT, authStatusItem("security-two-factor-material", Material.ENDER_EYE,
+                "messages.player-search-security-two-factor-name", Map.of(
+                        "registered", state(found),
+                        "system_status", state(plugin.getConfig().getBoolean("auth-settings.two-factor.enabled", true)),
+                        "account_status", state(status.twoFactorEnabled())
+                ), List.of(
+                        "messages.player-search-security-two-factor-registered",
+                        "messages.player-search-security-two-factor-system",
+                        "messages.player-search-security-two-factor-account"
+                )));
+        inventory.setItem(SECURITY_RECOVERY_STATUS_SLOT, authStatusItem("security-recovery-material", Material.TOTEM_OF_UNDYING,
+                "messages.player-search-security-recovery-name", Map.of(
+                        "system_status", state(plugin.getConfig().getBoolean("recovery.enabled", true)),
+                        "method", status.recoveryMethod(),
+                        "backup_codes", String.valueOf(status.backupCodeCount())
+                ), List.of(
+                        "messages.player-search-security-recovery-system",
+                        "messages.player-search-security-recovery-method",
+                        "messages.player-search-security-recovery-backup"
+                )));
+        inventory.setItem(SECURITY_QUESTION_STATUS_SLOT, authStatusItem("security-question-material", Material.WRITABLE_BOOK,
+                "messages.player-search-security-question-name", Map.of(
+                        "system_status", state(plugin.getConfig().getBoolean("recovery.security-questions.enabled", true)),
+                        "question_set", state(status.securityQuestionSet()),
+                        "required", state(plugin.getConfig().getBoolean("recovery.security-questions.require-after-register", true))
+                ), List.of(
+                        "messages.player-search-security-question-system",
+                        "messages.player-search-security-question-status",
+                        "messages.player-search-security-question-required"
+                )));
+        inventory.setItem(SECURITY_RESET_TWO_FACTOR_SLOT, authStatusItem("security-reset-two-factor-material", Material.REDSTONE,
+                "messages.player-search-security-reset-two-factor-name", Map.of(
+                        "account_status", state(status.twoFactorEnabled())
+                ), List.of(
+                        "messages.player-search-security-reset-two-factor-status",
+                        "messages.player-search-security-reset-two-factor-lore",
+                        "messages.player-search-security-confirm-required"
+                )));
+        inventory.setItem(SECURITY_RESET_QUESTION_SLOT, authStatusItem("security-reset-question-material", Material.RED_DYE,
+                "messages.player-search-security-reset-question-name", Map.of(
+                        "question_set", state(status.securityQuestionSet())
+                ), List.of(
+                        "messages.player-search-security-reset-question-status",
+                        "messages.player-search-security-reset-question-lore",
+                        "messages.player-search-security-confirm-required"
+                )));
+        inventory.setItem(SECURITY_INFO_SLOT, authStatusItem("security-info-material", Material.BOOK,
+                "messages.player-search-security-info-name", Map.of(), List.of(
+                        "messages.player-search-security-info-two-factor",
+                        "messages.player-search-security-info-question",
+                        "messages.player-search-security-info-safe"
+                )));
+        inventory.setItem(SECURITY_BACKUP_CODES_SLOT, authStatusItem("security-backup-codes-material", Material.PAPER,
+                "messages.player-search-security-backup-codes-name", Map.of(
+                        "backup_codes", String.valueOf(status.backupCodeCount())
+                ), List.of(
+                        "messages.player-search-security-backup-codes-count",
+                        "messages.player-search-security-backup-codes-future"
+                )));
+        inventory.setItem(SECURITY_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(SECURITY_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(SECURITY_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private void renderSecurityConfirm(Inventory inventory, SearchResult result, String action) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        UUID targetUuid = targetUuid(result, status);
+        boolean twoFactor = ACTION_RESET_TWO_FACTOR.equals(action);
+
+        inventory.setItem(SECURITY_CONFIRM_SUMMARY_SLOT, authStatusItem("security-info-material", Material.BOOK,
+                "messages.player-search-security-confirm-summary-name", Map.of(
+                        "player", result.name(),
+                        "uuid", targetUuid == null ? "-" : targetUuid.toString(),
+                        "action", securityActionLabel(action)
+                ), List.of(
+                        "messages.player-search-security-confirm-target",
+                        "messages.player-search-security-confirm-uuid",
+                        "messages.player-search-security-confirm-action",
+                        twoFactor
+                                ? "messages.player-search-security-confirm-two-factor-warning"
+                                : "messages.player-search-security-confirm-question-warning"
+                )));
+        inventory.setItem(SECURITY_CONFIRM_CANCEL_SLOT, controlItem("security-cancel-material", Material.RED_DYE,
+                "messages.player-search-security-cancel-name", "messages.player-search-security-cancel-lore"));
+        inventory.setItem(SECURITY_CONFIRM_ACCEPT_SLOT, controlItem("security-confirm-material", Material.LIME_DYE,
+                "messages.player-search-security-confirm-name", "messages.player-search-security-confirm-lore"));
+        inventory.setItem(SECURITY_CONFIRM_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(SECURITY_CONFIRM_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(SECURITY_CONFIRM_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
     private List<SearchResult> search(String query) {
         String normalized = query.toLowerCase(Locale.ROOT);
         LinkedHashMap<String, SearchResult> results = new LinkedHashMap<>();
@@ -1382,6 +1634,59 @@ public final class PlayerSearchGui implements Listener {
         }
     }
 
+    private void executeSecurityAction(Player player, SearchHolder holder, SearchResult result) {
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (!status.found() || status.uuid() == null) {
+            sendGuiMessage(player, "messages.player-search-security-account-missing", true,
+                    Map.of("player", result.name()));
+            openSecurityActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        if (ACTION_RESET_TWO_FACTOR.equals(holder.action())) {
+            if (!status.twoFactorEnabled()) {
+                sendGuiMessage(player, "messages.player-search-security-two-factor-not-set", true,
+                        Map.of("player", status.username()));
+                openSecurityActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            if (plugin.resetTwoFactor(status.uuid())) {
+                sendGuiMessage(player, "messages.player-search-security-reset-two-factor-success", true,
+                        Map.of("player", status.username()));
+                plugin.logInfo(
+                        player.getName() + ", " + status.username() + " hesabının 2FA verisini GUI üzerinden sıfırladı.",
+                        player.getName() + " reset 2FA for " + status.username() + " from the GUI."
+                );
+            } else {
+                sendGuiMessage(player, "messages.player-search-security-reset-two-factor-failed", true,
+                        Map.of("player", status.username()));
+            }
+            openSecurityActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        if (ACTION_RESET_SECURITY_QUESTION.equals(holder.action())) {
+            if (!status.securityQuestionSet()) {
+                sendGuiMessage(player, "messages.player-search-security-question-not-set", true,
+                        Map.of("player", status.username()));
+                openSecurityActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            if (plugin.resetSecurityQuestion(status.uuid())) {
+                sendGuiMessage(player, "messages.player-search-security-reset-question-success", true,
+                        Map.of("player", status.username()));
+                plugin.logInfo(
+                        player.getName() + ", " + status.username() + " hesabının security question verisini GUI üzerinden sıfırladı.",
+                        player.getName() + " reset security question for " + status.username() + " from the GUI."
+                );
+            } else {
+                sendGuiMessage(player, "messages.player-search-security-reset-question-failed", true,
+                        Map.of("player", status.username()));
+            }
+            openSecurityActions(player, holder.query(), holder.page(), result);
+        }
+    }
+
     private UUID targetUuid(SearchResult result, AccountStatus status) {
         return status.uuid() == null ? result.uuid() : status.uuid();
     }
@@ -1405,6 +1710,13 @@ public final class PlayerSearchGui implements Listener {
         } else {
             path = "messages.player-search-credential-create-password-name";
         }
+        return plugin.getFormattedMessageString(path, false);
+    }
+
+    private String securityActionLabel(String action) {
+        String path = ACTION_RESET_TWO_FACTOR.equals(action)
+                ? "messages.player-search-security-reset-two-factor-name"
+                : "messages.player-search-security-reset-question-name";
         return plugin.getFormattedMessageString(path, false);
     }
 
@@ -1717,7 +2029,9 @@ public final class PlayerSearchGui implements Listener {
         SESSION_ACTIONS,
         SESSION_CONFIRM,
         CREDENTIAL_ACTIONS,
-        CREDENTIAL_CONFIRM
+        CREDENTIAL_CONFIRM,
+        SECURITY_ACTIONS,
+        SECURITY_CONFIRM
     }
 
     private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey,

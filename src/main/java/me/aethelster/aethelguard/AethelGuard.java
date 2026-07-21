@@ -1191,6 +1191,15 @@ public final class AethelGuard extends JavaPlugin {
                 Map.entry("admin-control-center.player-search.items.credential-confirm-material", "LIME_DYE"),
                 Map.entry("admin-control-center.player-search.items.credential-cancel-material", "RED_DYE"),
                 Map.entry("admin-control-center.player-search.items.security-material", "ENDER_EYE"),
+                Map.entry("admin-control-center.player-search.items.security-two-factor-material", "ENDER_EYE"),
+                Map.entry("admin-control-center.player-search.items.security-recovery-material", "TOTEM_OF_UNDYING"),
+                Map.entry("admin-control-center.player-search.items.security-question-material", "WRITABLE_BOOK"),
+                Map.entry("admin-control-center.player-search.items.security-info-material", "BOOK"),
+                Map.entry("admin-control-center.player-search.items.security-reset-two-factor-material", "REDSTONE"),
+                Map.entry("admin-control-center.player-search.items.security-reset-question-material", "RED_DYE"),
+                Map.entry("admin-control-center.player-search.items.security-backup-codes-material", "PAPER"),
+                Map.entry("admin-control-center.player-search.items.security-confirm-material", "LIME_DYE"),
+                Map.entry("admin-control-center.player-search.items.security-cancel-material", "RED_DYE"),
                 Map.entry("admin-control-center.player-search.items.unregister-material", "REDSTONE"),
                 Map.entry("admin-control-center.player-search.items.linked-material", "RECOVERY_COMPASS"),
                 Map.entry("admin-control-center.player-search.items.diagnostics-material", "COMPARATOR"),
@@ -4028,6 +4037,38 @@ public final class AethelGuard extends JavaPlugin {
         }
     }
 
+    public boolean resetSecurityQuestion(UUID uuid) {
+        boolean updated;
+        if (!getConfig().getBoolean("database.enabled", false)) {
+            File userFile = new File(getLocalUsersFolder(), uuid + ".yml");
+            if (!userFile.exists()) return false;
+            FileConfiguration config = YamlConfiguration.loadConfiguration(userFile);
+            config.set("security-question.id", null);
+            config.set("security-question.text", null);
+            config.set("security-question.answer-hash", null);
+            try {
+                config.save(userFile);
+                updated = true;
+            } catch (IOException ignored) {
+                updated = false;
+            }
+        } else {
+            try (java.sql.Connection conn = getDatabaseManager().getConnection()) {
+                if (conn == null) return false;
+                try (PreparedStatement ps = conn.prepareStatement("UPDATE " + getAuthTableName() + " SET security_question_id = NULL, security_question_text = NULL, security_question_hash = NULL WHERE uuid = ?;")) {
+                    ps.setString(1, uuid.toString());
+                    updated = ps.executeUpdate() > 0;
+                }
+            } catch (SQLException ignored) {
+                updated = false;
+            }
+        }
+        if (updated) {
+            clearRegistrationSecurityQuestion(uuid);
+        }
+        return updated;
+    }
+
     private String getSecurityQuestionHash(UUID uuid) {
         if (!getConfig().getBoolean("database.enabled", false)) {
             File userFile = new File(getLocalUsersFolder(), uuid + ".yml");
@@ -4530,6 +4571,15 @@ public final class AethelGuard extends JavaPlugin {
         } catch (SQLException ignored) {
             return false;
         }
+    }
+
+    public boolean resetTwoFactor(UUID uuid) {
+        boolean updated = setTwoFactorSecret(uuid, null);
+        if (updated) {
+            clearTwoFactorState(uuid);
+            twoFactorSecurityQuestionPlayers.remove(uuid);
+        }
+        return updated;
     }
 
     private boolean verifyTotp(String secret, String code) {
