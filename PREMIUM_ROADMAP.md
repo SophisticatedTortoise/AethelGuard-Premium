@@ -78,7 +78,9 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
 - `v0.2.4.0` Session admin actions: kodlama tamamlandı; Player Search üzerinden
   seçilen oyuncu için session yönetim GUI'si, session silme, online oyuncuyu unlogin
   yapma ve iki işlem için güvenli onay ekranı eklendi. Manuel oyun içi GUI testi önerilir.
-- `v0.2.5.0` Credential reset actions: şifre ve PIN resetleme.
+- `v0.2.5.0` Credential reset actions: kodlama tamamlandı; Player Search üzerinden
+  seçilen oyuncu için password oluşturma/değiştirme, PIN ayarlama, PIN sıfırlama,
+  korumalı chat input ve güvenli onay ekranı eklendi. Manuel oyun içi GUI testi önerilir.
 - `v0.2.6.0` Security reset actions: 2FA ve security question resetleme.
 - `v0.2.7.0` Account unregister action: hesap unregister akışı ve onay güvenliği.
 - `v0.2.8.0` IP and linked accounts view: IP bilgisi, bağlı hesaplar ve account linking temeli.

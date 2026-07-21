@@ -17,6 +17,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -101,6 +102,31 @@ public final class PlayerSearchGui implements Listener {
     private static final String ACTION_CLEAR_SESSION = "clear-session";
     private static final String ACTION_FORCE_UNLOGIN = "force-unlogin";
 
+    private static final int CREDENTIAL_ACTIONS_SIZE = 45;
+    private static final int CREDENTIAL_PLAYER_SLOT = 4;
+    private static final int CREDENTIAL_PASSWORD_STATUS_SLOT = 11;
+    private static final int CREDENTIAL_PIN_STATUS_SLOT = 13;
+    private static final int CREDENTIAL_AUTH_MODE_SLOT = 15;
+    private static final int CREDENTIAL_PASSWORD_ACTION_SLOT = 19;
+    private static final int CREDENTIAL_SET_PIN_SLOT = 21;
+    private static final int CREDENTIAL_INFO_SLOT = 22;
+    private static final int CREDENTIAL_RESET_PIN_SLOT = 23;
+    private static final int CREDENTIAL_BACK_SLOT = 36;
+    private static final int CREDENTIAL_REFRESH_SLOT = 40;
+    private static final int CREDENTIAL_CLOSE_SLOT = 44;
+
+    private static final int CREDENTIAL_CONFIRM_SIZE = 45;
+    private static final int CREDENTIAL_CONFIRM_SUMMARY_SLOT = 4;
+    private static final int CREDENTIAL_CONFIRM_CANCEL_SLOT = 20;
+    private static final int CREDENTIAL_CONFIRM_ACCEPT_SLOT = 24;
+    private static final int CREDENTIAL_CONFIRM_BACK_SLOT = 36;
+    private static final int CREDENTIAL_CONFIRM_REFRESH_SLOT = 40;
+    private static final int CREDENTIAL_CONFIRM_CLOSE_SLOT = 44;
+
+    private static final String ACTION_CHANGE_PASSWORD = "change-password";
+    private static final String ACTION_SET_PIN = "set-pin";
+    private static final String ACTION_RESET_PIN = "reset-pin";
+
     private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;
     private final AdminControlCenterGui controlCenterGui;
@@ -148,6 +174,8 @@ public final class PlayerSearchGui implements Listener {
             case AUTH_STATUS -> handleAuthStatusClick(player, holder, slot);
             case SESSION_ACTIONS -> handleSessionActionsClick(player, holder, slot);
             case SESSION_CONFIRM -> handleSessionConfirmClick(player, holder, slot);
+            case CREDENTIAL_ACTIONS -> handleCredentialActionsClick(player, holder, slot);
+            case CREDENTIAL_CONFIRM -> handleCredentialConfirmClick(player, holder, slot);
         }
     }
 
@@ -299,12 +327,110 @@ public final class PlayerSearchGui implements Listener {
                 }
                 openSessionActions(player, holder.query(), holder.page(), result);
             }
-            case SELECTED_CREDENTIALS_SLOT -> comingSoon(player, "v0.2.5-runic");
+            case SELECTED_CREDENTIALS_SLOT -> {
+                SearchResult result = resolveSelected(holder);
+                if (result == null) {
+                    sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                    openKeyboard(player, holder.query());
+                    return;
+                }
+                openCredentialActions(player, holder.query(), holder.page(), result);
+            }
             case SELECTED_SECURITY_SLOT -> comingSoon(player, "v0.2.6-runic");
             case SELECTED_UNREGISTER_SLOT -> comingSoon(player, "v0.2.7-runic");
             case SELECTED_LINKED_SLOT -> comingSoon(player, "v0.2.8-runic");
             case SELECTED_DIAGNOSTICS_SLOT -> comingSoon(player, "v0.2.9-runic");
             default -> { }
+        }
+    }
+
+    private void handleCredentialActionsClick(Player player, SearchHolder holder, int slot) {
+        if (slot == CREDENTIAL_BACK_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSelected(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == CREDENTIAL_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == CREDENTIAL_REFRESH_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openCredentialActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (!status.found() || status.uuid() == null) {
+            sendGuiMessage(player, "messages.player-search-credential-account-missing", true,
+                    Map.of("player", result.name()));
+            return;
+        }
+
+        if (slot == CREDENTIAL_PASSWORD_ACTION_SLOT) {
+            startCredentialInput(player, holder, result, ACTION_CHANGE_PASSWORD);
+            return;
+        }
+        if (slot == CREDENTIAL_SET_PIN_SLOT) {
+            startCredentialInput(player, holder, result, ACTION_SET_PIN);
+            return;
+        }
+        if (slot == CREDENTIAL_RESET_PIN_SLOT) {
+            if (!status.pinSet()) {
+                sendGuiMessage(player, "messages.player-search-credential-pin-not-set", true,
+                        Map.of("player", status.username()));
+                openCredentialActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            if (status.authMode().equalsIgnoreCase("PIN") && !status.passwordUsable()) {
+                sendGuiMessage(player, "messages.player-search-credential-reset-pin-password-missing", true,
+                        Map.of("player", status.username()));
+                openCredentialActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            openCredentialConfirm(player, holder.query(), holder.page(), result, ACTION_RESET_PIN, "");
+        }
+    }
+
+    private void handleCredentialConfirmClick(Player player, SearchHolder holder, int slot) {
+        if (slot == CREDENTIAL_CONFIRM_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+
+        if (slot == CREDENTIAL_CONFIRM_BACK_SLOT || slot == CREDENTIAL_CONFIRM_CANCEL_SLOT) {
+            openCredentialActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == CREDENTIAL_CONFIRM_REFRESH_SLOT) {
+            openCredentialConfirm(player, holder.query(), holder.page(), result, holder.action(), holder.pendingValue());
+            return;
+        }
+        if (slot == CREDENTIAL_CONFIRM_ACCEPT_SLOT) {
+            executeCredentialAction(player, holder, result);
         }
     }
 
@@ -430,7 +556,7 @@ public final class PlayerSearchGui implements Listener {
         if (!canOpen(player)) return;
         String safeQuery = normalizeQuery(query);
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.KEYBOARD, safeQuery, 0, null, null),
+                new SearchHolder(player.getUniqueId(), Screen.KEYBOARD, safeQuery, 0, null, null, null),
                 KEYBOARD_SIZE,
                 message("messages.player-search-keyboard-title")
         );
@@ -457,7 +583,7 @@ public final class PlayerSearchGui implements Listener {
         int maxPage = Math.max(0, (results.size() - 1) / resultsPageSize());
         int safePage = Math.max(0, Math.min(page, maxPage));
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.RESULTS, safeQuery, safePage, null, null),
+                new SearchHolder(player.getUniqueId(), Screen.RESULTS, safeQuery, safePage, null, null, null),
                 PAGE_SIZE,
                 message("messages.player-search-results-title")
         );
@@ -468,7 +594,7 @@ public final class PlayerSearchGui implements Listener {
 
     private void openSelected(Player player, String query, int page, SearchResult result) {
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.SELECTED, normalizeQuery(query), page, result.key(), null),
+                new SearchHolder(player.getUniqueId(), Screen.SELECTED, normalizeQuery(query), page, result.key(), null, null),
                 SELECTED_SIZE,
                 message("messages.player-search-selected-title")
         );
@@ -479,7 +605,7 @@ public final class PlayerSearchGui implements Listener {
 
     private void openAuthStatus(Player player, String query, int page, SearchResult result) {
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.AUTH_STATUS, normalizeQuery(query), page, result.key(), null),
+                new SearchHolder(player.getUniqueId(), Screen.AUTH_STATUS, normalizeQuery(query), page, result.key(), null, null),
                 AUTH_STATUS_SIZE,
                 message("messages.player-search-auth-status-title")
         );
@@ -490,7 +616,7 @@ public final class PlayerSearchGui implements Listener {
 
     private void openSessionActions(Player player, String query, int page, SearchResult result) {
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.SESSION_ACTIONS, normalizeQuery(query), page, result.key(), null),
+                new SearchHolder(player.getUniqueId(), Screen.SESSION_ACTIONS, normalizeQuery(query), page, result.key(), null, null),
                 SESSION_ACTIONS_SIZE,
                 message("messages.player-search-session-title")
         );
@@ -501,11 +627,37 @@ public final class PlayerSearchGui implements Listener {
 
     private void openSessionConfirm(Player player, String query, int page, SearchResult result, String action) {
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.SESSION_CONFIRM, normalizeQuery(query), page, result.key(), action),
+                new SearchHolder(player.getUniqueId(), Screen.SESSION_CONFIRM, normalizeQuery(query), page, result.key(), action, null),
                 SESSION_CONFIRM_SIZE,
                 message("messages.player-search-session-confirm-title")
         );
         renderSessionConfirm(inventory, result, action);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openCredentialActions(Player player, String query, int page, SearchResult result) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.CREDENTIAL_ACTIONS, normalizeQuery(query), page, result.key(), null, null),
+                CREDENTIAL_ACTIONS_SIZE,
+                message("messages.player-search-credential-title")
+        );
+        renderCredentialActions(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openCredentialConfirm(Player player, String query, int page, SearchResult result,
+                                       String action, String pendingValue) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.CREDENTIAL_CONFIRM, normalizeQuery(query), page,
+                        result.key(), action, pendingValue),
+                CREDENTIAL_CONFIRM_SIZE,
+                message("messages.player-search-credential-confirm-title")
+        );
+        renderCredentialConfirm(inventory, result, action, pendingValue);
         handoff(player);
         player.openInventory(inventory);
     }
@@ -599,8 +751,11 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-selected-session-name",
                 List.of(line("messages.player-search-selected-session-lore", Map.of()))
         ));
-        inventory.setItem(SELECTED_CREDENTIALS_SLOT, featureItem("credentials-material", Material.NAME_TAG,
-                "messages.player-search-selected-credentials-name", "messages.player-search-selected-credentials-lore", "v0.2.5-runic"));
+        inventory.setItem(SELECTED_CREDENTIALS_SLOT, item(
+                material("player-search.items.credentials-material", Material.NAME_TAG),
+                "messages.player-search-selected-credentials-name",
+                List.of(line("messages.player-search-selected-credentials-lore", Map.of()))
+        ));
         inventory.setItem(SELECTED_SECURITY_SLOT, featureItem("security-material", Material.ENDER_EYE,
                 "messages.player-search-selected-security-name", "messages.player-search-selected-security-lore", "v0.2.6-runic"));
         inventory.setItem(SELECTED_UNREGISTER_SLOT, featureItem("unregister-material", Material.REDSTONE,
@@ -831,6 +986,113 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-close-name", "messages.player-search-close-lore"));
     }
 
+    private void renderCredentialActions(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        boolean found = status.found() && status.uuid() != null;
+
+        inventory.setItem(CREDENTIAL_PLAYER_SLOT, selectedPlayerItem(result));
+        inventory.setItem(CREDENTIAL_PASSWORD_STATUS_SLOT, authStatusItem("credential-password-material", Material.NAME_TAG,
+                "messages.player-search-credential-password-name", Map.of(
+                        "registered", state(found),
+                        "password_usable", state(status.passwordUsable()),
+                        "current_attempts", String.valueOf(status.currentWrongAttempts())
+                ), List.of(
+                        "messages.player-search-credential-password-registered",
+                        "messages.player-search-credential-password-usable",
+                        "messages.player-search-credential-password-current-attempts"
+                )));
+        inventory.setItem(CREDENTIAL_PIN_STATUS_SLOT, authStatusItem("credential-pin-material", Material.TRIPWIRE_HOOK,
+                "messages.player-search-credential-pin-name", Map.of(
+                        "pin_system", state(plugin.isPinEnabled()),
+                        "pin_set", state(status.pinSet()),
+                        "pin_attempts", String.valueOf(status.currentPinAttempts())
+                ), List.of(
+                        "messages.player-search-credential-pin-system",
+                        "messages.player-search-credential-pin-set",
+                        "messages.player-search-credential-pin-attempts"
+                )));
+        inventory.setItem(CREDENTIAL_AUTH_MODE_SLOT, authStatusItem("credential-auth-mode-material", Material.COMPARATOR,
+                "messages.player-search-credential-auth-mode-name", Map.of(
+                        "auth_mode", status.authMode(),
+                        "password_usable", state(status.passwordUsable()),
+                        "pin_set", state(status.pinSet())
+                ), List.of(
+                        "messages.player-search-credential-auth-mode-current",
+                        "messages.player-search-credential-auth-mode-password",
+                        "messages.player-search-credential-auth-mode-pin"
+                )));
+        inventory.setItem(CREDENTIAL_PASSWORD_ACTION_SLOT, authStatusItem("credential-change-password-material", Material.WRITABLE_BOOK,
+                status.passwordUsable()
+                        ? "messages.player-search-credential-change-password-name"
+                        : "messages.player-search-credential-create-password-name",
+                Map.of("registered", state(found)), List.of(
+                        "messages.player-search-credential-password-action-registered",
+                        "messages.player-search-credential-password-action-lore",
+                        "messages.player-search-credential-input-required"
+                )));
+        inventory.setItem(CREDENTIAL_SET_PIN_SLOT, authStatusItem("credential-set-pin-material", Material.REDSTONE_TORCH,
+                "messages.player-search-credential-set-pin-name", Map.of(
+                        "pin_system", state(plugin.isPinEnabled())
+                ), List.of(
+                        "messages.player-search-credential-set-pin-system",
+                        "messages.player-search-credential-set-pin-lore",
+                        "messages.player-search-credential-input-required"
+                )));
+        inventory.setItem(CREDENTIAL_INFO_SLOT, authStatusItem("credential-info-material", Material.BOOK,
+                "messages.player-search-credential-info-name", Map.of(), List.of(
+                        "messages.player-search-credential-info-password",
+                        "messages.player-search-credential-info-pin",
+                        "messages.player-search-credential-info-safe"
+                )));
+        inventory.setItem(CREDENTIAL_RESET_PIN_SLOT, authStatusItem("credential-reset-pin-material", Material.REDSTONE,
+                "messages.player-search-credential-reset-pin-name", Map.of(
+                        "pin_set", state(status.pinSet()),
+                        "safe", state(!status.authMode().equalsIgnoreCase("PIN") || status.passwordUsable())
+                ), List.of(
+                        "messages.player-search-credential-reset-pin-status",
+                        "messages.player-search-credential-reset-pin-safe",
+                        "messages.player-search-credential-confirm-required"
+                )));
+        inventory.setItem(CREDENTIAL_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(CREDENTIAL_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(CREDENTIAL_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private void renderCredentialConfirm(Inventory inventory, SearchResult result, String action, String pendingValue) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        UUID targetUuid = targetUuid(result, status);
+        String actionLabel = credentialActionLabel(action, status);
+
+        inventory.setItem(CREDENTIAL_CONFIRM_SUMMARY_SLOT, authStatusItem("credential-info-material", Material.BOOK,
+                "messages.player-search-credential-confirm-summary-name", Map.of(
+                        "player", result.name(),
+                        "uuid", targetUuid == null ? "-" : targetUuid.toString(),
+                        "action", actionLabel
+                ), List.of(
+                        "messages.player-search-credential-confirm-target",
+                        "messages.player-search-credential-confirm-uuid",
+                        "messages.player-search-credential-confirm-action",
+                        ACTION_RESET_PIN.equals(action)
+                                ? "messages.player-search-credential-confirm-reset-pin-warning"
+                                : "messages.player-search-credential-confirm-secret-hidden"
+                )));
+        inventory.setItem(CREDENTIAL_CONFIRM_CANCEL_SLOT, controlItem("credential-cancel-material", Material.RED_DYE,
+                "messages.player-search-credential-cancel-name", "messages.player-search-credential-cancel-lore"));
+        inventory.setItem(CREDENTIAL_CONFIRM_ACCEPT_SLOT, controlItem("credential-confirm-material", Material.LIME_DYE,
+                "messages.player-search-credential-confirm-name", "messages.player-search-credential-confirm-lore"));
+        inventory.setItem(CREDENTIAL_CONFIRM_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(CREDENTIAL_CONFIRM_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(CREDENTIAL_CONFIRM_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
     private List<SearchResult> search(String query) {
         String normalized = query.toLowerCase(Locale.ROOT);
         LinkedHashMap<String, SearchResult> results = new LinkedHashMap<>();
@@ -955,6 +1217,171 @@ public final class PlayerSearchGui implements Listener {
         }
     }
 
+    private void startCredentialInput(Player player, SearchHolder holder, SearchResult result, String action) {
+        if (plugin.getChatInputManager().hasSession(player)) {
+            sendGuiMessage(player, "messages.chat-input-already-active", true);
+            return;
+        }
+
+        player.closeInventory();
+        Set<String> cancelWords = new HashSet<>(plugin.getGuiConfig().getStringList(
+                "admin-control-center.player-search.chat-input.cancel-words"));
+        String prompt = ACTION_SET_PIN.equals(action)
+                ? "messages.player-search-credential-pin-prompt"
+                : "messages.player-search-credential-password-prompt";
+        plugin.getChatInputManager().start(player, new ChatInputManager.ChatInputOptions(
+                () -> {
+                    plugin.sendMessage(player, prompt, true,
+                            Map.of("player", result.name()));
+                    plugin.sendMessage(player, "messages.player-search-credential-input-controls", true);
+                },
+                cancelWords,
+                Math.max(0, plugin.getGuiConfig().getInt(
+                        "admin-control-center.player-search.chat-input.clear-chat-lines", 40)),
+                Math.max(0, plugin.getGuiConfig().getInt(
+                        "admin-control-center.player-search.chat-input.timeout-seconds", 45)),
+                plugin.getGuiConfig().getBoolean(
+                        "admin-control-center.player-search.chat-input.hide-incoming-chat", true),
+                plugin.getGuiConfig().getBoolean(
+                        "admin-control-center.player-search.chat-input.block-commands", true),
+                "messages.player-search-credential-input-timeout",
+                "messages.chat-input-command-blocked",
+                input -> {
+                    plugin.getChatInputManager().complete(player);
+                    handleCredentialInput(player, holder, result, action, input);
+                },
+                () -> openCredentialActions(player, holder.query(), holder.page(), result),
+                () -> openCredentialActions(player, holder.query(), holder.page(), result)
+        ));
+    }
+
+    private void handleCredentialInput(Player player, SearchHolder holder, SearchResult result,
+                                       String action, String input) {
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (!status.found() || status.uuid() == null) {
+            plugin.sendMessage(player, "messages.player-search-credential-account-missing", true,
+                    Map.of("player", result.name()));
+            openCredentialActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        if (ACTION_CHANGE_PASSWORD.equals(action)) {
+            AethelGuard.PasswordPolicyResult policy = plugin.validatePasswordPolicy(input, status.username());
+            if (!policy.valid()) {
+                plugin.sendMessage(player, policy.messagePath(), true, policy.placeholders());
+                openCredentialActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            openCredentialConfirm(player, holder.query(), holder.page(), result, action, input);
+            return;
+        }
+
+        if (ACTION_SET_PIN.equals(action)) {
+            AethelGuard.PinPolicyResult policy = plugin.validatePinPolicy(input);
+            if (!policy.valid()) {
+                plugin.sendMessage(player, policy.messagePath(), true, policy.placeholders());
+                openCredentialActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            openCredentialConfirm(player, holder.query(), holder.page(), result, action, input);
+        }
+    }
+
+    private void executeCredentialAction(Player player, SearchHolder holder, SearchResult result) {
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (!status.found() || status.uuid() == null) {
+            sendGuiMessage(player, "messages.player-search-credential-account-missing", true,
+                    Map.of("player", result.name()));
+            openCredentialActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        String action = holder.action();
+        if (ACTION_CHANGE_PASSWORD.equals(action)) {
+            String password = holder.pendingValue() == null ? "" : holder.pendingValue();
+            AethelGuard.PasswordPolicyResult policy = plugin.validatePasswordPolicy(password, status.username());
+            if (!policy.valid()) {
+                sendGuiMessage(player, policy.messagePath(), true, policy.placeholders());
+                openCredentialActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            if (plugin.updateAccountPassword(status.uuid(), BCrypt.hashpw(password, BCrypt.gensalt()))) {
+                plugin.getWrongPasswordAttempts().remove(status.uuid());
+                sendGuiMessage(player, "messages.player-search-credential-password-success", true,
+                        Map.of("player", status.username()));
+                plugin.logInfo(
+                        player.getName() + ", " + status.username() + " hesabının şifresini GUI üzerinden değiştirdi.",
+                        player.getName() + " changed password for " + status.username() + " from the GUI."
+                );
+            } else {
+                sendGuiMessage(player, "messages.player-search-credential-password-failed", true,
+                        Map.of("player", status.username()));
+            }
+            openCredentialActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        if (ACTION_SET_PIN.equals(action)) {
+            String pin = holder.pendingValue() == null ? "" : holder.pendingValue();
+            AethelGuard.PinPolicyResult policy = plugin.validatePinPolicy(pin);
+            if (!policy.valid()) {
+                sendGuiMessage(player, policy.messagePath(), true, policy.placeholders());
+                openCredentialActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            if (plugin.updateAccountPin(status.uuid(), BCrypt.hashpw(pin, BCrypt.gensalt()))) {
+                plugin.getWrongPinAttempts().remove(status.uuid());
+                sendGuiMessage(player, "messages.player-search-credential-pin-success", true,
+                        Map.of("player", status.username()));
+                plugin.logInfo(
+                        player.getName() + ", " + status.username() + " hesabının PIN kodunu GUI üzerinden ayarladı.",
+                        player.getName() + " set PIN for " + status.username() + " from the GUI."
+                );
+            } else {
+                sendGuiMessage(player, "messages.player-search-credential-pin-failed", true,
+                        Map.of("player", status.username()));
+            }
+            openCredentialActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        if (ACTION_RESET_PIN.equals(action)) {
+            if (!status.pinSet()) {
+                sendGuiMessage(player, "messages.player-search-credential-pin-not-set", true,
+                        Map.of("player", status.username()));
+                openCredentialActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            if (status.authMode().equalsIgnoreCase("PIN") && !status.passwordUsable()) {
+                sendGuiMessage(player, "messages.player-search-credential-reset-pin-password-missing", true,
+                        Map.of("player", status.username()));
+                openCredentialActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            boolean updated = plugin.updateAccountPin(status.uuid(), null);
+            if (updated && status.authMode().equalsIgnoreCase("PIN")) {
+                updated = plugin.setAuthMode(status.uuid(), "PASSWORD");
+            }
+            Player target = plugin.getServer().getPlayer(status.uuid());
+            if (target != null) {
+                plugin.closePinGui(target);
+            }
+            if (updated) {
+                plugin.getWrongPinAttempts().remove(status.uuid());
+                sendGuiMessage(player, "messages.player-search-credential-reset-pin-success", true,
+                        Map.of("player", status.username()));
+                plugin.logInfo(
+                        player.getName() + ", " + status.username() + " hesabının PIN kodunu GUI üzerinden sıfırladı.",
+                        player.getName() + " reset PIN for " + status.username() + " from the GUI."
+                );
+            } else {
+                sendGuiMessage(player, "messages.player-search-credential-reset-pin-failed", true,
+                        Map.of("player", status.username()));
+            }
+            openCredentialActions(player, holder.query(), holder.page(), result);
+        }
+    }
+
     private UUID targetUuid(SearchResult result, AccountStatus status) {
         return status.uuid() == null ? result.uuid() : status.uuid();
     }
@@ -965,6 +1392,20 @@ public final class PlayerSearchGui implements Listener {
         if (target != null && target.isOnline()) return target;
         target = Bukkit.getPlayerExact(result.name());
         return target != null && target.isOnline() ? target : null;
+    }
+
+    private String credentialActionLabel(String action, AccountStatus status) {
+        String path;
+        if (ACTION_SET_PIN.equals(action)) {
+            path = "messages.player-search-credential-set-pin-name";
+        } else if (ACTION_RESET_PIN.equals(action)) {
+            path = "messages.player-search-credential-reset-pin-name";
+        } else if (status.passwordUsable()) {
+            path = "messages.player-search-credential-change-password-name";
+        } else {
+            path = "messages.player-search-credential-create-password-name";
+        }
+        return plugin.getFormattedMessageString(path, false);
     }
 
     private boolean canOpen(Player player) {
@@ -1274,10 +1715,13 @@ public final class PlayerSearchGui implements Listener {
         SELECTED,
         AUTH_STATUS,
         SESSION_ACTIONS,
-        SESSION_CONFIRM
+        SESSION_CONFIRM,
+        CREDENTIAL_ACTIONS,
+        CREDENTIAL_CONFIRM
     }
 
-    private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey, String action)
+    private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey,
+                                String action, String pendingValue)
             implements InventoryHolder {
         @Override
         public Inventory getInventory() {
