@@ -75,7 +75,9 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
 - `v0.2.3.0` Player auth status view: kodlama tamamlandı; Player Search üzerinden
   seçilen oyuncu için login, password/auth mode, PIN, 2FA, recovery, session ve
   aktivite durumlarını gösteren salt okunur GUI eklendi. Manuel oyun içi GUI testi önerilir.
-- `v0.2.4.0` Session admin actions: session silme ve oyuncuyu unlogin yapma.
+- `v0.2.4.0` Session admin actions: kodlama tamamlandı; Player Search üzerinden
+  seçilen oyuncu için session yönetim GUI'si, session silme, online oyuncuyu unlogin
+  yapma ve iki işlem için güvenli onay ekranı eklendi. Manuel oyun içi GUI testi önerilir.
 - `v0.2.5.0` Credential reset actions: şifre ve PIN resetleme.
 - `v0.2.6.0` Security reset actions: 2FA ve security question resetleme.
 - `v0.2.7.0` Account unregister action: hesap unregister akışı ve onay güvenliği.

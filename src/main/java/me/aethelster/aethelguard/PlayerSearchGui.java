@@ -78,6 +78,29 @@ public final class PlayerSearchGui implements Listener {
     private static final int AUTH_STATUS_REFRESH_SLOT = 40;
     private static final int AUTH_STATUS_CLOSE_SLOT = 44;
 
+    private static final int SESSION_ACTIONS_SIZE = 45;
+    private static final int SESSION_ACTION_PLAYER_SLOT = 4;
+    private static final int SESSION_ACTION_SYSTEM_SLOT = 11;
+    private static final int SESSION_ACTION_ACTIVE_SLOT = 13;
+    private static final int SESSION_ACTION_TARGET_SLOT = 15;
+    private static final int SESSION_ACTION_CLEAR_SLOT = 20;
+    private static final int SESSION_ACTION_INFO_SLOT = 22;
+    private static final int SESSION_ACTION_FORCE_SLOT = 24;
+    private static final int SESSION_ACTION_BACK_SLOT = 36;
+    private static final int SESSION_ACTION_REFRESH_SLOT = 40;
+    private static final int SESSION_ACTION_CLOSE_SLOT = 44;
+
+    private static final int SESSION_CONFIRM_SIZE = 45;
+    private static final int SESSION_CONFIRM_SUMMARY_SLOT = 4;
+    private static final int SESSION_CONFIRM_CANCEL_SLOT = 20;
+    private static final int SESSION_CONFIRM_ACCEPT_SLOT = 24;
+    private static final int SESSION_CONFIRM_BACK_SLOT = 36;
+    private static final int SESSION_CONFIRM_REFRESH_SLOT = 40;
+    private static final int SESSION_CONFIRM_CLOSE_SLOT = 44;
+
+    private static final String ACTION_CLEAR_SESSION = "clear-session";
+    private static final String ACTION_FORCE_UNLOGIN = "force-unlogin";
+
     private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;
     private final AdminControlCenterGui controlCenterGui;
@@ -123,6 +146,8 @@ public final class PlayerSearchGui implements Listener {
             case RESULTS -> handleResultsClick(player, holder, slot);
             case SELECTED -> handleSelectedClick(player, holder, slot);
             case AUTH_STATUS -> handleAuthStatusClick(player, holder, slot);
+            case SESSION_ACTIONS -> handleSessionActionsClick(player, holder, slot);
+            case SESSION_CONFIRM -> handleSessionConfirmClick(player, holder, slot);
         }
     }
 
@@ -265,13 +290,113 @@ public final class PlayerSearchGui implements Listener {
                 }
                 openAuthStatus(player, holder.query(), holder.page(), result);
             }
-            case SELECTED_SESSION_SLOT -> comingSoon(player, "v0.2.4-runic");
+            case SELECTED_SESSION_SLOT -> {
+                SearchResult result = resolveSelected(holder);
+                if (result == null) {
+                    sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                    openKeyboard(player, holder.query());
+                    return;
+                }
+                openSessionActions(player, holder.query(), holder.page(), result);
+            }
             case SELECTED_CREDENTIALS_SLOT -> comingSoon(player, "v0.2.5-runic");
             case SELECTED_SECURITY_SLOT -> comingSoon(player, "v0.2.6-runic");
             case SELECTED_UNREGISTER_SLOT -> comingSoon(player, "v0.2.7-runic");
             case SELECTED_LINKED_SLOT -> comingSoon(player, "v0.2.8-runic");
             case SELECTED_DIAGNOSTICS_SLOT -> comingSoon(player, "v0.2.9-runic");
             default -> { }
+        }
+    }
+
+    private void handleSessionActionsClick(Player player, SearchHolder holder, int slot) {
+        if (slot == SESSION_ACTION_BACK_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSelected(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == SESSION_ACTION_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == SESSION_ACTION_REFRESH_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSessionActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (slot == SESSION_ACTION_CLEAR_SLOT) {
+            UUID targetUuid = targetUuid(result, status);
+            if (targetUuid == null) {
+                sendGuiMessage(player, "messages.player-search-session-no-uuid", true);
+                return;
+            }
+            if (!plugin.hasActiveAuthSession(targetUuid)) {
+                sendGuiMessage(player, "messages.player-search-session-no-active", true,
+                        Map.of("player", result.name()));
+                openSessionActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            openSessionConfirm(player, holder.query(), holder.page(), result, ACTION_CLEAR_SESSION);
+            return;
+        }
+        if (slot == SESSION_ACTION_FORCE_SLOT) {
+            Player target = onlineTarget(result, status);
+            if (target == null) {
+                sendGuiMessage(player, "messages.player-search-session-force-offline", true,
+                        Map.of("player", result.name()));
+                openSessionActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            if (!plugin.isAuthenticated(target)) {
+                sendGuiMessage(player, "messages.player-search-session-force-not-authenticated", true,
+                        Map.of("player", target.getName()));
+                openSessionActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            openSessionConfirm(player, holder.query(), holder.page(), result, ACTION_FORCE_UNLOGIN);
+        }
+    }
+
+    private void handleSessionConfirmClick(Player player, SearchHolder holder, int slot) {
+        if (slot == SESSION_CONFIRM_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+
+        if (slot == SESSION_CONFIRM_BACK_SLOT || slot == SESSION_CONFIRM_CANCEL_SLOT) {
+            openSessionActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == SESSION_CONFIRM_REFRESH_SLOT) {
+            openSessionConfirm(player, holder.query(), holder.page(), result, holder.action());
+            return;
+        }
+        if (slot == SESSION_CONFIRM_ACCEPT_SLOT) {
+            executeSessionAction(player, holder, result);
         }
     }
 
@@ -305,7 +430,7 @@ public final class PlayerSearchGui implements Listener {
         if (!canOpen(player)) return;
         String safeQuery = normalizeQuery(query);
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.KEYBOARD, safeQuery, 0, null),
+                new SearchHolder(player.getUniqueId(), Screen.KEYBOARD, safeQuery, 0, null, null),
                 KEYBOARD_SIZE,
                 message("messages.player-search-keyboard-title")
         );
@@ -332,7 +457,7 @@ public final class PlayerSearchGui implements Listener {
         int maxPage = Math.max(0, (results.size() - 1) / resultsPageSize());
         int safePage = Math.max(0, Math.min(page, maxPage));
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.RESULTS, safeQuery, safePage, null),
+                new SearchHolder(player.getUniqueId(), Screen.RESULTS, safeQuery, safePage, null, null),
                 PAGE_SIZE,
                 message("messages.player-search-results-title")
         );
@@ -343,7 +468,7 @@ public final class PlayerSearchGui implements Listener {
 
     private void openSelected(Player player, String query, int page, SearchResult result) {
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.SELECTED, normalizeQuery(query), page, result.key()),
+                new SearchHolder(player.getUniqueId(), Screen.SELECTED, normalizeQuery(query), page, result.key(), null),
                 SELECTED_SIZE,
                 message("messages.player-search-selected-title")
         );
@@ -354,11 +479,33 @@ public final class PlayerSearchGui implements Listener {
 
     private void openAuthStatus(Player player, String query, int page, SearchResult result) {
         Inventory inventory = Bukkit.createInventory(
-                new SearchHolder(player.getUniqueId(), Screen.AUTH_STATUS, normalizeQuery(query), page, result.key()),
+                new SearchHolder(player.getUniqueId(), Screen.AUTH_STATUS, normalizeQuery(query), page, result.key(), null),
                 AUTH_STATUS_SIZE,
                 message("messages.player-search-auth-status-title")
         );
         renderAuthStatus(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openSessionActions(Player player, String query, int page, SearchResult result) {
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.SESSION_ACTIONS, normalizeQuery(query), page, result.key(), null),
+                SESSION_ACTIONS_SIZE,
+                message("messages.player-search-session-title")
+        );
+        renderSessionActions(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openSessionConfirm(Player player, String query, int page, SearchResult result, String action) {
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.SESSION_CONFIRM, normalizeQuery(query), page, result.key(), action),
+                SESSION_CONFIRM_SIZE,
+                message("messages.player-search-session-confirm-title")
+        );
+        renderSessionConfirm(inventory, result, action);
         handoff(player);
         player.openInventory(inventory);
     }
@@ -447,8 +594,11 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-selected-auth-name",
                 List.of(line("messages.player-search-selected-auth-lore", Map.of()))
         ));
-        inventory.setItem(SELECTED_SESSION_SLOT, featureItem("session-material", Material.CLOCK,
-                "messages.player-search-selected-session-name", "messages.player-search-selected-session-lore", "v0.2.4-runic"));
+        inventory.setItem(SELECTED_SESSION_SLOT, item(
+                material("player-search.items.session-material", Material.CLOCK),
+                "messages.player-search-selected-session-name",
+                List.of(line("messages.player-search-selected-session-lore", Map.of()))
+        ));
         inventory.setItem(SELECTED_CREDENTIALS_SLOT, featureItem("credentials-material", Material.NAME_TAG,
                 "messages.player-search-selected-credentials-name", "messages.player-search-selected-credentials-lore", "v0.2.5-runic"));
         inventory.setItem(SELECTED_SECURITY_SLOT, featureItem("security-material", Material.ENDER_EYE,
@@ -562,6 +712,125 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-close-name", "messages.player-search-close-lore"));
     }
 
+    private void renderSessionActions(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        UUID targetUuid = targetUuid(result, status);
+        Map<UUID, String[]> sessions = plugin.getAuthSessionSummaries();
+        String[] session = targetUuid == null ? null : sessions.get(targetUuid);
+        boolean activeSession = session != null;
+        Player target = onlineTarget(result, status);
+        boolean online = target != null || result.online();
+        boolean authenticated = target != null && plugin.isAuthenticated(target);
+
+        inventory.setItem(SESSION_ACTION_PLAYER_SLOT, selectedPlayerItem(result));
+        inventory.setItem(SESSION_ACTION_SYSTEM_SLOT, authStatusItem("session-system-material", Material.CLOCK,
+                "messages.player-search-session-system-name", Map.of(
+                        "system_status", state(plugin.getConfig().getBoolean("auth-settings.sessions.enabled", true)),
+                        "duration", String.valueOf(plugin.getConfig().getLong("auth-settings.sessions.duration-minutes", 10L)),
+                        "match_ip", state(plugin.getConfig().getBoolean("auth-settings.sessions.match-ip", true)),
+                        "active_count", String.valueOf(sessions.size())
+                ), List.of(
+                        "messages.player-search-session-system-enabled",
+                        "messages.player-search-session-system-duration",
+                        "messages.player-search-session-system-match-ip",
+                        "messages.player-search-session-system-active-count"
+                )));
+        inventory.setItem(SESSION_ACTION_ACTIVE_SLOT, authStatusItem(
+                activeSession ? "session-active-material" : "session-inactive-material",
+                activeSession ? Material.ENDER_EYE : Material.ENDER_PEARL,
+                "messages.player-search-session-active-name", Map.of(
+                        "active_session", state(activeSession),
+                        "remaining", targetUuid == null ? "-" : plugin.getAuthSessionRemaining(targetUuid),
+                        "ip", session == null ? "-" : session[0],
+                        "expires", session == null ? "-" : session[1]
+                ), List.of(
+                        "messages.player-search-session-active-status",
+                        "messages.player-search-session-active-remaining",
+                        "messages.player-search-session-active-ip",
+                        "messages.player-search-session-active-expires"
+                )));
+        inventory.setItem(SESSION_ACTION_TARGET_SLOT, authStatusItem("session-target-material", Material.PLAYER_HEAD,
+                "messages.player-search-session-target-name", Map.of(
+                        "online", state(online),
+                        "authenticated", state(authenticated),
+                        "waiting_auth", state(status.waitingAuth()),
+                        "auto_login", state(status.autoLoginEnabled()),
+                        "registered", state(status.found())
+                ), List.of(
+                        "messages.player-search-session-target-online",
+                        "messages.player-search-session-target-authenticated",
+                        "messages.player-search-session-target-waiting",
+                        "messages.player-search-session-target-auto-login",
+                        "messages.player-search-session-target-registered"
+                )));
+        inventory.setItem(SESSION_ACTION_CLEAR_SLOT, authStatusItem("session-clear-material", Material.REDSTONE,
+                "messages.player-search-session-clear-name", Map.of(
+                        "active_session", state(activeSession)
+                ), List.of(
+                        "messages.player-search-session-clear-status",
+                        "messages.player-search-session-clear-lore",
+                        "messages.player-search-session-confirm-required"
+                )));
+        inventory.setItem(SESSION_ACTION_INFO_SLOT, authStatusItem("session-info-material", Material.BOOK,
+                "messages.player-search-session-info-name", Map.of(), List.of(
+                        "messages.player-search-session-info-clear",
+                        "messages.player-search-session-info-force",
+                        "messages.player-search-session-info-safe"
+                )));
+        inventory.setItem(SESSION_ACTION_FORCE_SLOT, authStatusItem("session-unlogin-material", Material.CRIMSON_DOOR,
+                "messages.player-search-session-force-name", Map.of(
+                        "online", state(target != null),
+                        "authenticated", state(authenticated)
+                ), List.of(
+                        "messages.player-search-session-force-online",
+                        "messages.player-search-session-force-authenticated",
+                        "messages.player-search-session-force-lore",
+                        "messages.player-search-session-confirm-required"
+                )));
+        inventory.setItem(SESSION_ACTION_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(SESSION_ACTION_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(SESSION_ACTION_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private void renderSessionConfirm(Inventory inventory, SearchResult result, String action) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        UUID targetUuid = targetUuid(result, status);
+        boolean clearSession = ACTION_CLEAR_SESSION.equals(action);
+        String actionLabel = plugin.getFormattedMessageString(
+                clearSession ? "messages.player-search-session-clear-name" : "messages.player-search-session-force-name",
+                false
+        );
+
+        inventory.setItem(SESSION_CONFIRM_SUMMARY_SLOT, authStatusItem("session-info-material", Material.BOOK,
+                "messages.player-search-session-confirm-summary-name", Map.of(
+                        "player", result.name(),
+                        "uuid", targetUuid == null ? "-" : targetUuid.toString(),
+                        "action", actionLabel
+                ), List.of(
+                        "messages.player-search-session-confirm-target",
+                        "messages.player-search-session-confirm-uuid",
+                        "messages.player-search-session-confirm-action",
+                        clearSession
+                                ? "messages.player-search-session-confirm-clear-warning"
+                                : "messages.player-search-session-confirm-force-warning"
+                )));
+        inventory.setItem(SESSION_CONFIRM_CANCEL_SLOT, controlItem("session-cancel-material", Material.RED_DYE,
+                "messages.player-search-session-cancel-name", "messages.player-search-session-cancel-lore"));
+        inventory.setItem(SESSION_CONFIRM_ACCEPT_SLOT, controlItem("session-confirm-material", Material.LIME_DYE,
+                "messages.player-search-session-confirm-name", "messages.player-search-session-confirm-lore"));
+        inventory.setItem(SESSION_CONFIRM_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(SESSION_CONFIRM_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(SESSION_CONFIRM_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
     private List<SearchResult> search(String query) {
         String normalized = query.toLowerCase(Locale.ROOT);
         LinkedHashMap<String, SearchResult> results = new LinkedHashMap<>();
@@ -629,6 +898,73 @@ public final class PlayerSearchGui implements Listener {
             if (result.key().equals(holder.targetKey())) return result;
         }
         return null;
+    }
+
+    private void executeSessionAction(Player player, SearchHolder holder, SearchResult result) {
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        if (ACTION_CLEAR_SESSION.equals(holder.action())) {
+            UUID targetUuid = targetUuid(result, status);
+            if (targetUuid == null) {
+                sendGuiMessage(player, "messages.player-search-session-no-uuid", true);
+            } else if (plugin.clearAuthSession(targetUuid)) {
+                sendGuiMessage(player, "messages.player-search-session-clear-success", true,
+                        Map.of("player", result.name()));
+                if (plugin.getConfig().getBoolean("console-logging.log-auth-state-changes", true)) {
+                    plugin.logInfo(
+                            player.getName() + ", " + result.name() + " oyuncusunun auth session kaydını sildi.",
+                            player.getName() + " cleared " + result.name() + "'s auth session from the GUI."
+                    );
+                }
+            } else {
+                sendGuiMessage(player, "messages.player-search-session-no-active", true,
+                        Map.of("player", result.name()));
+            }
+            openSessionActions(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        if (ACTION_FORCE_UNLOGIN.equals(holder.action())) {
+            Player target = onlineTarget(result, status);
+            if (target == null) {
+                sendGuiMessage(player, "messages.player-search-session-force-offline", true,
+                        Map.of("player", result.name()));
+                openSessionActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            if (!plugin.isAuthenticated(target)) {
+                sendGuiMessage(player, "messages.player-search-session-force-not-authenticated", true,
+                        Map.of("player", target.getName()));
+                openSessionActions(player, holder.query(), holder.page(), result);
+                return;
+            }
+            plugin.forceUnlogin(target);
+            sendGuiMessage(player, "messages.player-search-session-force-success", true,
+                    Map.of("player", target.getName()));
+            if (plugin.getConfig().getBoolean("console-logging.log-auth-state-changes", true)) {
+                plugin.logInfo(
+                        player.getName() + ", " + target.getName() + " oyuncusunu GUI üzerinden tekrar giriş ekranına gönderdi.",
+                        player.getName() + " forced " + target.getName() + " back to authentication from the GUI."
+                );
+            }
+            if (target.getUniqueId().equals(player.getUniqueId())) {
+                player.closeInventory();
+                return;
+            }
+            SearchResult refreshed = resolveSelected(holder);
+            openSessionActions(player, holder.query(), holder.page(), refreshed == null ? result : refreshed);
+        }
+    }
+
+    private UUID targetUuid(SearchResult result, AccountStatus status) {
+        return status.uuid() == null ? result.uuid() : status.uuid();
+    }
+
+    private Player onlineTarget(SearchResult result, AccountStatus status) {
+        UUID targetUuid = targetUuid(result, status);
+        Player target = targetUuid == null ? null : Bukkit.getPlayer(targetUuid);
+        if (target != null && target.isOnline()) return target;
+        target = Bukkit.getPlayerExact(result.name());
+        return target != null && target.isOnline() ? target : null;
     }
 
     private boolean canOpen(Player player) {
@@ -936,10 +1272,12 @@ public final class PlayerSearchGui implements Listener {
         KEYBOARD,
         RESULTS,
         SELECTED,
-        AUTH_STATUS
+        AUTH_STATUS,
+        SESSION_ACTIONS,
+        SESSION_CONFIRM
     }
 
-    private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey)
+    private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey, String action)
             implements InventoryHolder {
         @Override
         public Inventory getInventory() {
