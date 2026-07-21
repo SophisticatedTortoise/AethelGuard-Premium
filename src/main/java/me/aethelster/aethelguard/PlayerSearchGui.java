@@ -65,6 +65,19 @@ public final class PlayerSearchGui implements Listener {
     private static final int SELECTED_REFRESH_SLOT = 40;
     private static final int SELECTED_CLOSE_SLOT = 44;
 
+    private static final int AUTH_STATUS_SIZE = 45;
+    private static final int AUTH_STATUS_PLAYER_SLOT = 4;
+    private static final int AUTH_STATUS_LOGIN_SLOT = 10;
+    private static final int AUTH_STATUS_PASSWORD_SLOT = 12;
+    private static final int AUTH_STATUS_PIN_SLOT = 14;
+    private static final int AUTH_STATUS_TWO_FACTOR_SLOT = 16;
+    private static final int AUTH_STATUS_RECOVERY_SLOT = 20;
+    private static final int AUTH_STATUS_SESSION_SLOT = 22;
+    private static final int AUTH_STATUS_ACTIVITY_SLOT = 24;
+    private static final int AUTH_STATUS_BACK_SLOT = 36;
+    private static final int AUTH_STATUS_REFRESH_SLOT = 40;
+    private static final int AUTH_STATUS_CLOSE_SLOT = 44;
+
     private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;
     private final AdminControlCenterGui controlCenterGui;
@@ -109,6 +122,7 @@ public final class PlayerSearchGui implements Listener {
             case KEYBOARD -> handleKeyboardClick(player, holder, slot);
             case RESULTS -> handleResultsClick(player, holder, slot);
             case SELECTED -> handleSelectedClick(player, holder, slot);
+            case AUTH_STATUS -> handleAuthStatusClick(player, holder, slot);
         }
     }
 
@@ -242,7 +256,15 @@ public final class PlayerSearchGui implements Listener {
             return;
         }
         switch (slot) {
-            case SELECTED_AUTH_STATUS_SLOT -> comingSoon(player, "v0.2.3-runic");
+            case SELECTED_AUTH_STATUS_SLOT -> {
+                SearchResult result = resolveSelected(holder);
+                if (result == null) {
+                    sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                    openKeyboard(player, holder.query());
+                    return;
+                }
+                openAuthStatus(player, holder.query(), holder.page(), result);
+            }
             case SELECTED_SESSION_SLOT -> comingSoon(player, "v0.2.4-runic");
             case SELECTED_CREDENTIALS_SLOT -> comingSoon(player, "v0.2.5-runic");
             case SELECTED_SECURITY_SLOT -> comingSoon(player, "v0.2.6-runic");
@@ -250,6 +272,32 @@ public final class PlayerSearchGui implements Listener {
             case SELECTED_LINKED_SLOT -> comingSoon(player, "v0.2.8-runic");
             case SELECTED_DIAGNOSTICS_SLOT -> comingSoon(player, "v0.2.9-runic");
             default -> { }
+        }
+    }
+
+    private void handleAuthStatusClick(Player player, SearchHolder holder, int slot) {
+        if (slot == AUTH_STATUS_BACK_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSelected(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == AUTH_STATUS_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == AUTH_STATUS_REFRESH_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openAuthStatus(player, holder.query(), holder.page(), result);
         }
     }
 
@@ -300,6 +348,17 @@ public final class PlayerSearchGui implements Listener {
                 message("messages.player-search-selected-title")
         );
         renderSelected(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openAuthStatus(Player player, String query, int page, SearchResult result) {
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.AUTH_STATUS, normalizeQuery(query), page, result.key()),
+                AUTH_STATUS_SIZE,
+                message("messages.player-search-auth-status-title")
+        );
+        renderAuthStatus(inventory, result);
         handoff(player);
         player.openInventory(inventory);
     }
@@ -383,8 +442,11 @@ public final class PlayerSearchGui implements Listener {
     private void renderSelected(Inventory inventory, SearchResult result) {
         fill(inventory);
         inventory.setItem(SELECTED_PLAYER_SLOT, selectedPlayerItem(result));
-        inventory.setItem(SELECTED_AUTH_STATUS_SLOT, featureItem("auth-status-material", Material.SHIELD,
-                "messages.player-search-selected-auth-name", "messages.player-search-selected-auth-lore", "v0.2.3-runic"));
+        inventory.setItem(SELECTED_AUTH_STATUS_SLOT, item(
+                material("player-search.items.auth-status-material", Material.SHIELD),
+                "messages.player-search-selected-auth-name",
+                List.of(line("messages.player-search-selected-auth-lore", Map.of()))
+        ));
         inventory.setItem(SELECTED_SESSION_SLOT, featureItem("session-material", Material.CLOCK,
                 "messages.player-search-selected-session-name", "messages.player-search-selected-session-lore", "v0.2.4-runic"));
         inventory.setItem(SELECTED_CREDENTIALS_SLOT, featureItem("credentials-material", Material.NAME_TAG,
@@ -402,6 +464,101 @@ public final class PlayerSearchGui implements Listener {
         inventory.setItem(SELECTED_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
                 "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
         inventory.setItem(SELECTED_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private void renderAuthStatus(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        inventory.setItem(AUTH_STATUS_PLAYER_SLOT, authOverviewItem(result, status));
+        inventory.setItem(AUTH_STATUS_LOGIN_SLOT, authStatusItem("auth-login-material", Material.LIME_DYE,
+                "messages.player-search-auth-login-name", Map.of(
+                        "registered", state(status.found()),
+                        "online", state(result.online()),
+                        "authenticated", state(status.authenticated()),
+                        "waiting_auth", state(status.waitingAuth()),
+                        "temporary_lockout", state(status.temporaryLockout()),
+                        "lockout_remaining", status.temporaryLockoutRemaining()
+                ), List.of(
+                        "messages.player-search-auth-login-registered",
+                        "messages.player-search-auth-login-online",
+                        "messages.player-search-auth-login-authenticated",
+                        "messages.player-search-auth-login-waiting",
+                        "messages.player-search-auth-login-lockout",
+                        "messages.player-search-auth-login-lockout-remaining"
+                )));
+        inventory.setItem(AUTH_STATUS_PASSWORD_SLOT, authStatusItem("auth-password-material", Material.NAME_TAG,
+                "messages.player-search-auth-password-name", Map.of(
+                        "auth_mode", status.authMode(),
+                        "password_usable", state(status.passwordUsable())
+                ), List.of(
+                        "messages.player-search-auth-password-mode",
+                        "messages.player-search-auth-password-usable"
+                )));
+        inventory.setItem(AUTH_STATUS_PIN_SLOT, authStatusItem("auth-pin-material", Material.TRIPWIRE_HOOK,
+                "messages.player-search-auth-pin-name", Map.of(
+                        "pin_set", state(status.pinSet()),
+                        "pin_attempts", String.valueOf(status.currentPinAttempts())
+                ), List.of(
+                        "messages.player-search-auth-pin-set",
+                        "messages.player-search-auth-pin-attempts"
+                )));
+        inventory.setItem(AUTH_STATUS_TWO_FACTOR_SLOT, authStatusItem("auth-two-factor-material", Material.ENDER_EYE,
+                "messages.player-search-auth-two-factor-name", Map.of(
+                        "system_status", state(plugin.getConfig().getBoolean("auth-settings.two-factor.enabled", true)),
+                        "account_status", state(status.twoFactorEnabled())
+                ), List.of(
+                        "messages.player-search-auth-two-factor-system",
+                        "messages.player-search-auth-two-factor-account"
+                )));
+        inventory.setItem(AUTH_STATUS_RECOVERY_SLOT, authStatusItem("auth-recovery-material", Material.TOTEM_OF_UNDYING,
+                "messages.player-search-auth-recovery-name", Map.of(
+                        "method", status.recoveryMethod(),
+                        "security_question", state(status.securityQuestionSet()),
+                        "backup_codes", String.valueOf(status.backupCodeCount())
+                ), List.of(
+                        "messages.player-search-auth-recovery-method",
+                        "messages.player-search-auth-recovery-question",
+                        "messages.player-search-auth-recovery-backup"
+                )));
+        inventory.setItem(AUTH_STATUS_SESSION_SLOT, authStatusItem("auth-session-material", Material.CLOCK,
+                "messages.player-search-auth-session-name", Map.of(
+                        "system_status", state(plugin.getConfig().getBoolean("auth-settings.sessions.enabled", true)),
+                        "active_session", state(status.activeSession()),
+                        "auto_login", state(status.autoLoginEnabled()),
+                        "remaining", status.uuid() == null ? "-" : plugin.getAuthSessionRemaining(status.uuid())
+                ), List.of(
+                        "messages.player-search-auth-session-system",
+                        "messages.player-search-auth-session-active",
+                        "messages.player-search-auth-session-auto-login",
+                        "messages.player-search-auth-session-remaining"
+                )));
+        inventory.setItem(AUTH_STATUS_ACTIVITY_SLOT, authStatusItem("auth-activity-material", Material.COMPARATOR,
+                "messages.player-search-auth-activity-name", Map.of(
+                        "created_at", status.createdAt(),
+                        "last_login", status.lastLogin(),
+                        "last_wrong_attempt", status.lastWrongAttempt(),
+                        "last_ip", status.lastIp(),
+                        "last_world", status.lastWorld(),
+                        "last_location", status.lastLocation(),
+                        "login_count", String.valueOf(status.loginCount()),
+                        "wrong_attempts", String.valueOf(status.totalWrongAttempts()),
+                        "current_password_attempts", String.valueOf(status.currentWrongAttempts())
+                ), List.of(
+                        "messages.player-search-auth-activity-created",
+                        "messages.player-search-auth-activity-last-login",
+                        "messages.player-search-auth-activity-last-wrong",
+                        "messages.player-search-auth-activity-last-ip",
+                        "messages.player-search-auth-activity-location",
+                        "messages.player-search-auth-activity-login-count",
+                        "messages.player-search-auth-activity-wrong-count",
+                        "messages.player-search-auth-activity-current-password"
+                )));
+        inventory.setItem(AUTH_STATUS_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(AUTH_STATUS_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(AUTH_STATUS_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
                 "messages.player-search-close-name", "messages.player-search-close-lore"));
     }
 
@@ -589,6 +746,33 @@ public final class PlayerSearchGui implements Listener {
         return item;
     }
 
+    private ItemStack authOverviewItem(SearchResult result, AccountStatus status) {
+        ItemStack item = resultItem(result);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            UUID visibleUuid = status.uuid() == null ? result.uuid() : status.uuid();
+            meta.displayName(line("messages.player-search-auth-overview-name", Map.of("player", result.name())));
+            meta.lore(List.of(
+                    line("messages.player-search-auth-overview-uuid", Map.of(
+                            "uuid", visibleUuid == null ? "-" : visibleUuid.toString())),
+                    line("messages.player-search-auth-overview-storage", Map.of("storage", status.storage())),
+                    line("messages.player-search-auth-overview-source", Map.of("source", result.source())),
+                    line("messages.player-search-auth-overview-note", Map.of())
+            ));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private ItemStack authStatusItem(String materialKey, Material fallback, String namePath,
+                                     Map<String, String> placeholders, List<String> lorePaths) {
+        List<Component> lore = new ArrayList<>();
+        for (String lorePath : lorePaths) {
+            lore.add(line(lorePath, placeholders));
+        }
+        return item(material("player-search.items." + materialKey, fallback), namePath, lore);
+    }
+
     private ItemStack featureItem(String materialKey, Material fallback, String namePath, String lorePath, String version) {
         return item(
                 material("player-search.items." + materialKey, fallback),
@@ -751,7 +935,8 @@ public final class PlayerSearchGui implements Listener {
     private enum Screen {
         KEYBOARD,
         RESULTS,
-        SELECTED
+        SELECTED,
+        AUTH_STATUS
     }
 
     private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey)

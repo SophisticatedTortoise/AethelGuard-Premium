@@ -72,7 +72,9 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
   `fonts.yml` dosyasından kaldırıldı, jar içindeki read-only `builtin-fonts.yml`
   kaynağına taşındı ve custom font template'i tek yönetim dosyası olan `fonts.yml`
   içine alındı.
-- `v0.2.3.0` Player auth status view: login, PIN, 2FA, recovery ve session durumları.
+- `v0.2.3.0` Player auth status view: kodlama tamamlandı; Player Search üzerinden
+  seçilen oyuncu için login, password/auth mode, PIN, 2FA, recovery, session ve
+  aktivite durumlarını gösteren salt okunur GUI eklendi. Manuel oyun içi GUI testi önerilir.
 - `v0.2.4.0` Session admin actions: session silme ve oyuncuyu unlogin yapma.
 - `v0.2.5.0` Credential reset actions: şifre ve PIN resetleme.
 - `v0.2.6.0` Security reset actions: 2FA ve security question resetleme.
