@@ -276,14 +276,11 @@ public class AuthCommand implements CommandExecutor {
             return;
         }
 
-        String wrongMsg = plugin.getFormattedMessageString("messages.wrong-password", true)
-                .replace("{remaining}", String.valueOf(Math.max(0, maxAttempts - attempts)))
-                .replace("{max}", String.valueOf(maxAttempts));
-
         plugin.getServer().getScheduler().runTask(plugin, () ->
-                player.sendMessage(
-                        plugin.getMiniMessage().deserialize(wrongMsg.replace("&", "§"))
-                )
+                plugin.sendMessage(player, "messages.wrong-password", true, Map.of(
+                        "remaining", String.valueOf(Math.max(0, maxAttempts - attempts)),
+                        "max", String.valueOf(maxAttempts)
+                ))
         );
     }
 

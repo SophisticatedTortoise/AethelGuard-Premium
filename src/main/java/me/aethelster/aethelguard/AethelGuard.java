@@ -1847,8 +1847,6 @@ public final class AethelGuard extends JavaPlugin {
 
         for (Map.Entry<String, Object> entry : defaults.entrySet()) {
             if (!getConfig().isSet(entry.getKey())) {
-                logWarning("Ayarlarda eksik bulundu: " + entry.getKey() + ". Varsayılan değer atanıyor.",
-                        "Missing config key: " + entry.getKey() + ". Setting default value.");
                 getConfig().set(entry.getKey(), entry.getValue());
                 addedConfigKeys.add(entry.getKey());
                 changed = true;

@@ -98,6 +98,10 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
 - `v0.2.8.1` Missing setting log controls bugfix: config.yml, gui.yml ve sounds.yml
   eksik ayar ekleme logları için genel aç/kapa ve detay aç/kapa console logging
   keyleri eklendi; detay listesi default olarak kapalı bırakıldı.
+- `v0.2.8.2` Wrong password message/log cleanup bugfix: yanlış şifre mesajında
+  MiniMessage ile legacy prefix karışması yüzünden oluşan task hatası düzeltildi;
+  eksik config keyleri için eski tek-tek warning logu kaldırılıp yeni özet/detay
+  logging sistemine bırakıldı.
 - `v0.2.9.0` Diagnostics from GUI: admin panelden diagnostics ve bildirim merkezi girişi.
 - `v0.3.0.0-aegis` Command Center release gate: bug-check, config, messages, console language ve build release.
 
