@@ -684,6 +684,8 @@ messages:
   player-settings-auth-required: "<red>You must be logged in before opening account security settings."
   player-settings-account-not-found: "<red>Your account data could not be loaded."
   player-settings-inventory-hide-error: "<red>Your inventory could not be secured before opening this GUI. Please try again or notify staff."
+  console-missing-settings-added-summary: "{file} checked, added {count} missing setting(s)."
+  console-missing-settings-added-details: "{file} checked, added {count} missing setting(s): {keys}"
   console-config-layout-corrected-summary: "{file} layout corrected. Affected known setting count: {count}."
   console-config-layout-corrected-details: "{file} layout corrected, moved {count} setting(s) back to the correct section: {keys}"
   console-refresh-feedback-child-toggles-disabled: "Refresh feedback main control is enabled. Forced {count} child GUI toggle(s) to false: {keys}"

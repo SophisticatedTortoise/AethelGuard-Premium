@@ -95,6 +95,9 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
   sinyalleri ve bağlı hesap listesi eklendi. Liste itemlerinden diğer hesapların
   Selected Player ekranına geçiş yapılabilir. Bu sürüm salt-okunur analiz ekranıdır;
   cezai/hesap aksiyonu çalıştırmaz. Manuel oyun içi GUI testi önerilir.
+- `v0.2.8.1` Missing setting log controls bugfix: config.yml, gui.yml ve sounds.yml
+  eksik ayar ekleme logları için genel aç/kapa ve detay aç/kapa console logging
+  keyleri eklendi; detay listesi default olarak kapalı bırakıldı.
 - `v0.2.9.0` Diagnostics from GUI: admin panelden diagnostics ve bildirim merkezi girişi.
 - `v0.3.0.0-aegis` Command Center release gate: bug-check, config, messages, console language ve build release.
 

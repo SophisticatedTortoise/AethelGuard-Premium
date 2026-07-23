@@ -543,6 +543,11 @@ console-logging:
   log-auth-state-changes: true
   # Logs when unauthenticated players try to chat.
   log-blocked-chat-attempts: true
+  # Shows a concise console message when config.yml, gui.yml, or sounds.yml receives missing default settings.
+  log-missing-setting-additions: true
+  # true: includes every added missing setting path in the addition message.
+  # false: shows only the checked file and added setting count.
+  log-missing-setting-addition-details: false
   # Shows a concise console message when config.yml, gui.yml, or sounds.yml layout is corrected.
   log-config-layout-corrections: true
   # true: includes every moved setting path in the correction message.

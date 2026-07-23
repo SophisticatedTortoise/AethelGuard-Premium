@@ -684,6 +684,8 @@ messages:
   player-settings-auth-required: "<red>Hesap güvenliği ayarlarını açmadan önce giriş yapmalısınız."
   player-settings-account-not-found: "<red>Hesap verileriniz yüklenemedi."
   player-settings-inventory-hide-error: "<red>Bu GUI açılmadan önce envanteriniz güvene alınamadı. Tekrar deneyin veya yetkiliye bildirin."
+  console-missing-settings-added-summary: "{file} kontrol edildi, eksik {count} ayar eklendi."
+  console-missing-settings-added-details: "{file} kontrol edildi, eksik {count} ayar eklendi: {keys}"
   console-config-layout-corrected-summary: "{file} düzeni düzeltildi. Düzenlenen bilinen ayar sayısı: {count}."
   console-config-layout-corrected-details: "{file} düzeni düzeltildi, {count} ayar doğru bölümüne taşındı: {keys}"
   console-refresh-feedback-child-toggles-disabled: "Refresh feedback main kontrolü açık. {count} alt GUI anahtarı false yapıldı: {keys}"

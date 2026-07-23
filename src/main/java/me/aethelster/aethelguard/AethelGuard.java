@@ -1264,10 +1264,7 @@ public final class AethelGuard extends JavaPlugin {
             saveGuiConfig();
         }
         if (!addedGuiKeys.isEmpty()) {
-            logConfigInfo(
-                    "GUI ayarlari kontrol edildi, eksik " + addedGuiKeys.size() + " ayar eklendi: " + String.join(", ", addedGuiKeys),
-                    "GUI settings checked, added " + addedGuiKeys.size() + " missing setting(s): " + String.join(", ", addedGuiKeys)
-            );
+            logMissingSettingAdditions("gui.yml", addedGuiKeys);
         }
         if (!disabledRefreshFeedbackKeys.isEmpty()) {
             Map<String, String> placeholders = Map.of(
@@ -1525,10 +1522,7 @@ public final class AethelGuard extends JavaPlugin {
 
         if (changed) {
             saveSoundsConfig();
-            logConfigInfo(
-                    "Ses ayarlari kontrol edildi, eksik " + addedSoundKeys.size() + " ayar eklendi: " + String.join(", ", addedSoundKeys),
-                    "Sound settings checked, added " + addedSoundKeys.size() + " missing setting(s): " + String.join(", ", addedSoundKeys)
-            );
+            logMissingSettingAdditions("sounds.yml", addedSoundKeys);
         }
         syncConfigFileLayout("sounds.yml", getSoundsConfig(), this::reloadSoundsConfig);
     }
@@ -1827,6 +1821,8 @@ public final class AethelGuard extends JavaPlugin {
                 Map.entry("console-logging.log-auth-success", true),
                 Map.entry("console-logging.log-auth-state-changes", true),
                 Map.entry("console-logging.log-blocked-chat-attempts", true),
+                Map.entry("console-logging.log-missing-setting-additions", true),
+                Map.entry("console-logging.log-missing-setting-addition-details", false),
                 Map.entry("console-logging.log-config-layout-corrections", true),
                 Map.entry("console-logging.log-config-layout-correction-details", false),
                 Map.entry("storage.local-users-folder", "users"),
@@ -1938,10 +1934,7 @@ public final class AethelGuard extends JavaPlugin {
 
         if (changed) {
             if (!addedConfigKeys.isEmpty()) {
-                logConfigInfo(
-                        "Config kontrol edildi, eksik " + addedConfigKeys.size() + " ayar eklendi: " + String.join(", ", addedConfigKeys),
-                        "Config checked, added " + addedConfigKeys.size() + " missing setting(s): " + String.join(", ", addedConfigKeys)
-                );
+                logMissingSettingAdditions("config.yml", addedConfigKeys);
             } else {
                 logConfigInfo(
                         "Config kontrol edildi ve gerekli temizlikler uygulandı.",
@@ -2341,6 +2334,28 @@ public final class AethelGuard extends JavaPlugin {
                 "file", fileName,
                 "count", String.valueOf(movedKnownKeys.size()),
                 "keys", String.join(", ", movedKnownKeys)
+        );
+        logConfigInfo(
+                getLocalizedConsoleMessage("tr", messagePath, placeholders),
+                getLocalizedConsoleMessage("en", messagePath, placeholders)
+        );
+    }
+
+    private void logMissingSettingAdditions(String fileName, List<String> addedKeys) {
+        if (addedKeys == null || addedKeys.isEmpty()) return;
+        if (!getConfig().getBoolean("console-logging.log-missing-setting-additions", true)) {
+            return;
+        }
+
+        boolean showDetails = getConfig().getBoolean(
+                "console-logging.log-missing-setting-addition-details", false);
+        String messagePath = showDetails
+                ? "messages.console-missing-settings-added-details"
+                : "messages.console-missing-settings-added-summary";
+        Map<String, String> placeholders = Map.of(
+                "file", fileName,
+                "count", String.valueOf(addedKeys.size()),
+                "keys", String.join(", ", addedKeys)
         );
         logConfigInfo(
                 getLocalizedConsoleMessage("tr", messagePath, placeholders),
