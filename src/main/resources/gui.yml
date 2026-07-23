@@ -313,6 +313,12 @@ admin-control-center:
       unregister-confirm-material: "LIME_DYE"
       unregister-cancel-material: "RED_DYE"
       linked-material: "RECOVERY_COMPASS"
+      linked-ip-material: "COMPASS"
+      linked-summary-material: "WRITABLE_BOOK"
+      linked-risk-material: "REDSTONE_TORCH"
+      linked-list-material: "PLAYER_HEAD"
+      linked-account-material: "PLAYER_HEAD"
+      linked-empty-material: "BARRIER"
       diagnostics-material: "COMPARATOR"
     chat-input:
       enabled: true

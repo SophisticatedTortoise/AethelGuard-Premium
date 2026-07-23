@@ -90,7 +90,11 @@ Yetkililerin auth yönetimini oyun içinden panel ile yapabilmesi.
   birebir oyuncu adı doğrulaması eklendi. Silme işleminde local/MySQL hesap kaydı
   kaldırılır, runtime auth durumları temizlenir ve hedef online ise kicklenir.
   Manuel oyun içi GUI testi önerilir.
-- `v0.2.8.0` IP and linked accounts view: IP bilgisi, bağlı hesaplar ve account linking temeli.
+- `v0.2.8.0` IP and linked accounts view: kodlama tamamlandı; Player Search üzerinden
+  seçilen oyuncu için IP özeti, aynı son IP ile ilişkili hesap sayısı, limit/risk
+  sinyalleri ve bağlı hesap listesi eklendi. Liste itemlerinden diğer hesapların
+  Selected Player ekranına geçiş yapılabilir. Bu sürüm salt-okunur analiz ekranıdır;
+  cezai/hesap aksiyonu çalıştırmaz. Manuel oyun içi GUI testi önerilir.
 - `v0.2.9.0` Diagnostics from GUI: admin panelden diagnostics ve bildirim merkezi girişi.
 - `v0.3.0.0-aegis` Command Center release gate: bug-check, config, messages, console language ve build release.
 

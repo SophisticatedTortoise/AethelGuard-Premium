@@ -171,6 +171,26 @@ public final class PlayerSearchGui implements Listener {
 
     private static final String ACTION_UNREGISTER_ACCOUNT = "unregister-account";
 
+    private static final int LINKED_VIEW_SIZE = 45;
+    private static final int LINKED_PLAYER_SLOT = 4;
+    private static final int LINKED_IP_SLOT = 11;
+    private static final int LINKED_SUMMARY_SLOT = 13;
+    private static final int LINKED_RISK_SLOT = 15;
+    private static final int LINKED_LIST_SLOT = 22;
+    private static final int LINKED_BACK_SLOT = 36;
+    private static final int LINKED_REFRESH_SLOT = 40;
+    private static final int LINKED_CLOSE_SLOT = 44;
+
+    private static final int LINKED_LIST_SIZE = 45;
+    private static final int[] LINKED_ACCOUNT_SLOTS = {
+            0, 1, 2, 3, 4, 5, 6, 7, 8,
+            9, 10, 11, 12, 13, 14, 15, 16, 17,
+            18, 19, 20, 21, 22, 23, 24, 25, 26
+    };
+    private static final int LINKED_LIST_BACK_SLOT = 36;
+    private static final int LINKED_LIST_REFRESH_SLOT = 40;
+    private static final int LINKED_LIST_CLOSE_SLOT = 44;
+
     private final AethelGuard plugin;
     private final PlayerGuiInventoryHandler inventoryHandler;
     private final AdminControlCenterGui controlCenterGui;
@@ -224,6 +244,8 @@ public final class PlayerSearchGui implements Listener {
             case SECURITY_CONFIRM -> handleSecurityConfirmClick(player, holder, slot);
             case UNREGISTER_ACTIONS -> handleUnregisterActionsClick(player, holder, slot);
             case UNREGISTER_CONFIRM -> handleUnregisterConfirmClick(player, holder, slot);
+            case LINKED_VIEW -> handleLinkedViewClick(player, holder, slot);
+            case LINKED_LIST -> handleLinkedListClick(player, holder, slot);
         }
     }
 
@@ -402,10 +424,97 @@ public final class PlayerSearchGui implements Listener {
                 }
                 openUnregisterActions(player, holder.query(), holder.page(), result);
             }
-            case SELECTED_LINKED_SLOT -> comingSoon(player, "v0.2.8-runic");
+            case SELECTED_LINKED_SLOT -> {
+                SearchResult result = resolveSelected(holder);
+                if (result == null) {
+                    sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                    openKeyboard(player, holder.query());
+                    return;
+                }
+                openLinkedView(player, holder.query(), holder.page(), result);
+            }
             case SELECTED_DIAGNOSTICS_SLOT -> comingSoon(player, "v0.2.9-runic");
             default -> { }
         }
+    }
+
+    private void handleLinkedViewClick(Player player, SearchHolder holder, int slot) {
+        if (slot == LINKED_BACK_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openSelected(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == LINKED_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == LINKED_REFRESH_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openLinkedView(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == LINKED_LIST_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openLinkedList(player, holder.query(), holder.page(), result);
+        }
+    }
+
+    private void handleLinkedListClick(Player player, SearchHolder holder, int slot) {
+        if (slot == LINKED_LIST_BACK_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openLinkedView(player, holder.query(), holder.page(), result);
+            return;
+        }
+        if (slot == LINKED_LIST_CLOSE_SLOT) {
+            player.closeInventory();
+            return;
+        }
+        if (slot == LINKED_LIST_REFRESH_SLOT) {
+            SearchResult result = resolveSelected(holder);
+            if (result == null) {
+                sendGuiMessage(player, "messages.player-search-selected-missing", true);
+                openKeyboard(player, holder.query());
+                return;
+            }
+            openLinkedList(player, holder.query(), holder.page(), result);
+            return;
+        }
+
+        int accountIndex = indexOf(LINKED_ACCOUNT_SLOTS, slot);
+        if (accountIndex < 0) return;
+
+        SearchResult result = resolveSelected(holder);
+        if (result == null) {
+            sendGuiMessage(player, "messages.player-search-selected-missing", true);
+            openKeyboard(player, holder.query());
+            return;
+        }
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        List<AethelGuard.AccountIpEntry> accounts = linkedAccounts(status.lastIp());
+        if (accountIndex >= accounts.size()) return;
+
+        SearchResult linkedResult = linkedResult(accounts.get(accountIndex));
+        openSelected(player, linkedResult.name(), 0, linkedResult);
     }
 
     private void handleSecurityActionsClick(Player player, SearchHolder holder, int slot) {
@@ -835,6 +944,32 @@ public final class PlayerSearchGui implements Listener {
         player.openInventory(inventory);
     }
 
+    private void openLinkedView(Player player, String query, int page, SearchResult result) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.LINKED_VIEW, normalizeQuery(query), page,
+                        result.key(), null, null),
+                LINKED_VIEW_SIZE,
+                message("messages.player-search-linked-title")
+        );
+        renderLinkedView(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
+    private void openLinkedList(Player player, String query, int page, SearchResult result) {
+        if (!canOpen(player)) return;
+        Inventory inventory = Bukkit.createInventory(
+                new SearchHolder(player.getUniqueId(), Screen.LINKED_LIST, normalizeQuery(query), page,
+                        result.key(), null, null),
+                LINKED_LIST_SIZE,
+                message("messages.player-search-linked-list-title")
+        );
+        renderLinkedList(inventory, result);
+        handoff(player);
+        player.openInventory(inventory);
+    }
+
     private void openResultsOrWarn(Player player, String query, int page) {
         String safeQuery = normalizeQuery(query);
         int minimum = minLiveCharacters();
@@ -1036,8 +1171,11 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-selected-unregister-name",
                 List.of(line("messages.player-search-selected-unregister-lore", Map.of()))
         ));
-        inventory.setItem(SELECTED_LINKED_SLOT, featureItem("linked-material", Material.RECOVERY_COMPASS,
-                "messages.player-search-selected-linked-name", "messages.player-search-selected-linked-lore", "v0.2.8-runic"));
+        inventory.setItem(SELECTED_LINKED_SLOT, item(
+                material("player-search.items.linked-material", Material.RECOVERY_COMPASS),
+                "messages.player-search-selected-linked-name",
+                List.of(line("messages.player-search-selected-linked-lore", Map.of()))
+        ));
         inventory.setItem(SELECTED_DIAGNOSTICS_SLOT, featureItem("diagnostics-material", Material.COMPARATOR,
                 "messages.player-search-selected-diagnostics-name", "messages.player-search-selected-diagnostics-lore", "v0.2.9-runic"));
         inventory.setItem(SELECTED_BACK_SLOT, controlItem("back-material", Material.ARROW,
@@ -1556,6 +1694,95 @@ public final class PlayerSearchGui implements Listener {
                 "messages.player-search-close-name", "messages.player-search-close-lore"));
     }
 
+    private void renderLinkedView(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        String ip = usableIp(status.lastIp()) ? status.lastIp() : "-";
+        List<AethelGuard.AccountIpEntry> accounts = linkedAccounts(ip);
+        int accountCount = accounts.size();
+        int otherCount = linkedOtherCount(accounts, status.username());
+        int registrationLimit = registrationIpLimit();
+        int suspiciousLimit = suspiciousIpLimit();
+
+        inventory.setItem(LINKED_PLAYER_SLOT, selectedPlayerItem(result));
+        inventory.setItem(LINKED_IP_SLOT, authStatusItem("linked-ip-material", Material.COMPASS,
+                "messages.player-search-linked-ip-name", Map.of(
+                        "last_ip", ip,
+                        "storage", status.storage(),
+                        "registered", state(status.found()),
+                        "online", state(status.online())
+                ), List.of(
+                        "messages.player-search-linked-ip-current",
+                        "messages.player-search-linked-ip-storage",
+                        "messages.player-search-linked-ip-registered",
+                        "messages.player-search-linked-ip-online"
+                )));
+        inventory.setItem(LINKED_SUMMARY_SLOT, authStatusItem("linked-summary-material", Material.WRITABLE_BOOK,
+                "messages.player-search-linked-summary-name", Map.of(
+                        "count", String.valueOf(accountCount),
+                        "other_count", String.valueOf(otherCount),
+                        "ip_limit", limitText(registrationLimit),
+                        "suspicious_limit", limitText(suspiciousLimit)
+                ), List.of(
+                        "messages.player-search-linked-summary-total",
+                        "messages.player-search-linked-summary-other",
+                        "messages.player-search-linked-summary-ip-limit",
+                        "messages.player-search-linked-summary-suspicious-limit"
+                )));
+        inventory.setItem(LINKED_RISK_SLOT, authStatusItem("linked-risk-material", Material.REDSTONE_TORCH,
+                "messages.player-search-linked-risk-name", Map.of(
+                        "risk_level", linkedRiskLevel(accountCount, registrationLimit, suspiciousLimit),
+                        "risk_note", linkedRiskNote(accountCount, registrationLimit, suspiciousLimit)
+                ), List.of(
+                        "messages.player-search-linked-risk-level",
+                        "messages.player-search-linked-risk-note"
+                )));
+        inventory.setItem(LINKED_LIST_SLOT, authStatusItem("linked-list-material", Material.PLAYER_HEAD,
+                "messages.player-search-linked-list-open-name", Map.of(
+                        "count", String.valueOf(accountCount)
+                ), List.of(
+                        usableIp(ip)
+                                ? "messages.player-search-linked-list-open-count"
+                                : "messages.player-search-linked-no-ip",
+                        "messages.player-search-linked-list-open-lore"
+                )));
+        inventory.setItem(LINKED_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(LINKED_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(LINKED_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
+    private void renderLinkedList(Inventory inventory, SearchResult result) {
+        fill(inventory);
+        AccountStatus status = plugin.getAccountStatus(result.name());
+        String ip = usableIp(status.lastIp()) ? status.lastIp() : "-";
+        List<AethelGuard.AccountIpEntry> accounts = linkedAccounts(ip);
+
+        if (accounts.isEmpty()) {
+            inventory.setItem(13, item(
+                    material("player-search.items.linked-empty-material", Material.BARRIER),
+                    "messages.player-search-linked-empty-name",
+                    List.of(line(usableIp(ip)
+                            ? "messages.player-search-linked-empty-lore"
+                            : "messages.player-search-linked-no-ip", Map.of()))
+            ));
+        } else {
+            int limit = Math.min(accounts.size(), LINKED_ACCOUNT_SLOTS.length);
+            for (int i = 0; i < limit; i++) {
+                inventory.setItem(LINKED_ACCOUNT_SLOTS[i], linkedAccountItem(accounts.get(i), ip, status.username()));
+            }
+        }
+
+        inventory.setItem(LINKED_LIST_BACK_SLOT, controlItem("back-material", Material.ARROW,
+                "messages.player-search-back-name", "messages.player-search-back-lore"));
+        inventory.setItem(LINKED_LIST_REFRESH_SLOT, controlItem("refresh-material", Material.SUNFLOWER,
+                "messages.player-search-refresh-name", "messages.player-search-refresh-lore"));
+        inventory.setItem(LINKED_LIST_CLOSE_SLOT, controlItem("close-material", Material.BARRIER,
+                "messages.player-search-close-name", "messages.player-search-close-lore"));
+    }
+
     private List<SearchResult> search(String query) {
         String normalized = query.toLowerCase(Locale.ROOT);
         LinkedHashMap<String, SearchResult> results = new LinkedHashMap<>();
@@ -1981,6 +2208,96 @@ public final class PlayerSearchGui implements Listener {
         }
     }
 
+    private List<AethelGuard.AccountIpEntry> linkedAccounts(String ip) {
+        if (!usableIp(ip)) return List.of();
+        return plugin.getAccountsByIp(ip).stream()
+                .sorted(Comparator.comparing(AethelGuard.AccountIpEntry::username, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+    }
+
+    private int linkedOtherCount(List<AethelGuard.AccountIpEntry> accounts, String targetName) {
+        int count = 0;
+        for (AethelGuard.AccountIpEntry account : accounts) {
+            if (!safe(account.username()).equalsIgnoreCase(safe(targetName))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private int registrationIpLimit() {
+        return plugin.getConfig().getBoolean("auth-settings.registration.ip-limit.enabled", true)
+                ? Math.max(0, plugin.getConfig().getInt("auth-settings.registration.ip-limit.max-accounts", 2))
+                : 0;
+    }
+
+    private int suspiciousIpLimit() {
+        return Math.max(0, plugin.getConfig().getInt(
+                "adaptive-security.suspicious-ip-extra-captcha.reasons.max-accounts-per-ip", 3));
+    }
+
+    private String linkedRiskLevel(int accountCount, int registrationLimit, int suspiciousLimit) {
+        String path;
+        if (accountCount <= 0) {
+            path = "messages.player-search-linked-risk-unknown";
+        } else if (suspiciousLimit > 0 && accountCount >= suspiciousLimit) {
+            path = "messages.player-search-linked-risk-high";
+        } else if (registrationLimit > 0 && accountCount >= registrationLimit) {
+            path = "messages.player-search-linked-risk-limit";
+        } else {
+            path = "messages.player-search-linked-risk-low";
+        }
+        return plugin.getFormattedMessageString(path, false);
+    }
+
+    private String linkedRiskNote(int accountCount, int registrationLimit, int suspiciousLimit) {
+        String path;
+        if (accountCount <= 0) {
+            path = "messages.player-search-linked-risk-note-unknown";
+        } else if (suspiciousLimit > 0 && accountCount >= suspiciousLimit) {
+            path = "messages.player-search-linked-risk-note-high";
+        } else if (registrationLimit > 0 && accountCount >= registrationLimit) {
+            path = "messages.player-search-linked-risk-note-limit";
+        } else {
+            path = "messages.player-search-linked-risk-note-low";
+        }
+        return plugin.getFormattedMessageString(path, false);
+    }
+
+    private String limitText(int limit) {
+        return limit <= 0 ? "-" : String.valueOf(limit);
+    }
+
+    private boolean usableIp(String ip) {
+        return ip != null && !ip.isBlank() && !ip.equals("-") && !ip.equalsIgnoreCase("UNKNOWN");
+    }
+
+    private String safe(String value) {
+        return value == null || value.isBlank() ? "-" : value;
+    }
+
+    private SearchResult linkedResult(AethelGuard.AccountIpEntry entry) {
+        UUID uuid = parseUuid(entry.uuid());
+        String username = safe(entry.username());
+        Player online = uuid == null ? Bukkit.getPlayerExact(username) : Bukkit.getPlayer(uuid);
+        return new SearchResult(
+                uuid,
+                username,
+                online != null && online.isOnline(),
+                true,
+                "Linked Account"
+        );
+    }
+
+    private UUID parseUuid(String value) {
+        if (value == null || value.isBlank() || value.equals("-")) return null;
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
     private UUID targetUuid(SearchResult result, AccountStatus status) {
         return status.uuid() == null ? result.uuid() : status.uuid();
     }
@@ -2145,6 +2462,53 @@ public final class PlayerSearchGui implements Listener {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    private ItemStack linkedAccountItem(AethelGuard.AccountIpEntry entry, String ip, String targetName) {
+        Material configured = material("player-search.items.linked-account-material", Material.PLAYER_HEAD);
+        ItemStack item = new ItemStack(configured);
+        ItemMeta rawMeta = item.getItemMeta();
+        if (rawMeta instanceof SkullMeta skullMeta) {
+            UUID uuid = parseUuid(entry.uuid());
+            OfflinePlayer offline = uuid == null
+                    ? Bukkit.getOfflinePlayer(safe(entry.username()))
+                    : Bukkit.getOfflinePlayer(uuid);
+            skullMeta.setOwningPlayer(offline);
+            rawMeta = skullMeta;
+        }
+        if (rawMeta != null) {
+            rawMeta.displayName(line("messages.player-search-linked-entry-name",
+                    Map.of("player", safe(entry.username()))));
+            rawMeta.lore(List.of(
+                    line("messages.player-search-linked-entry-match", Map.of("match", linkedMatch(entry, ip))),
+                    line("messages.player-search-linked-entry-registration", Map.of("registration_ip", safe(entry.registrationIp()))),
+                    line("messages.player-search-linked-entry-last", Map.of("last_ip", safe(entry.lastIp()))),
+                    line("messages.player-search-linked-entry-created", Map.of("created_at", safe(entry.createdAt()))),
+                    line("messages.player-search-linked-entry-login", Map.of("last_login", safe(entry.lastLogin()))),
+                    line(safe(entry.username()).equalsIgnoreCase(safe(targetName))
+                            ? "messages.player-search-linked-entry-current"
+                            : "messages.player-search-linked-entry-click", Map.of())
+            ));
+            rawMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            item.setItemMeta(rawMeta);
+        }
+        return item;
+    }
+
+    private String linkedMatch(AethelGuard.AccountIpEntry entry, String ip) {
+        boolean registration = safe(entry.registrationIp()).equals(ip);
+        boolean last = safe(entry.lastIp()).equals(ip);
+        String path;
+        if (registration && last) {
+            path = "messages.player-search-linked-match-both";
+        } else if (registration) {
+            path = "messages.player-search-linked-match-registration";
+        } else if (last) {
+            path = "messages.player-search-linked-match-last";
+        } else {
+            path = "messages.player-search-linked-match-unknown";
+        }
+        return plugin.getFormattedMessageString(path, false);
     }
 
     private ItemStack authStatusItem(String materialKey, Material fallback, String namePath,
@@ -2327,7 +2691,9 @@ public final class PlayerSearchGui implements Listener {
         SECURITY_ACTIONS,
         SECURITY_CONFIRM,
         UNREGISTER_ACTIONS,
-        UNREGISTER_CONFIRM
+        UNREGISTER_CONFIRM,
+        LINKED_VIEW,
+        LINKED_LIST
     }
 
     private record SearchHolder(UUID uuid, Screen screen, String query, int page, String targetKey,

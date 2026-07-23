@@ -155,7 +155,14 @@ public final class AdminControlCenterGui implements Listener {
                     playerSearchGui.open(player);
                 }
             }
-            case LINKED_ACCOUNTS_SLOT -> comingSoon(player, "v0.2.8-runic");
+            case LINKED_ACCOUNTS_SLOT -> {
+                if (playerSearchGui == null) {
+                    comingSoon(player, "v0.2.2-runic");
+                } else {
+                    handoffs.add(player.getUniqueId());
+                    playerSearchGui.open(player);
+                }
+            }
             case DIAGNOSTICS_SLOT, NOTIFICATIONS_SLOT -> comingSoon(player, "v0.2.9-runic");
             case SETTINGS_SLOT -> sendGuiMessage(player,
                     "messages.admin-control-center-settings-info", true);
